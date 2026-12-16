@@ -151,7 +151,7 @@ body.cine #hud,body.cine #obj,body.cine #arrow,body.cine #pad,body.cine #timer,b
 #keys b{color:#ffd166}
 @media (max-height:430px){#ctrl table{font-size:13px}#ctrl .col{padding:8px 12px}#ctrl h3{font-size:15px}}
 </style>
-<div id="cine" hidden><div class="bar t"></div><div class="bar b"></div><div class="cap"></div><div class="big"><div><h1>DINO VOLANTE</h1><h2>Vice City Adriatica</h2></div></div><div class="art" id="art1"><img alt=""><b></b></div><div class="art l" id="art2"><img alt=""><b></b></div><div class="skip">Tocca o premi un tasto per saltare</div></div>
+<div id="cine" hidden><div class="bar t"></div><div class="bar b"></div><div class="cap"></div><div class="big"><div><h1>DINO VOLANTE</h1><h2>Vice City Adriatica</h2></div></div><div class="art" id="art1"><img alt=""><b></b></div><div class="art l" id="art2"><img alt=""><b></b></div></div>
 <div id="ctrl" hidden><h1>Come si gioca</h1><div class="cols">
 <div class="col" id="cPC"><h3>Computer</h3><table>
 <tr><td><kbd>←↑↓→</kbd> o <kbd>WASD</kbd></td><td>muoviti, sterza</td></tr>
@@ -1252,7 +1252,7 @@ function cineCam(dt){const c=CINE;c.t+=dt;let sh=SHOTS[c.i];if(c.t>sh.d){c.i++;c
  cam.up.set(0,1,0);if(sh.big)cam.up.set(0,0,-1);cam.position.set(p[0],p[1],p[2]);cam.lookAt(l[0],l[1],l[2])}
 function setCap(sh){const cap=$('#cine .cap'),big=$('#cine .big');for(const[id,a]of[['#art1',sh.art],['#art2',sh.art2]]){const el=$(id);el.classList.remove('on');if(a){setTimeout(()=>{if(!CINE)return;el.querySelector('img').src=PURL[a[0]];el.querySelector('b').textContent=a[1];el.querySelector('b').hidden=!a[1];el.classList.add('on')},250)}}cap.classList.remove('on');big.classList.toggle('on',!!sh.big);if(sh.cap)setTimeout(()=>{if(!CINE)return;cap.innerHTML=sh.cap;cap.classList.add('on')},400);else cap.innerHTML='';if(sh.big)jingle()}
 function startCine(){if(!SHOTS.mapped){SHOTS.mapped=1;for(const sh of SHOTS)for(const k of['p0','p1','l0','l1']){sh[k][0]=MX(sh[k][0]);sh[k][2]=MZ(sh[k][2])}}return new Promise(r=>{CINE={i:0,t:0,done:r,min:S.min};S.min=19*60+20;document.body.classList.add('cine');const el=$('#cine');el.hidden=false;setCap(SHOTS[0]);
- const skip=()=>{if(CINE&&CINE.t+CINE.i>0.6)endCine()};el.onpointerdown=skip;CINE.key=e=>skip();addEventListener('keydown',CINE.key)})}
+ el.onpointerdown=null;CINE.key=()=>{};addEventListener('keydown',CINE.key)})}
 function endCine(){const c=CINE;if(!c)return;CINE=null;removeEventListener('keydown',c.key);S.min=c.min;$('#cine').hidden=true;$('#cine .cap').classList.remove('on');$('#cine .big').classList.remove('on');$('#art1').classList.remove('on');$('#art2').classList.remove('on');document.body.classList.remove('cine');c.done()}
 function showControls(){return new Promise(r=>{const el=$('#ctrl');el.hidden=false;$('#cPC').classList.toggle('cur',!isTouch);$('#cMob').classList.toggle('cur',isTouch);
  const go=()=>{el.hidden=true;removeEventListener('keydown',kk);r()};const kk=e=>{if(['Enter','z','Z',' '].includes(e.key)){e.preventDefault();go()}};setTimeout(()=>addEventListener('keydown',kk),300);$('#ctrlOk').onclick=go})}
