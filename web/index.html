@@ -233,7 +233,8 @@ const SPECIAL=[
  {id:'orum',n:'ORUM',r:[37,139,42,143],fl:3,col:5},
  {id:'vate',n:'CASA DEL VATE',r:[12,93,13,97],fl:2,col:2},
  {id:'locanda',n:'LOCANDA',r:[10,15,13,18],fl:3,col:5},
- {id:'officina',n:'OFFICINA',r:[10,39,13,43],fl:2,col:3}];
+ {id:'officina',n:'OFFICINA',r:[10,39,13,43],fl:2,col:3},
+ {id:'falegnameria',n:'FALEGNAMERIA',r:[0,59,1,63],fl:2,col:5}];
 const POI={
  bar:{n:'BAR CORSO',x:20,z:35},shop:{n:'CONFEZIONI DI CENSO',x:17,z:52},chiesa:{n:'CHIESA',x:28,z:27},
  casa:{n:'CASA DI DINO',x:43,z:45},stazione:{n:'STAZIONE',x:11,z:32},ciampoli:{n:'MERCERIA CIAMPOLI',x:17,z:95},
@@ -241,7 +242,7 @@ const POI={
  pomponi:{n:'TEATRO POMPONI',x:41,z:35},cetteo:{n:'DUOMO DI SAN CETTEO',x:17,z:104},astoria:{n:'AMERICAN GRAN BAR ASTORIA',x:14,z:118},
  trabocco:{n:'TRABOCCO',x:53,z:89},magazzino:{n:'MAGAZZINO SUL LUNGOFIUME',x:41,z:89},
  superior:{n:'CINEMA E CAFFÈ SUPERIOR',x:28,z:35},campione:{n:'PASTICCERIA CAMPIONE',x:27,z:38},albatro:{n:'BAGNI ALBATRO',x:47,z:29},
- florida:{n:'PARCO FLORIDA',x:35,z:24},deriseis:{n:'VILLA DE RISEIS',x:28,z:74},locanda:{n:'LOCANDA DELLA STAZIONE',x:14,z:16,lock:()=>!S||!S.ruggUmil},officina:{n:'OFFICINA MECCANICA',x:14,z:41},orum:{n:'DISTILLERIA ORUM',x:39,z:144},vate:{n:'CASA NATALE DEL VATE',x:14,z:95}};
+ florida:{n:'PARCO FLORIDA',x:35,z:24},deriseis:{n:'VILLA DE RISEIS',x:28,z:74},locanda:{n:'LOCANDA DELLA STAZIONE',x:14,z:16,lock:()=>!S||!S.ruggUmil},officina:{n:'OFFICINA MECCANICA',x:14,z:41},falegnameria:{n:'FALEGNAMERIA DI VINCENZO',x:2,z:61,lock:()=>!S||S.story<1},stadio:{n:'STADIO ADRIATICO',x:26,z:151},orum:{n:'DISTILLERIA ORUM',x:39,z:144},vate:{n:'CASA NATALE DEL VATE',x:14,z:95}};
 const STREETS=[['CORSO UMBERTO I',30,36.5,'h'],['CORSO UMBERTO I',40,36.5,'h'],['CORSO V. EMANUELE',15.5,8,'v'],['CORSO V. EMANUELE',15.5,64,'v'],['VIA D\'ANNUNZIO',15.5,118,'v'],['VIALE MARCONI',32.5,112,'v'],['PIAZZA I MAGGIO',41,39.5,'h'],['VIA TERAMO',26,56.5,'h'],['VIA N. FABRIZI',32.5,30,'v'],['VIA N. FABRIZI',32.5,62,'v'],['LUNGOMARE',44.5,20,'v'],['LUNGOMARE',44.5,62,'v'],['VIALE BOVIO',30,11.5,'h'],['PIAZZA SALOTTO',20.5,43,'h'],['VIALE V. PEPE',27,136.5,'h'],['VIA VESPUCCI',36,112,'d'],['VIA CHIETI',24,71,'h'],['VIA TRENTO',35,42,'h'],['VIA FIRENZE',24,16,'v'],['VIA CARDUCCI',38,60,'v'],['LUNGOMARE C. COLOMBO',49.5,120,'v'],['VIA PAOLUCCI',22,84,'h'],['MOLO NORD',55,91.5,'h'],['PARCO FLORIDA',35.5,21.4,'h'],['VILLA DE RISEIS',28,72.5,'h'],['PINETA',45,147,'h']];
 const BUILD=[];
 {const as=new Set();
@@ -454,6 +455,8 @@ npc({name:'ROSETTA',kind:'ragazza',shirt:'#ff6fa5',hair:'#2b1b0e',x:47,z:8,path:
 npc({name:'MISTER OK',kind:'mrok',shirt:'#ff7f2a',hair:'#3a2a1a',x:47,z:33,path:null});
 npc({name:'VINCENZO',kind:'vincenzo',shirt:'#c8a27a',hair:'#3b2614',x:19,z:50,path:null});
 const vigile=npc({name:'VIGILE',kind:'vigile',shirt:'#f5f5f5',hair:'#222',hat:'#1b1b1b',x:20,z:42,path:null});
+const eleo=npc({name:'ELEONORA',kind:'ragazza',shirt:'#ff85c0',hair:'#b08d57',x:20,z:46,path:[[18,46],[23,46]]});eleo.speciale='eleonora';
+const greta=npc({name:'GRETA',kind:'ragazza',shirt:'#f78fb3',hair:'#f0d58a',x:48,z:58,path:[[47,56],[48,64]]});greta.speciale='greta';greta.hidden=()=>!S||S.story<3;
 const moglie=npc({name:'SIG.RA RUGGERI',kind:'moglie',shirt:'#e75480',hair:'#6b6b6b',hat:'#5a2a4a',x:34,z:38,path:[[34,38],[37,38],[37,41]]});moglie.hidden=()=>!S||!S.lulu;
 const rugg=npc({name:'COMM. RUGGERI',kind:'ruggeri',shirt:'#3b3b3b',hair:'#8a8a8a',x:34,z:38,path:null});
 /* folla: passanti, signore e ragazze (le donne vestono di rosa; le ragazze con cui uscire hanno il cuoricino) */
@@ -584,11 +587,12 @@ function trattativa(key,mod){return new Promise(async res=>{const o=Object.assig
  $('#battle').hidden=false;$('#foeName').textContent=o.name;$('#foeType').textContent='· '+o.tipo;face($('#foeImg'),o.face);face($('#meImg'),{shirt:'#f4f1ea',hair:'#111'});
  const upd=()=>{$('#foeBar').style.width=Math.max(0,foe/o.hp*100)+'%';$('#meBar').style.width=Math.max(0,me/maxMe*100)+'%';$('#meNum').textContent=Math.max(0,Math.round(me))+'/'+maxMe};upd();
  await say([`${o.name} vuole trattare!`]);
- while(true){const mi=await new Promise(r=>{const mv=$('#moves');let s=0;const draw=()=>{mv.innerHTML=MOVES.map((m,i)=>`<div class="${i===s?'sel':''}" data-i="${i}">${m[0]}</div>`).join('')};draw();mv.hidden=false;
+ let ricUsed=false;while(true){const MV=MOVES.concat((S.soffiate||0)>0&&!ricUsed?[['RICATTO VELATO (B)',55]]:[]);const mi=await new Promise(r=>{const mv=$('#moves');let s=0;const draw=()=>{mv.innerHTML=MV.map((m,i)=>`<div class="${i===s?'sel':''}" data-i="${i}">${m[0]}</div>`).join('')};draw();mv.hidden=false;
    const done=i=>{mv.hidden=true;handlers.pop();mv.onpointerdown=null;r(i)};mv.onpointerdown=e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();done(+d.dataset.i)}};
-   handlers.push(b=>{if(b==='L'||b==='R'){s^=1;draw();blip()}else if(b==='U'||b==='D'){s^=2;draw();blip()}else if(b==='A')done(s)})});
-  const[mn,pw]=MOVES[mi];const eff=(CHART[o.tipo]||{})[mn]||1;let dmg=pw*eff,lines=[`DINO usa ${mn}!`];
-  if(mn==='BLUFF'&&Math.random()<0.4){dmg=0;me-=14;lines.push('Il bluff è scoperto! DINO diventa rosso.')}
+   handlers.push(b=>{if(b==='L'||b==='R'){s^=1;draw();blip()}else if(b==='U'||b==='D'){s^=2;draw();blip()}else if(b==='A')done(s);else if(b==='B'&&MV.length>4)done(4)})});
+  const[mn,pw]=MV[mi];const eff=(CHART[o.tipo]||{})[mn]||1;let dmg=pw*eff,lines=[`DINO usa ${mn}!`];
+  if(mi===4){ricUsed=true;S.squalo=(S.squalo||0)+1;lines=['DINO si avvicina e sussurra: «Certe cose, a Pescara, si sanno... una certa signorina alla stazione, certe cambiali...»','La faccia dell\'avversario diventa grigia. È superefficace!']}
+  else if(mn==='BLUFF'&&Math.random()<0.4){dmg=0;me-=14;lines.push('Il bluff è scoperto! DINO diventa rosso.')}
   else{if(eff>1)lines.push('È superefficace!');if(eff<1)lines.push('Non è molto efficace…');if(mn==='SCONTO'){price*=0.88;lines.push('Il prezzo scende un po\'.')}if(mn==='PUGNO SUL TAVOLO'){me-=8;lines.push('Il tavolo trema. Anche la mano di DINO.')}if(S.corretti>=3&&Math.random()<0.3){dmg*=0.5;lines.push('DINO è un po\' brillo e si impappina.')}}
   foe-=dmg;upd();await say(lines);
   if(foe<=0){const gain=Math.round(o.base*price);await say([`${o.name} firma l'ordine!`].concat(gain?[`DINO incassa ${fmtL(gain)}!`]:[]));jingle();S.lire+=gain;S.fama+=2;S.ft=Math.max(10,me);$('#battle').hidden=true;res(true);return}
@@ -703,7 +707,8 @@ async function worldPress(b){if(busy()||!S)return;
   if(n){n.dir=0;if(n===rugg)return ruggeriEvent(true);if(n.tedesco&&SM&&SM.id==='tedeschi')return talkTedesco(n);
    if(n.kind==='moglie'){await say('A dì, senti un po\'... mi hanno detto che tu sei uno sveglio. Ma è lu vere che mariteme se ne va \'nc\' le puttane? Giusto a capì.',n.name);await say('Mah, io mo\' queste cose non le so. Quesse so\' le malelingue.','DINO');
     if(!S.boccaCucita){S.boccaCucita=true;await say('La signora ti fissa a lungo, poi stringe la borsetta e se ne va.');addFama(1,'Bocca cucita')}return}if(n.follow)return say(pick(['Allora, dove mi porti? Al BAR CORSO? All\'ASTORIA? Al cinema SUPERIOR? La sera al POMPONI o al gran gala del FLORIDA?','Cammina piano, che ho i tacchi.','Se ci vede mio fratello, siamo morti tutti e due.']),n.name);
-   const lines=L[n.kind]||['…'];await say(lines[n.line++%lines.length],n.name);
+   let lines=L[n.kind]||['…'];if(n.kind==='passante'&&S.fama>=15)lines=['Signor VOLANTE! Mi fa lo sconto sui maglioni?','Dino, mi dai un consiglio? Mio figlio vuole fare il commesso.','Ti ho visto sul giornale! O era un altro con la brillantina?','Volante, se ti serve un magazzino, mio cognato ne ha uno.'].concat(S.squalo>=3?['Attento a quello, è uno squalo. Ti compra pure la camicia che hai addosso.']:[]);
+   await say(lines[n.line++%lines.length],n.name);
    if(n.kind==='ragazza'&&!dateGirl()){if(S.dateDone===S.day)return;if(n.no===S.day)return say('Ti ho già detto di no. Riprova domani, se hai coraggio.',n.name);
     const i=await choose('Le chiedi di uscire con te?',['Ci provo','Lascia stare']);if(i!==0)return;
     if(S.ft<25)return say('DINO apre bocca, ma la faccia tosta è finita. Gli esce solo un colpo di tosse.');
@@ -713,7 +718,7 @@ async function worldPress(b){if(busy()||!S)return;
    return}
   for(const k in POI)if(POI[k].x===S.p.x&&POI[k].z===S.p.z)return enter(k)}}
 
-function exitCar(){if(!S||!S.inCar||busy())return;const c=S.car;if(Math.abs(car.spd)>0.8){setHint('Ferma la macchina per scendere');return}
+function exitCar(){if(!S||!S.inCar||busy())return;S.lastExit=performance.now();const c=S.car;if(Math.abs(car.spd)>0.8){setHint('Ferma la macchina per scendere');return}
  let best=null,bd=9;for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){const x=Math.floor(c.x)+dx,z=Math.floor(c.z)+dz;if(walkable(x,z)&&!occ(x,z)){const d=Math.hypot(x+.5-c.x,z+.5-c.z);if(d<bd){bd=d;best=[x,z]}}}
  if(best){S.inCar=false;car.spd=0;car.lat=0;S.p.x=best[0];S.p.z=best[1];P.fx=best[0]+.5;P.fz=best[1]+.5;P.moving=false;$('#radio').hidden=true}}
 async function askDrive(){const opts=isTouch?['Volante e pedali','Direzione alla GTA (joystick)','Frecce classiche']:['Direzione alla GTA (frecce)','Frecce classiche (sterzo)'];const keysM=isTouch?['volante','direzione','classico']:['direzione','classico'];
@@ -748,7 +753,13 @@ async function enter(k){if(dateGirl()&&(k==='bar'||k==='astoria'||k==='superior'
  if(SM&&await storyEnter(k))return;
  if(S.mission&&S.mission.to===k)return deliver(k);
  if(k==='officina')return officina();
- if(k==='superior'){const i=await choose('CINEMA E CAFFÈ SUPERIOR, il primo cinema di Pescara. Al bancone fanno il caffè nel vetrino.',['Caffè nel vetrino (50 L.)','Biglietto del cinema (150 L.)','Esci']);
+ if(k==='falegnameria')return falegnameria();
+ if(k==='stadio')return stadio();
+ if(k==='magazzino'&&S.legnoQuest&&!S.legno){S.legno=true;return say(['Il magazziniere alza la saracinesca a metà: «Le assi di noce per Vincenzo? Caricale tu, che io ho la schiena rotta.»','DINO carica le assi sulla SEICENTINA. Ora portale alla FALEGNAMERIA dietro la ferrovia.'],'VIA PAOLUCCI')}
+ if((k==='diblasio'||k==='ciampoli')&&!S.mission&&!SM&&S.step>=3&&S.crisiDay!==S.day&&(S.day%4===2)){S.crisiDay=S.day;await say([`${POI[k].n}: il negoziante è pallido. «DINO, sono senza un soldo. Le cambiali scadono e ho il magazzino pieno di roba invenduta.»`,'«Mi dai una mano?»'],POI[k].n);
+  const c=await choose('Cosa fai?',['Fai il signore: gli concedi una dilazione','Compri lo stock a un terzo del valore (1.000 L.)']);
+  if(c===0){S.alleati=(S.alleati||0)+1;await say('«Non me lo scorderò mai, DINO.» Ti stringe la mano con tutte e due le mani.',POI[k].n);return addFama(2,'Gentiluomo con chi è in difficoltà')}
+  if(S.lire<1000)return say('Non hai nemmeno mille lire. Il negoziante sospira.');S.lire-=1000;S.squalo=(S.squalo||0)+1;S.stock=S.day;await say(['Per mille lire ti porti via tre scatoloni di merce che ne vale tremila.','«Sei un pescecane, DINO.» Domani TONINO al bar te la ricompra al doppio.'],POI[k].n);return} if(k==='superior'){const i=await choose('CINEMA E CAFFÈ SUPERIOR, il primo cinema di Pescara. Al bancone fanno il caffè nel vetrino.',['Caffè nel vetrino (50 L.)','Biglietto del cinema (150 L.)','Esci']);
   if(i===0){if(S.lire<50)return say('Cinquanta lire, signore.','BARISTA');S.lire-=50;S.en=Math.min(100,S.en+10);S.ft=Math.min(ftMax(),S.ft+5);return say(['Il caffè arriva nel bicchierino di vetro, bollente.','DINO si scotta le dita e fa finta di niente. Energia e faccia tosta salgono.'],'CAFFÈ SUPERIOR')}
   if(i===1){if(S.lire<150)return say('Centocinquanta lire per la galleria.','BIGLIETTAIA');S.lire-=150;S.min+=120;S.ft=Math.min(ftMax(),S.ft+15);return say(['Un western americano e un cinegiornale con le notizie da Roma.','Fumo di sigarette, coppiette in ultima fila. DINO esce che si sente un pistolero. Faccia tosta +15.'],'CINEMA SUPERIOR')}return}
  if(k==='campione'){const i=await choose('PASTICCERIA CAMPIONE. Vetrine piene di bombe, cannoli e paste alla crema.',['Bomba alla crema (40 L.)','Vassoio di paste da regalare (400 L.)','Esci']);
@@ -767,7 +778,7 @@ async function enter(k){if(dateGirl()&&(k==='bar'||k==='astoria'||k==='superior'
   if(!S.lulu){S.lulu=true;await say(['Sotto il lampione, accanto alla porta della locanda, c\'è un cappello che conosci.','È il COMMENDATORE RUGGERI, col bavero alzato. Al braccio ha la signorina LULÙ, pelliccia finta e sigaretta lunga.','Ruggeri ti vede. Diventa bianco come un lenzuolo.'],'LOCANDA DELLA STAZIONE');
    const i=await choose('Che fai?',['«COMMENDATORE! Che piacere vederla qui!»','Fai finta di niente','«Una percentuale per il silenzio?»']);
    if(i===0){S.ruggFinito=true;await say(['Lo dici a voce alta, così sente pure il capostazione.','Ruggeri si tira il cappello sugli occhi e scappa verso i binari.','Domattina lo sa tutto il Corso. Il Commendatore non ti darà più fastidio.'],'LOCANDA DELLA STAZIONE');await say('Ah! Questa me la segno. Vieni quando vuoi, ragazzo, sei simpatico.','LULÙ');addFama(5,'Ruggeri sputtanato alla stazione');return}
-   if(i===1){S.ft=ftMax();await say(['DINO guarda il cielo e fischietta, come se cercasse le stelle.','Ruggeri passa a testa bassa.'],'LOCANDA DELLA STAZIONE');return say(['Tu sei un signore, ragazzo. Un signore vero.','Se ti serve sapere qualcosa di questa città, chiedi a Lulù. Qui passano tutti.'],'LULÙ')}
+   if(i===1){S.ft=ftMax();S.luluAmica=true;await say(['DINO guarda il cielo e fischietta, come se cercasse le stelle.','Ruggeri passa a testa bassa.'],'LOCANDA DELLA STAZIONE');return say(['Tu sei un signore, ragazzo. Un signore vero.','Se ti serve sapere qualcosa di questa città, chiedi a Lulù. Qui passano tutti.'],'LULÙ')}
    S.lire+=3000;await say(['Ruggeri tira fuori il portafoglio tremando: tremila lire, in pezzi da mille.','«E lei non mi ha mai visto, intesi?»'],'COMM. RUGGERI');return addFama(-1,'Il ricatto non è da signori')}
   const i=await choose('LULÙ fuma sotto il lampione della locanda. «Ciao, bel moretto. Chiacchiere o anice?»',['Due chiacchiere','Un bicchiere di anice (100 L.)','Buonanotte']);
   if(i===2&&S.luluOggi!==S.day){S.luluOggi=S.day;const n=S.luluNo||0;
@@ -781,6 +792,7 @@ async function enter(k){if(dateGirl()&&(k==='bar'||k==='astoria'||k==='superior'
    await say(['Salgono sulla SEICENTINA e si fermano dietro i vagoni merci.','Mezz\'ora dopo i vetri sono appannati come in una sauna.','Passa il vigile in bicicletta, illumina il finestrino con la pila, scuote la testa e tira dritto.'],'NOTTE ALLA STAZIONE');
    $('#fade').classList.remove('on');S.min+=40;S.en=Math.max(5,S.en-15);S.ft=ftMax();S.seiProfumo=S.day+1;
    await say('Torna a trovarmi, bel moretto. E lavati quel colletto, che c\'è il rossetto.','LULÙ');return addFama(1,'Leggenda tra i vitelloni')}
+  if(i===0&&S.luluAmica&&(S.soffiate||0)<3&&Math.random()<0.6){S.soffiate=(S.soffiate||0)+1;await say(pick([['Te lo dico perché sei un signore: il notaio di via Firenze ha le cambiali in protesto.'],['Il cavaliere del circolo nautico perde a carte con i ferrovieri. Debiti grossi.'],['La moglie del farmacista ha un amico che non è il farmacista. Capito?']]),'LULÙ');return say('Hai una SOFFIATA: nelle trattative puoi usare la mossa RICATTO VELATO (tasto B). Fortissima, ma ti fa diventare un po\' più squalo.')}
   if(i===0)return say(pick([['Il capostazione gioca a carte coi ferrovieri tutte le notti. Perde sempre.'],['Mister OK lascia gli ombrelloni aperti di notte. Ci dormono i marinai.'],['Le uaglione del Corso ti guardano, sai? Mettiti un vestito buono, da LINA.'],['Il Commendatore non si fa più vedere. Peccato, pagava bene il caffè.'],['A Sanremo c\'è un casinò dove la gente perde pure le scarpe. Tu stanne lontano.']]),'LULÙ');
   if(i===1){if(S.lire<100)return say('Offro io, va\'. Ma la prossima volta paghi tu.','LULÙ');S.lire-=100;S.corretti++;S.ft=Math.min(ftMax(),S.ft+12);return say('Anice con la goccia d\'acqua che lo fa diventare bianco. Faccia tosta +12.','LULÙ')}return}
  if(k==='orum'){if(S.orum===S.day)return say('Un assaggio al giorno, ragazzo. Questo è liquore, non acqua di fonte.','DISTILLATORE');S.orum=S.day;S.corretti++;S.ft=Math.min(ftMax(),S.ft+10);
@@ -788,7 +800,7 @@ async function enter(k){if(dateGirl()&&(k==='bar'||k==='astoria'||k==='superior'
  if(k==='vate'){if(!S.vate){S.vate=true;await say(['La casa dove nacque il Vate, nel 1863, sul vecchio corso di Portanuova.','DINO firma il registro dei visitatori con una calligrafia da poeta.'],'CASA DEL VATE');return addFama(1,'Visita alla casa del Vate')}return say('Il custode ti riconosce: «Lei è quello della firma col ghirigoro.»','CUSTODE')}
  if(k==='bar')return bar();
  if(k==='trabocco'){const i=await choose('TRABOCCO sul molo nord. Il trabocchino tira su la rete con l\'argano.',['Cartoccio di pesce fritto (100 L.)','Aiuta a tirare la rete','Esci']);
-  if(i===0){if(S.lire<100)return say('Cento lire. Il pesce non si regala, si pesca.','TRABOCCHINO');S.lire-=100;S.en=Math.min(100,S.en+25);S.fritto=(S.fritto||0)+1;return say(['Paranza fritta nel cartoccio di carta gialla, mangiata sul molo col vento in faccia.','Energia su!'],'TRABOCCO')}
+  if(i===0){const pz=S.santAndrea===S.day?50:100;if(S.lire<pz)return say('Cento lire. Il pesce non si regala, si pesca.','TRABOCCHINO');S.lire-=pz;S.en=Math.min(100,S.en+25);S.fritto=(S.fritto||0)+1;return say(['Paranza fritta nel cartoccio di carta gialla, mangiata sul molo col vento in faccia.','Energia su!'],'TRABOCCO')}
   if(i===1){if(S.en<20)return say('Sei uno straccio. Vai a dormire, che la rete pesa.','TRABOCCHINO');S.en-=15;S.min+=60;const g=pick([0,50,100,150,200]);S.lire+=g;
    return say(g?['Uno, due, tre... TIRA! La rete esce piena di cefali e mazzole.',`Il trabocchino ti dà ${fmtL(g)} per la fatica.`]:['TIRA! Nella rete ci sono due granchi e una scarpa.','Il trabocchino ride: oggi niente paga.'],'TRABOCCO')}return}
  if(k==='magazzino')return say(['Una saracinesca abbassata sul lungofiume. Dentro, odore di gasolio e di reti.','Il vecchio del porto dice che un giorno qui si giocherà forte. Ma non oggi.'],'VIA PAOLUCCI');
@@ -814,6 +826,7 @@ async function enter(k){if(dateGirl()&&(k==='bar'||k==='astoria'||k==='superior'
  return say(`${POI[k].n}: chiuso per pranzo. O per antipatia.`)}
 
 async function bar(){
+ if(S.stock!=null&&S.day>S.stock){S.stock=null;S.lire+=3000;await say(['La roba del negoziante in crisi? La prendo io e la rivendo al mercato. Tremila lire, prendere o lasciare.','DINO incassa 3.000 lire. Al Corso qualcuno comincia a chiamarlo lo squalo.'],'TONINO');addFama(-1,'Fama da pescecane')}
  if(S.seiProfumo===S.day){S.seiProfumo=-1;await say(['Ahò, DINO. Stamattina la SEICENTINA di Di Censo profumava di cipria.','E sul sedile c\'era un orecchino di plastica. Rosso.'],'MARISA')}
  if(S.hang){S.hang=false;await say('Com\'è? Morbidoooo? Stavi detonato ieri, Dinooo!','MARISA')}
  if(S.step===1){await say(['Driin! Driin!','DINO risponde al telefono a gettoni.'],'BAR CORSO');await say(['Pronto, Di Censo? No? Sono la CIAMPOLI!','Voglio i maglioni nuovi entro tre minuti, o li compro da RUGGERI.'],'TELEFONO');
@@ -868,7 +881,7 @@ function update(dt){
  if(busy()){hud();engineTick();return}
  S.min+=dt*2;S.en-=dt*2/6;
  if(S.mission){S.mission.left-=dt;if(S.mission.left<=0){const to=S.mission.to;S.mission=null;if(S.step===2)S.step=3;say([`Troppo tardi! ${POI[to].n} ha comprato da RUGGERI.`,'La Fama scende.']);addFama(-2,'Consegna mancata')}}
- fameTick();storyTick(dt);eventTick(dt);engineTick();
+ fameTick();giornoSpeciale();storyTick(dt);eventTick(dt);engineTick();
  if(S.en<=0||S.min>=26*60){sleep(true);return}
  // npc
  for(const n of NPCS){if(n.hidden){const h=n.hidden();n.g.visible=!h;if(h)continue}if(n.follow){n.g.visible=!S.inCar;if(S.inCar){n.fx=S.car.x;n.fz=S.car.z;continue}const dx=P.fx-n.fx,dz=P.fz-n.fz,d=Math.hypot(dx,dz);if(d>6){n.fx=P.fx;n.fz=P.fz+0.6}else if(d>1.1){const sp=Math.min(d-1.1,dt*5)/d;n.fx+=dx*sp;n.fz+=dz*sp}continue}
@@ -912,7 +925,7 @@ function update(dt){
    scrT-=dt;if(scrT<=0){scrT=0.18;tone(240+Math.random()*60,0.16,'sawtooth',0.025)}driftT+=dt;if(driftT>1.2&&driftCool<=0){big('DERAPATA!');driftCool=10}}else driftT=0;driftCool-=dt;
   vigCool-=dt;if(vigCool<=0&&car.spd>9&&Math.hypot(vigile.fx-c.x,vigile.fz-c.z)<4.5){vigCool=25;big('MULTATO');crash();S.lire=Math.max(0,S.lire-1000);say(['Patente e libretto, signor VOLANTE.','Sul Corso si va piano. Mille lire di multa.'],'VIGILE')}
   P.fx=c.x;P.fz=c.z;
-  radioT-=dt;if(radioT<=0){radioT=9;$('#radio').textContent=RADIO[radioI++%RADIO.length]}$('#radio').hidden=false}
+  radioT-=dt;if(radioT<=0){radioT=9;const RL=radioList();$('#radio').textContent=RL[radioI++%RL.length]}$('#radio').hidden=false}
  else{if(!P.moving){const d=heldDir();if(d){let dd=d;if(S.corretti>=3&&Math.random()<0.12)dd=pick(['U','D','L','R']);S.p.dir=dd;const[dx,dz]=DV[dd];const nx=S.p.x+dx,nz=S.p.z+dz;
     if(walkable(nx,nz)&&!occ(nx,nz)&&!(Math.floor(S.car.x)===nx&&Math.floor(S.car.z)===nz)){P.moving=true;P.from=[P.fx,P.fz];P.to=[nx+.5,nz+.5];P.t=0;S.p.x=nx;S.p.z=nz}}}
   if(P.moving){P.t+=dt/0.16;const k=Math.min(1,P.t);P.fx=P.from[0]+(P.to[0]-P.from[0])*k;P.fz=P.from[1]+(P.to[1]-P.from[1])*k;if(k>=1){P.moving=false;
@@ -980,7 +993,7 @@ function objHTML(){if(SM)return `<b>${STITLE[SM.id]}</b> · ${SM.txt}`;
  const nx=storyNext();
  return `<b>CAPITOLO 1 · Il primo commesso del Corso</b><br>Lire${pb(S.lire,CH1.lire)}Fama${pb(S.fama,CH1.fama)}Storie ${S.story}/${STORIE.length}<br>${nx?'Prossima storia: rispondi al telefono del BAR CORSO':'Fai '+fmtL(CH1.lire)+' e '+CH1.fama+' di Fama per chiudere il capitolo'}`}
 function bumpHit(){if(!S||!S.inCar)return;
- if(SM&&SM.hits!=null&&SM.fragile){SM.hits++;toastMsg(SM.id==='signora'?`La signora strilla! Urti ${SM.hits}/3`:`Attento al carico! Urti ${SM.hits}/3`);if(SM.hits>=3)storyFail(SM.id==='signora'?['«BASTA! Mi faccia scendere, prendo un taxi!»','La SIGNORA BENE se ne va offesa. Tutto il circolo lo saprà.']:['Si sente un rumore di cartoni sfondati. Il grande ordine è rovinato.','Riprova un altro giorno, se la Ciampoli ti riceve ancora.'])}
+ const FR=S.espositore?4:3;if(SM&&SM.hits!=null&&SM.fragile){SM.hits++;toastMsg(SM.id==='signora'?`La signora strilla! Urti ${SM.hits}/3`:`Attento al carico! Urti ${SM.hits}/3`);if(SM.hits>=FR)storyFail(SM.id==='signora'?['«BASTA! Mi faccia scendere, prendo un taxi!»','La SIGNORA BENE se ne va offesa. Tutto il circolo lo saprà.']:['Si sente un rumore di cartoni sfondati. Il grande ordine è rovinato.','Riprova un altro giorno, se la Ciampoli ti riceve ancora.'])}
  if(S.mission&&S.mission.tipo==='fragile'){S.mission.hits++;toastMsg(`Merce fragile! Urti ${S.mission.hits}/3`)}}
 function toastMsg(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 function setNight(h,m){const now=S.min%1440;if(S.min<h*60+(m||0))S.min=h*60+(m||0)}
@@ -1054,7 +1067,7 @@ function clearBarriers(){for(const m of BARR)scene.remove(m);BARR=[]}
 function checkChapter(){if(S.ch1Done||S.story<STORIE.length||S.lire<CH1.lire||S.fama<CH1.fama||busy())return;S.ch1Done=true;chapterEnd()}
 async function chapterEnd(){big('CAPITOLO 1');jingle();
  await say(['DI CENSO ti chiama in negozio. Ha la camicia della domenica e una bottiglia di spumante.','«DINO, da oggi sei PRIMO COMMESSO. E sai che ti dico? Un giorno questo negozio sarà tuo.»'],'DI CENSO');
- await say(['Sulla porta compare un signore veneto, cappotto di cammello e un catalogo di maglioni di tutti i colori.','«Piacere, BORTOLO ZANIN. Ho sentito parlare di lei, giovanotto. Ci rivedremo.»'],'???');
+ await say(['Sulla porta compare un signore veneto, cappotto di cammello e un catalogo di maglioni di tutti i colori.',(S.squalo||0)>=3?'«Piacere, BORTOLO ZANIN. Ho sentito parlare di lei: dicono che è uno squalo. Bene. A me servono i denti, non i chierichetti.»':'«Piacere, BORTOLO ZANIN. Ho sentito parlare di lei: un bravo ragazzo, onesto. Merce rara. Ci rivedremo.»'],'???');
  const e=$('#endcard');e.innerHTML=`<h1>FINE DEL CAPITOLO 1</h1><p><b>Estate 1961.</b> DINO detto ${S.nick} è il primo commesso del Corso.<br>${fmtL(S.lire)} in tasca · Fama ${S.fama} · ${S.done||0} consegne · ${S.ruggWins||0} vittorie su Ruggeri</p><p>Il 1963, il negozio tutto suo e il Cavaliere arrivano nella prossima versione. Intanto Pescara è tua: continua a girare, giocare e spendere.</p><button id="endOk">Continua a giocare</button>`;e.hidden=false;
  await new Promise(r=>{handlers.push(b=>{if(b==='A'||b==='B'){handlers.pop();r()}});$('#endOk').onclick=()=>{handlers.pop();r()}});e.hidden=true}
 
@@ -1068,12 +1081,17 @@ function announceDelivery(who){const m=S.mission,n=POI[m.to].n;const L={normale:
  fragile:[`Qui ${n}. Ci servono le camicie di seta, quelle delicate.`,`${fmtL(m.base)}, ma se arrivano sgualcite non le pago. Niente botte con la macchina!`],
  difficile:[`Qui ${n}. Il padrone vuole trattare di persona, e oggi ha la luna storta.`,`Se lo convinci, sono ${fmtL(m.base)}.`]}[m.tipo];return say(L,who)}
 async function deliver(k){const m=S.mission;S.mission=null;
- if(m.tipo==='fragile'&&m.hits>=3){await say(['Il cliente apre il pacco: le camicie sono stropicciate come stracci.','«Queste non le pago. Le dia a Ruggeri, se le vuole.»'],POI[k].n);return addFama(-1,'Merce rovinata')}
- let mod={base:m.base||FOES[k].base};if(m.tipo==='difficile')mod.hp=Math.round(FOES[k].hp*1.5);
+ if(m.tipo==='fragile'&&m.hits>=(S.espositore?4:3)){await say(['Il cliente apre il pacco: le camicie sono stropicciate come stracci.','«Queste non le pago. Le dia a Ruggeri, se le vuole.»'],POI[k].n);return addFama(-1,'Merce rovinata')}
+ const byCar=S.inCar||performance.now()-(S.lastExit||-1e9)<30000;let mod={base:m.base||FOES[k].base};
+ if(S.espositore&&byCar){mod.base=Math.round(mod.base*1.25);S.ft=Math.min(ftMax(),S.ft+10);toastMsg('Campionario montato sulla Seicentina: +25% e faccia tosta +10')}
+ if(S.maestrale===S.day&&byCar){mod.base=Math.round(mod.base*2);toastMsg('Maestrale: chi consegna in macchina guadagna il doppio!')}if(m.tipo==='difficile')mod.hp=Math.round(FOES[k].hp*1.5);
  if(m.left<15){await say('Nel negozio c\'è già il commesso di RUGGERI col campionario aperto! Ti tocca sudare.',POI[k].n);mod.hp=Math.round((mod.hp||FOES[k].hp)*1.3)}
  const ok=await trattativa(k,mod);
  if(S.step===2){S.step=3;await say(['Prima consegna fatta! D\'ora in poi il telefono del BAR CORSO ti darà lavoro: consegne per fare soldi e STORIE per farti un nome.','E occhio al Commendator RUGGERI sul Corso. Ricordati di salvare in CHIESA ogni tanto.'],'DI CENSO al telefono')}
- if(ok)S.done=(S.done||0)+1}
+ if(ok){S.done=(S.done||0)+1;const c=await choose('Di Censo aspetta l\'incasso. Cosa gli porti?',['Tutto, fino all\'ultima lira','Faccio la cresta (+40% in nero)']);
+  if(c===1){const extra=Math.round(mod.base*0.4);S.lire+=extra;S.squalo=(S.squalo||0)+1;S.sospetto=(S.sospetto||0)+1;toastMsg(`Cresta: +${fmtL(extra)} in nero`);
+   if(S.sospetto>=3){S.sospetto=0;await say(['DINO, i conti non tornano. Il cliente mi ha detto un prezzo, tu me ne porti un altro.','Stavolta ti trattengo mille lire. La prossima volta ti trattengo il posto.'],'DI CENSO');S.lire=Math.max(0,S.lire-1000);addFama(-2,'Pizzicato a fare la cresta')}}
+  else if(S.sospetto)S.sospetto--}}
 async function shopMenu(){while(true){const i=await choose('CONFEZIONI DI CENSO. Odore di naftalina e di stoffa buona.',['Due parole con DI CENSO',S.valigia?'Valigia campionario (già tua)':'Valigia campionario (2.000 L.)',S.telefono?'Telefono in negozio (già messo)':'Telefono in negozio (5.000 L.)','Esci']);
  if(i===0){await say(pick([['Ogni consegna è una percentuale per te. Con la valigia campionario guadagni di più.'],['Il Commendator RUGGERI gira per il Corso a rubarmi i clienti. Battilo!'],['Un giorno questi maglioni li venderemo pure in Germania. Ridi, ridi.'],['Le storie che ti chiamano al telefono ti fanno un nome. E il nome, a Pescara, vale più dei soldi.']]),'DI CENSO');continue}
  if(i===1){if(S.valigia){await say('Ce l\'hai già. Non perderla, che è di vacchetta.','DI CENSO');continue}if(S.lire<2000){await say('Duemila lire. La vacchetta costa.','DI CENSO');continue}S.lire-=2000;S.valigia=true;await say(['Una valigia di vacchetta con dentro i campioni di tutti i colori.','D\'ora in poi le consegne ti rendono il 30% in più.'],'DI CENSO');continue}
@@ -1105,6 +1123,32 @@ async function eventTick(dt){if(S.step<3||SM||S.mission||S.hitch&&S.hitch.phase<
   S.lire=Math.max(0,S.lire-600);S.ft=Math.max(0,S.ft-10);return say(['«Il nipote del Prefetto? Il Prefetto non ha nipoti.»','Multa doppia: 600 lire. E pure la faccia tosta ne risente.'],'VIGILE')}
  if(!S.guasto&&S.auto!=='giuliettina'){S.guasto=true;crash();await say(['La SEICENTINA tossisce, sputa fumo nero e va al passo.','Portala all\'OFFICINA vicino alla stazione, su Corso Vittorio Emanuele.']);}}
 
+
+/* ================= FALEGNAMERIA, STADIO, GIORNI SPECIALI ================= */
+async function falegnameria(){if(S.story<1)return say('Una baracca di legno dietro i binari. Chiusa.','STRADONE');
+ if(!S.vinVisto){S.vinVisto=true;await say(['DINO! Sono VINCENZO. Questa è la mia bottega, dietro la ferrovia.','Ho tredici anni e le mani d\'oro. Quello che mi chiedi, io te lo costruisco. Le cose che non si possono fare non esistono!'],'VINCENZO')}
+ if(S.espositore)return say(pick([['Come va l\'espositore? Se si rompe, te lo aggiusto gratis.'],['Un giorno avrò una fabbrica. Più grande della stazione!'],['Il treno passa e la bottega trema. Io intanto pialla.']]),'VINCENZO');
+ if(!S.legnoQuest){S.legnoQuest=true;return say(['Ti faccio un ESPOSITORE DA BAGAGLIAIO per la SEICENTINA: apri il cofano e c\'è il negozio!','Mi servono le assi di noce: le tiene il MAGAZZINO di via Paolucci, sul lungofiume. Portamele.'],'VINCENZO')}
+ if(!S.legno)return say('Le assi di noce stanno al MAGAZZINO di via Paolucci. Ti aspetto.','VINCENZO');
+ const c=await choose('Vincenzo ha le assi. Per lavoro e ferramenta vuole 1.500 lire.',['Paga (1.500 L.)','Più tardi']);if(c!==0)return;if(S.lire<1500)return say('Mille e cinque, DINO. Pure i chiodi costano.','VINCENZO');
+ S.lire-=1500;S.espositore=true;await say(['Due giorni di sega, pialla e cera. VINCENZO monta l\'espositore nel bagagliaio della SEICENTINA.','Ora chi consegna in macchina arriva col campionario montato: +25% sull\'incasso, faccia tosta +10, e la merce fragile regge quattro urti.'],'VINCENZO');addFama(2,'L\'espositore di Vincenzo')}
+async function stadio(){const d=new Date(1961,6,3+S.day),hr=Math.floor(S.min/60)%24;
+ if(d.getDay()!==0||hr<14||hr>=18)return say(['Lo STADIO ADRIATICO, vuoto. Il custode innaffia il campo.','Il Pescara gioca la domenica pomeriggio, dalle 14 alle 18.'],'STADIO ADRIATICO');
+ if(S.partita===S.day)return say('La partita l\'hai già vista. Ora fuori c\'è solo la coda per il filobus.','STADIO ADRIATICO');
+ const AVV=['Chieti','Teramo','L\'Aquila','Lanciano','Giulianova','Sambenedettese','Ascoli','Vasto'],estate=d.getMonth()<8,avv=AVV[S.day%AVV.length];
+ const c=await choose(estate?`Domenica d\'estate: AMICHEVOLE Pescara – ${avv}. Il campionato di Serie C riparte a settembre: oggi il nuovo allenatore De Angelis prova i ragazzi. TONINO in curva accetta scommesse.`:`Domenica di campionato, Serie C: il Pescara in casa. TONINO in curva accetta scommesse.`,['Biglietto (200 L.)','Biglietto e 500 lire sul Pescara','Esci']);if(c===2)return;const cost=c===0?200:700;if(S.lire<cost)return say('Non ti bastano i soldi. Senti la partita dalla radio del bar.');
+ S.lire-=cost;S.partita=S.day;S.min+=120;const w=Math.random()<0.5;
+ await say(w?[`Gol al novantesimo! Il Pescara batte il ${estate?avv:'avversario'}, lo stadio viene giù e un signore ti bacia sulla fronte.`]:[`Vince il ${estate?avv:'avversario'}. Fischi, cuscini in campo, il presidente con le mani nei capelli.`],'STADIO ADRIATICO');
+ if(c===1&&w){S.lire+=1000;await say('Hai vinto la scommessa: TONINO ti dà mille lire, borbottando.','TONINO')}addFama(1,'Domenica allo stadio')}
+function giornoSpeciale(){const d=new Date(1961,6,3+S.day);if(S.giornoVisto===S.day)return;S.giornoVisto=S.day;
+ if(d.getMonth()===6&&d.getDate()>=28||d.getMonth()===7&&d.getDate()<=1){S.santAndrea=S.day;toastMsg('Festa di Sant\'Andrea, patrono dei pescatori: fritto a metà prezzo al TRABOCCO')}
+ else if(S.day>3&&S.day%6===4){S.maestrale=S.day;toastMsg('Oggi tira il maestrale: la gente non esce, chi consegna in macchina guadagna il doppio')}
+ else if(d.getDay()===0)toastMsg(d.getMonth()<8?'Domenica: amichevole estiva del Pescara allo STADIO ADRIATICO, dalle 14':'Domenica: il Pescara gioca in casa allo STADIO ADRIATICO, dalle 14')}
+function radioList(){const r=RADIO.slice();if(S.story>=5)r.push('RADIO ADRIATICA: corsa notturna sul lungomare, una Seicentina batte una Giulietta! Il Commendatore smentisce.');
+ if(S.auto==='giuliettina')r.push('RADIO ADRIATICA: avvistata una Giuliettina rossa sul Corso. Il guidatore saluta tutte le signorine.');
+ if(S.ruggFinito)r.push('RADIO ADRIATICA: il Commendator Ruggeri annuncia un lungo periodo di riposo. Motivi di salute.');
+ if(S.maestrale===S.day)r.push('RADIO ADRIATICA: maestrale forte, mare agitato. Restate in casa!');if(S.santAndrea===S.day)r.push('RADIO ADRIATICA: stasera processione di Sant\'Andrea sul porto canale!');return r}
+
 /* ================= INTRO CINEMATOGRAFICA ================= */
 let CINE=null;
 const SHOTS=[
@@ -1127,8 +1171,8 @@ function showControls(){return new Promise(r=>{const el=$('#ctrl');el.hidden=fal
 
 /* ================= MAPPA DELLA CITTÀ ================= */
 const MPX=10;let mapBase=null,mapS=6,mapCX=0,mapCZ=0,mapRAF=0;
-const PCAT={bar:'bar',superior:'bar',astoria:'bar',campione:'bar',pomponi:'svago',florida:'svago',deriseis:'svago',locanda:'svago',officina:'lavoro',albatro:'svago',trabocco:'svago',orum:'svago',chiesa:'chiesa',cetteo:'chiesa',vate:'svago',shop:'lavoro',ciampoli:'lavoro',lina:'lavoro',diblasio:'lavoro',casa:'casa',stazione:'svago',magazzino:'nulla'};
-const MAPN={bar:'Bar Corso',superior:'Cinema Superior',astoria:'Bar Astoria',campione:'Pasticceria Campione',pomponi:'Teatro Pomponi',florida:'Parco Florida',deriseis:'Villa De Riseis',locanda:'Locanda della Stazione',officina:'Officina',albatro:'Bagni Albatro',trabocco:'Trabocchi',orum:'Distilleria Orum',chiesa:'Chiesa',cetteo:'San Cetteo',vate:'Casa del Vate',shop:'Di Censo',ciampoli:'Merceria Ciampoli',lina:'Boutique Lina',diblasio:'Calzature Di Blasio',casa:'Casa di Dino',stazione:'Stazione',magazzino:'Magazzino'};
+const PCAT={bar:'bar',superior:'bar',astoria:'bar',campione:'bar',pomponi:'svago',florida:'svago',deriseis:'svago',locanda:'svago',officina:'lavoro',falegnameria:'lavoro',stadio:'svago',albatro:'svago',trabocco:'svago',orum:'svago',chiesa:'chiesa',cetteo:'chiesa',vate:'svago',shop:'lavoro',ciampoli:'lavoro',lina:'lavoro',diblasio:'lavoro',casa:'casa',stazione:'svago',magazzino:'nulla'};
+const MAPN={bar:'Bar Corso',superior:'Cinema Superior',astoria:'Bar Astoria',campione:'Pasticceria Campione',pomponi:'Teatro Pomponi',florida:'Parco Florida',deriseis:'Villa De Riseis',locanda:'Locanda della Stazione',officina:'Officina',falegnameria:'Falegnameria di Vincenzo',stadio:'Stadio Adriatico',albatro:'Bagni Albatro',trabocco:'Trabocchi',orum:'Distilleria Orum',chiesa:'Chiesa',cetteo:'San Cetteo',vate:'Casa del Vate',shop:'Di Censo',ciampoli:'Merceria Ciampoli',lina:'Boutique Lina',diblasio:'Calzature Di Blasio',casa:'Casa di Dino',stazione:'Stazione',magazzino:'Magazzino'};
 const PCOL={bar:'#8e4b1f',svago:'#c0392b',chiesa:'#2c5aa0',lavoro:'#2e7d32',casa:'#7b3fa0',nulla:'#777'};
 function buildMapBase(){const c=mkCanvas(W*MPX,H*MPX),g=c.getContext('2d');const col={R:'#fffaf0',X:'#fffaf0',P:'#f6ecd2',W:'#e8d8b0',K:'#dcc79c',B:'#f2dc9c',S:'#7fa9bf',V:'#8fb8c9',G:'#9fbf83',F:'#9fbf83',T:'#dcc79c',Q:'#8a5a32'};
  g.fillStyle='#efe3c2';g.fillRect(0,0,c.width,c.height);
