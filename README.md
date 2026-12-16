@@ -17,15 +17,14 @@ tools/make_app.py  ← rigenera app/index.html da web/index.html
 1. Copia la nuova versione in `web/index.html`.
 2. `python3 tools/make_app.py`
 3. Alza `"version"` in `package.json`, fai commit e push.
-4. Per una Release: `git tag v0.2.0 && git push --tags`.
+4. La Release con exe, dmg e apk si crea da sola.
 
 ## Build automatiche (GitHub Actions)
-Ogni push su `main` crea, tra gli Artifacts della run:
+Ogni push su `main` allega alla Release `vX.Y.Z` (la "version" di package.json):
 - **Windows**: `DinoVolante-Setup-x.y.z.exe` (installer) e `DinoVolante-Portable-x.y.z.exe`
 - **macOS**: `DinoVolante-x.y.z-universal.dmg` (Intel + Apple Silicon) e zip
 - **Android**: `DinoVolante-….apk` (solo orizzontale)
 
-Ogni tag `vX.Y.Z` pubblica anche una Release con tutti i file.
 
 ## Primo avvio
 - **Windows**: SmartScreen → *Ulteriori informazioni* → *Esegui comunque* (exe non firmato).

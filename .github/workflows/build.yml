@@ -1,20 +1,39 @@
 name: Build (Windows, macOS, Android)
 
 # Parte da solo:
-#  - a ogni push su main             → file scaricabili tra gli "Artifacts" della run
-#  - a ogni tag vX.Y.Z (es. v0.1.0) → anche una Release con exe, dmg e apk allegati
+#  - a ogni push su main: exe, dmg e apk vengono allegati alla Release "vX.Y.Z"
+#    (X.Y.Z = "version" in package.json). Niente Artifacts: non pesano sulla quota di Actions.
 # Si può avviare a mano da Actions → "Build" → Run workflow.
 on:
   push:
     branches: [main, master]
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          name: Dino Volante ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          body: |
+            Dino Volante — Vice City Adriatica.
+            - Windows: DinoVolante-Setup (installer) o DinoVolante-Portable (senza installazione)
+            - macOS: DinoVolante-…-universal.dmg (Intel e Apple Silicon)
+            - Android: DinoVolante-….apk (solo orizzontale)
+
   windows:
+    needs: prepare
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,13 +44,14 @@ jobs:
       - run: npm ci
       - name: Build (Setup + Portable)
         run: npx electron-builder --win nsis portable --publish never
-      - uses: actions/upload-artifact@v4
+      - uses: softprops/action-gh-release@v2
         with:
-          name: DinoVolante-Windows
-          path: dist/*.exe
-          if-no-files-found: error
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          files: dist/*.exe
+          fail_on_unmatched_files: true
 
   macos:
+    needs: prepare
     runs-on: macos-15-intel
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -51,15 +71,16 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$APP"
       - name: DMG + zip
         run: npx electron-builder --mac dmg zip --universal --prepackaged "dist/mac-universal/Dino Volante.app" --publish never
-      - uses: actions/upload-artifact@v4
+      - uses: softprops/action-gh-release@v2
         with:
-          name: DinoVolante-macOS-universale
-          path: |
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          files: |
             dist/*.dmg
             dist/*.zip
-          if-no-files-found: error
+          fail_on_unmatched_files: true
 
   android:
+    needs: prepare
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -93,23 +114,9 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           mkdir -p ../dist
-          cp app/build/outputs/apk/debug/app-debug.apk ../dist/DinoVolante-${{ github.ref_name == 'main' && 'dev' || github.ref_name }}.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: DinoVolante-Android
-          path: dist/*.apk
-          if-no-files-found: error
-
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, macos, android]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: out
-          merge-multiple: true
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist/DinoVolante-${{ needs.prepare.outputs.tag }}.apk
       - uses: softprops/action-gh-release@v2
         with:
-          files: out/*
-          generate_release_notes: true
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          files: dist/*.apk
+          fail_on_unmatched_files: true
