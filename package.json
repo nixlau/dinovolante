@@ -1,0 +1,60 @@
+{
+  "name": "dino-volante",
+  "productName": "Dino Volante",
+  "version": "0.1.0",
+  "description": "Dino Volante — Vice City Adriatica. Gestionale di vita nella Pescara del 1961.",
+  "author": "Nicola",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis portable",
+    "dist:mac": "electron-builder --mac --universal",
+    "app": "python3 tools/make_app.py"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "resedit": "^2.0.3"
+  },
+  "build": {
+    "appId": "it.nicola.dinovolante",
+    "productName": "Dino Volante",
+    "copyright": "© 2026 Nicola",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "app/**/*", "build/icon.png"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dino Volante",
+      "artifactName": "DinoVolante-Setup-${version}.exe",
+      "installerLanguages": ["it_IT"],
+      "language": "1040",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": { "artifactName": "DinoVolante-Portable-${version}.exe" },
+    "afterPack": "./build/afterPack.js",
+    "publish": null,
+    "mac": {
+      "category": "public.app-category.simulation-games",
+      "icon": "build/icon-1024.png",
+      "target": [{ "target": "dmg", "arch": ["universal"] }, { "target": "zip", "arch": ["universal"] }],
+      "identity": null,
+      "hardenedRuntime": false,
+      "darkModeSupport": true,
+      "artifactName": "DinoVolante-${version}-mac-${arch}.${ext}"
+    },
+    "dmg": { "artifactName": "DinoVolante-${version}-${arch}.${ext}", "title": "Dino Volante" }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "appId": "it.nicola.dinovolante",
+  "appName": "Dino Volante",
+  "webDir": "app",
+  "android": { "backgroundColor": "#14112b" }
+}
