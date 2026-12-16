@@ -722,7 +722,7 @@ async function enter(k){if(dateGirl()&&(k==='bar'||k==='astoria'||k==='superior'
   S.lire-=100;S.en-=20;S.min+=60;const w=Math.random()<0.5;await say(w?['Sei-quattro, sei-tre. Le ragazze sulla panchina applaudono.']:['Tre-sei, uno-sei. Il figlio del notaio ti ha distrutto.'],'PARCO FLORIDA');if(w)addFama(1,'Vinto a tennis al Florida');return}
  if(k==='deriseis'){if(S.deriseis===S.day)return say('Il giardiniere ti guarda storto: «Di nuovo qua? Questa non è la spiaggia.»','VILLA DE RISEIS');S.deriseis=S.day;S.en=Math.min(100,S.en+8);return say(['Il giardino di VILLA DE RISEIS, all\'ombra dei pini, vicino al fiume.','DINO si siede sul bordo della fontana e si rinfresca la faccia. Energia +8.'],'VILLA DE RISEIS')}
  if(k==='locanda'){if(!S.ruggUmil)return say('Una porta con la tendina di velluto. Da dietro arriva una risata. La porta resta chiusa.','LOCANDA DELLA STAZIONE');
-  if(hr>=6&&hr<21)return say('Di giorno la locanda dorme. Le persiane sono chiuse e il portiere legge la Gazzetta.','LOCANDA DELLA STAZIONE');
+  if(hr>=6&&hr<18)return say('Di giorno la locanda dorme. Le persiane sono chiuse e il portiere legge la Gazzetta.','LOCANDA DELLA STAZIONE');
   if(!S.lulu){S.lulu=true;await say(['Sotto il lampione, accanto alla porta della locanda, c\'è un cappello che conosci.','È il COMMENDATORE RUGGERI, col bavero alzato. Al braccio ha la signorina LULÙ, pelliccia finta e sigaretta lunga.','Ruggeri ti vede. Diventa bianco come un lenzuolo.'],'LOCANDA DELLA STAZIONE');
    const i=await choose('Che fai?',['«COMMENDATORE! Che piacere vederla qui!»','Fai finta di niente','«Una percentuale per il silenzio?»']);
    if(i===0){S.ruggFinito=true;await say(['Lo dici a voce alta, così sente pure il capostazione.','Ruggeri si tira il cappello sugli occhi e scappa verso i binari.','Domattina lo sa tutto il Corso. Il Commendatore non ti darà più fastidio.'],'LOCANDA DELLA STAZIONE');await say('Ah! Questa me la segno. Vieni quando vuoi, ragazzo, sei simpatico.','LULÙ');addFama(5,'Ruggeri sputtanato alla stazione');return}
@@ -763,7 +763,11 @@ async function enter(k){if(dateGirl()&&(k==='bar'||k==='astoria'||k==='superior'
   if(S.step>=3)return shopMenu();
   return say(pick(['Ogni consegna è una percentuale per te. Il telefono del bar ti darà lavoro.','Il Commendator RUGGERI gira per il Corso a rubarmi i clienti. Battilo!','Un giorno questi maglioni li venderemo pure in Germania. Ridi, ridi.']),'DI CENSO')}
  if(k==='chiesa'){const i=await choose('GESÙ SALVA. Per 100 lire. Lasci un\'offerta per salvare la partita?',['Sì, 100 lire','No']);if(i===0){if(S.lire<100)return say('Non hai nemmeno cento lire. Prega gratis.');S.lire-=100;SAVE();jingle();return say('Partita salvata. Il parroco conta le monete.')}return}
- if(k==='casa'){const h=Math.floor(S.min/60);if(h<19&&S.en>40)return say('È presto per dormire. A Pescara a quest\'ora si fa la vasca.');const i=await choose('Andare a dormire fino a domattina?',['Sì','No']);if(i===0)return sleep(false);return}
+ if(k==='casa'){const h=Math.floor(S.min/60)%24;const nx=h<12?[12,'il pomeriggio']:h<18?[18,'la sera']:null;
+  const o=[nx?(h<12?'Cazzeggia a casa fino al pomeriggio':'Cazzeggia a casa fino a sera'):null,'Dormi fino a domattina','Esci'].filter(Boolean);
+  const i=await choose('CASA DI DINO. Il divano ti chiama.',o);const pick2=o[i];
+  if(pick2&&pick2.startsWith('Cazzeggia')){S.min=Math.floor(S.min/1440)*1440+nx[0]*60;S.en=Math.min(100,S.en+15);return say(pick([['DINO si stende sul divano con la radio accesa e la Gazzetta sulla faccia.'],['Brillantina, specchio, prove di sorriso. Passano le ore.'],['Una partita a solitario, un pisolino, un\'altra partita a solitario.']]).concat([`Si è fatto ${nx[1]}. Energia +15.`]),'CASA DI DINO')}
+  if(pick2==='Dormi fino a domattina'){if(h>=6&&h<18&&S.en>40)return say('È presto per dormire. Al massimo cazzeggia fino a sera.');return sleep(false)}return}
  if(k==='stazione')return say(['Il treno per la Germania? Non ancora, DINO_N.','Prima fatti un nome in città.'],'CAPOSTAZIONE');
  if(k==='lina')return boutique();
  return say(`${POI[k].n}: chiuso per pranzo. O per antipatia.`)}
