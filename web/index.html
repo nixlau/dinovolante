@@ -792,7 +792,10 @@ async function bar(){
   if(i===3){await say(pick(['Il caffè nel vetrino lo fanno solo al Superior. Qui c\'è il corretto.','DINO, tu i maglioni li vendi o li indossi soltanto?','Stasera alla Selvaggella? Se paghi tu.']),'MARISA');continue}
   return}}
 
-async function ruggeriEvent(talk){if(S.ruggFinito){if(talk)await say(pick(['Lei... lei non mi conosce. Non ci siamo mai visti.','Buongiorno. Anzi no, non buongiorno. Vada via.']),'COMM. RUGGERI');return}if(S.ruggeri===S.day){if(talk)await say('Oggi ti ho già visto abbastanza, VOLANTE.','COMM. RUGGERI');return}
+async function ruggeriEvent(talk){if(!S.ruggFinito&&S.story>=5){if(!talk)return;
+ if(S.luluVolte&&!S.ruggAmico){S.ruggAmico=true;await say(['Oh, VOLANTE! Ma lo sai che non sei male? Mi sa che abbiamo un\'amica in comune, eheheh...','Le femmine si dividono in zoccole e pure: le zoccole so\' zoccole e le pure... PURE!','GROIGH GROIGH GROIGH!'],'COMM. RUGGERI');tone(180,0.15,'sawtooth',0.05);tone(150,0.15,'sawtooth',0.05,0.18);tone(130,0.2,'sawtooth',0.05,0.36);return}
+ return say(pick([['Dopo quella gara la Giulietta non è più la stessa. Manco io.'],['Volante, tu mi hai rovinato. Offrimi almeno un caffè.'],['La Ciampoli mi saluta appena. Contento?'],['Sfide? Basta sfide. Alla mia età si fanno le parole crociate.'],['Mia moglie mi fa domande strane, ultimamente. Tu non sai niente, vero?']].concat(S.luluVolte?[['Salutami l\'amica nostra, eheheh. GROIGH!']]:[])),'COMM. RUGGERI')}
+ if(S.ruggFinito){if(talk)await say(pick(['Lei... lei non mi conosce. Non ci siamo mai visti.','Buongiorno. Anzi no, non buongiorno. Vada via.']),'COMM. RUGGERI');return}if(S.ruggeri===S.day){if(talk)await say('Oggi ti ho già visto abbastanza, VOLANTE.','COMM. RUGGERI');return}
  S.ruggeri=S.day;big('!');tone(660,0.1);tone(990,0.15,'square',0.05,0.1);await wait(400);
  await say(['Ancora tu, VOLANTE? Il mio negozio vende il doppio del vostro.','Vediamo se sai trattare con un vero commerciante!'],'COMM. RUGGERI');
  const ok=await trattativa('ruggeri');if(ok){S.fama+=4;S.lire+=1000;S.ruggWins=(S.ruggWins||0)+1;await say(['Va bene, va bene! Ti cedo un cliente. Ma solo per oggi.','DINO guadagna 1.000 lire e Fama!'],'COMM. RUGGERI');
@@ -868,7 +871,7 @@ function update(dt){
  else{if(!P.moving){const d=heldDir();if(d){let dd=d;if(S.corretti>=3&&Math.random()<0.12)dd=pick(['U','D','L','R']);S.p.dir=dd;const[dx,dz]=DV[dd];const nx=S.p.x+dx,nz=S.p.z+dz;
     if(walkable(nx,nz)&&!occ(nx,nz)&&!(Math.floor(S.car.x)===nx&&Math.floor(S.car.z)===nz)){P.moving=true;P.from=[P.fx,P.fz];P.to=[nx+.5,nz+.5];P.t=0;S.p.x=nx;S.p.z=nz}}}
   if(P.moving){P.t+=dt/0.16;const k=Math.min(1,P.t);P.fx=P.from[0]+(P.to[0]-P.from[0])*k;P.fz=P.from[1]+(P.to[1]-P.from[1])*k;if(k>=1){P.moving=false;
-    if(S.step>=3&&S.ruggeri!==S.day&&!S.ruggFinito&&S.p.z>=34&&S.p.z<=39&&S.p.x>=29&&S.p.x<=37)ruggeriEvent(false)}}}
+    if(S.step>=3&&S.ruggeri!==S.day&&!S.ruggFinito&&S.story<5&&S.p.z>=34&&S.p.z<=39&&S.p.x>=29&&S.p.x<=37)ruggeriEvent(false)}}}
  // suggerimenti
  let h=null;if(S.inCar){const md=driveMode||'classico';h=md==='direzione'?(isTouch?'Spingi il joystick dove vuoi andare · B in curva = derapata':'Frecce: la macchina va dove punti · C o Maiusc = freno a mano (derapata)'):md==='volante'?'Gira il volante · GAS e FRENO · FRENO in curva veloce = derapata':(Math.abs(car.spd)<0.8?'A: gas · B: scendi':(isTouch?'A: gas · B in curva veloce = derapata · giù: retro':'A: gas · C o Maiusc = freno a mano · giù: retro'))}else{for(const k in POI)if(POI[k].x===S.p.x&&POI[k].z===S.p.z)h='A: entra · '+POI[k].n;if(!h&&Math.hypot(S.car.x-P.fx,S.car.z-P.fz)<1.8)h='B: sali sulla Seicentina'}
  if(h!==lastHint){setHint(h);lastHint=h}
