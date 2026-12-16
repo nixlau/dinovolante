@@ -129,6 +129,47 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="btns"><button id="bNew">Nuova partita</button><button id="bCont" hidden>Continua</button></div>
   <p class="help">Frecce o WASD per muoverti · Z o Invio = A (parla, entra, conferma) · X = B (sali sulla Seicentina, freno, scendi da fermo). In macchina A accelera · M = menu. Sul telefono gioca in orizzontale. Si salva in CHIESA lasciando un'offerta.</p>
 </div>
+<style>
+body.cine #hud,body.cine #obj,body.cine #arrow,body.cine #pad,body.cine #timer,body.cine #radio,body.cine #hint,body.cine #toast,body.cine #keys{display:none!important}
+#cine{position:fixed;inset:0;z-index:40;pointer-events:auto;cursor:pointer}
+#cine .bar{position:absolute;left:0;right:0;height:11vh;background:#000}#cine .bar.t{top:0}#cine .bar.b{bottom:0}
+#cine .cap{position:absolute;left:6vw;bottom:15vh;max-width:70vw;font:clamp(20px,4.2vw,46px)/1.05 Bungee,sans-serif;color:#ffd166;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000;transform:skew(-6deg);opacity:0;transition:opacity .6s,transform .6s}
+#cine .cap.on{opacity:1;transform:skew(-6deg) translateX(0)}#cine .cap i{font-style:normal;color:#ff4f8b}
+#cine .big{position:absolute;inset:0;display:grid;place-items:center;text-align:center;opacity:0;transition:opacity 1s}
+#cine .big.on{opacity:1}#cine .big h1{font:clamp(44px,11vw,130px) Bungee,sans-serif;color:var(--sun);text-shadow:0 6px 0 var(--pink),0 12px 0 #000;margin:0}#cine .big h2{font:clamp(18px,3.4vw,38px) Bungee,sans-serif;color:var(--teal);text-shadow:3px 3px 0 #000;margin:0}
+#cine .skip{position:absolute;right:16px;bottom:calc(11vh + 10px);font:13px 'Pixelify Sans',monospace;color:#fff9}
+#ctrl{position:fixed;inset:0;z-index:48;background:linear-gradient(135deg,#1a1030,#3a1f4a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px;font-family:'Pixelify Sans',monospace}
+#ctrl h1{font:clamp(20px,4vw,34px) Bungee,sans-serif;color:var(--sun);margin:0;text-shadow:0 3px 0 var(--pink)}
+#ctrl .cols{display:flex;gap:14px;width:min(980px,100%);flex-wrap:wrap}
+#ctrl .col{flex:1 1 300px;background:#0006;border:3px solid #fff3;border-radius:12px;padding:12px 16px}
+#ctrl .col.cur{border-color:var(--teal)}#ctrl h3{font:18px Bungee,sans-serif;margin:0 0 8px;color:var(--teal)}
+#ctrl table{border-collapse:collapse;width:100%;font-size:15px}#ctrl td{padding:3px 6px;vertical-align:top}#ctrl td:first-child{white-space:nowrap;text-align:right;color:#ffd166}
+#ctrl kbd{display:inline-block;background:#f3ead2;color:#1a1030;border-radius:5px;padding:0 6px;margin:1px;font:700 14px 'Pixelify Sans',monospace;box-shadow:0 2px 0 #000}
+#ctrl button{font:700 19px 'Pixelify Sans',monospace;padding:10px 24px;border:4px solid var(--ink);border-radius:10px;background:var(--sun);color:var(--ink);box-shadow:0 5px 0 #000;cursor:pointer}
+#keys{position:fixed;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:22;font:13px 'Pixelify Sans',monospace;color:#fff;background:#14112bcc;border-radius:6px;padding:4px 8px;pointer-events:none}
+#keys b{color:#ffd166}
+@media (max-height:430px){#ctrl table{font-size:13px}#ctrl .col{padding:8px 12px}#ctrl h3{font-size:15px}}
+</style>
+<div id="cine" hidden><div class="bar t"></div><div class="bar b"></div><div class="cap"></div><div class="big"><div><h1>DINO VOLANTE</h1><h2>Vice City Adriatica</h2></div></div><div class="skip">Tocca o premi un tasto per saltare</div></div>
+<div id="ctrl" hidden><h1>Come si gioca</h1><div class="cols">
+<div class="col" id="cPC"><h3>Computer</h3><table>
+<tr><td><kbd>←↑↓→</kbd> o <kbd>WASD</kbd></td><td>muoviti, sterza</td></tr>
+<tr><td><kbd>Z</kbd> o <kbd>Invio</kbd></td><td>tasto A: parla, entra, conferma · in macchina accelera</td></tr>
+<tr><td><kbd>X</kbd></td><td>tasto B: <b>sali/scendi dalla macchina</b> (da fermo), indietro, freno</td></tr>
+<tr><td><kbd>↓</kbd></td><td>in macchina: retromarcia</td></tr>
+<tr><td><kbd>C</kbd> o <kbd>Maiusc</kbd></td><td>freno a mano: derapata</td></tr>
+<tr><td><kbd>M</kbd></td><td>menu (obiettivo, mappa, guida, musica)</td></tr>
+<tr><td><kbd>Tab</kbd> o <kbd>Esc</kbd></td><td>mappa di Pescara</td></tr></table></div>
+<div class="col" id="cMob"><h3>Telefono (in orizzontale)</h3><table>
+<tr><td>Croce a sinistra</td><td>muoviti</td></tr>
+<tr><td>Tasto <b>A</b> rosa</td><td>parla, entra, conferma · in macchina accelera</td></tr>
+<tr><td>Tasto <b>B</b> azzurro</td><td>sali in macchina, indietro, freno</td></tr>
+<tr><td>In macchina</td><td>volante e pedali, joystick o frecce: lo scegli tu</td></tr>
+<tr><td><b>SCENDI</b></td><td>scendi dalla macchina (da fermo)</td></tr>
+<tr><td><b>MENU</b></td><td>obiettivo, mappa, guida, musica</td></tr></table></div></div>
+<p style="margin:0;font-size:14px;opacity:.9">Si salva solo in CHIESA lasciando un'offerta · Lo scopo del capitolo è sempre in alto</p>
+<button id="ctrlOk">Si parte!</button></div>
+<div id="keys" hidden><b>Z</b> parla/entra · <b>X</b> macchina · <b>M</b> menu · <b>Tab</b> mappa</div>
 <div id="rot">Gira il telefono in orizzontale per giocare a Dino Volante.</div>
 
 <style>
@@ -524,7 +565,7 @@ function choose(q,opts,who){return new Promise(async res=>{const box=$('#box');b
  ch.onpointerdown=e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();done(+d.dataset.i)}};
  handlers.push(b=>{if(b==='U'){s=(s+opts.length-1)%opts.length;draw();blip()}else if(b==='D'){s=(s+1)%opts.length;draw();blip()}else if(b==='A')done(s);else if(b==='B')done(opts.length-1)})})}
 let bigT=null;function big(t){const e=$('#big');e.textContent=t;e.classList.add('on');clearTimeout(bigT);bigT=setTimeout(()=>e.classList.remove('on'),1700)}
-const busy=()=>handlers.length>0||!$('#mapov').hidden||!$('#battle').hidden||!$('#scopa').hidden||!$('#title').hidden;
+const busy=()=>CINE||!$('#ctrl').hidden||handlers.length>0||!$('#mapov').hidden||!$('#battle').hidden||!$('#scopa').hidden||!$('#title').hidden;
 
 /* ================= TRATTATIVA ================= */
 function face(cv,o){const g=cv.getContext('2d');g.clearRect(0,0,32,32);g.fillStyle=o.shirt||'#555';g.fillRect(6,24,20,8);g.fillStyle='#e0b088';g.fillRect(9,7,14,16);g.fillStyle=o.hair||'#222';g.fillRect(8,4,16,5);g.fillRect(8,4,3,10);g.fillRect(21,4,3,10);
@@ -651,7 +692,7 @@ function hud(){touchUI();$('#date').textContent=dataStr();const m=Math.floor(S.m
  $('#lire').textContent=fmtL(S.lire);$('#enb').style.width=Math.max(0,S.en)+'%';$('#fama').textContent='Fama '+S.fama;$('#ftx').textContent='Faccia tosta '+Math.round(S.ft)+'/'+ftMax();
  const oh=objHTML();if(oh!==hudObj){hudObj=oh;$('#obj').innerHTML=oh}
  const tl=S.mission?S.mission.left:SM&&SM.left!=null?SM.left:S.hitch?S.hitch.left:null;$('#timer').hidden=tl==null;if(tl!=null){const t=Math.max(0,Math.ceil(tl));$('#timer').textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}}
-function setHint(t){const h=$('#hint');if(t){h.textContent=t;h.hidden=false}else h.hidden=true}
+function setHint(t){const h=$('#hint');if(t&&!isTouch)t=t.replace(/\bA: /g,'Z: ').replace(/\bB: /g,'X: ').replace(/\bB in /g,'X in ');if(t){h.textContent=t;h.hidden=false}else h.hidden=true}
 
 async function worldPress(b){if(busy()||!S)return;
  if(b==='M'){const i=await choose(`${S.nick?'DINO detto '+S.nick:'DINO'} · ${fmtL(S.lire)} · Fama ${S.fama} · Faccia tosta ${Math.round(S.ft)}`,['Mappa di Pescara','Obiettivo','Comandi','Guida della macchina','Musica: '+(musicOn?'accesa':'spenta'),'Chiudi']);if(i===0)return openMap();i--;if(i===2)return askDrive();if(i===3){toggleMusic();return say(musicOn?'Musica accesa.':'Musica spenta.')}
@@ -892,7 +933,7 @@ function render(dt){{const tt=performance.now()/300;for(const[m,n]of HEARTS){con
  const nightK=1-day;for(const fm of facMats)fm.emissiveIntensity=nightK*0.9;lampMat.emissiveIntensity=nightK*1.5;
  const tx=S?P.fx:28+Math.sin(performance.now()/6000)*12,tz=S?P.fz:38;const want=S&&S.inCar?19+Math.abs(car.spd)*0.6:(S?17:26);camH+=(want-camH)*Math.min(1,dt*2);
  const sway=S&&S.corretti>=3?Math.sin(performance.now()/500)*0.6:0;
- cam.position.set(tx+sway,camH,tz);cam.lookAt(tx+sway,0,tz);
+ if(CINE){cineCam(dt)}else{cam.up.set(0,0,-1);cam.position.set(tx+sway,camH,tz);cam.lookAt(tx+sway,0,tz)}
  if(S){const tg=target();const ar=$('#arrow');const show=tg&&!busy();ar.toggleAttribute('hidden',!show);gArrow.visible=!!show;beacon.visible=!!tg;
   if(show){const dx=tg.x+.5-P.fx,dz=tg.z+.5-P.fz,dist=Math.hypot(dx,dz);const a=Math.atan2(dx,-dz);ar.style.transform=`rotate(${a}rad)`;
    const r=S.inCar?1.9:1.2;gArrow.position.set(P.fx+Math.sin(a)*r,0.25+Math.sin(performance.now()/180)*0.05,P.fz-Math.cos(a)*r);gArrow.rotation.y=-a;gArrow.visible=dist>2.2;
@@ -1064,6 +1105,26 @@ async function eventTick(dt){if(S.step<3||SM||S.mission||S.hitch&&S.hitch.phase<
   S.lire=Math.max(0,S.lire-600);S.ft=Math.max(0,S.ft-10);return say(['«Il nipote del Prefetto? Il Prefetto non ha nipoti.»','Multa doppia: 600 lire. E pure la faccia tosta ne risente.'],'VIGILE')}
  if(!S.guasto&&S.auto!=='giuliettina'){S.guasto=true;crash();await say(['La SEICENTINA tossisce, sputa fumo nero e va al passo.','Portala all\'OFFICINA vicino alla stazione, su Corso Vittorio Emanuele.']);}}
 
+/* ================= INTRO CINEMATOGRAFICA ================= */
+let CINE=null;
+const SHOTS=[
+ {d:5.5,p0:[56,7,12],p1:[54,6,58],l0:[40,0,26],l1:[40,0,66],cap:'PESCARA, <i>ESTATE 1961</i>.<br>Il mare, la riviera, la Vespa e la brillantina.'},
+ {d:5.5,p0:[18,5,45],p1:[40,5,45],l0:[22,0,36],l1:[44,0,36],cap:'IL <i>CORSO UMBERTO</i>.<br>La vasca, le vetrine, le ragazze col vestito rosa.'},
+ {d:5,p0:[42,7,104],p1:[56,5,98],l0:[47,0,91],l1:[56,0,88],cap:'IL <i>PORTO CANALE</i>. I trabocchi.<br>Il profumo di fritto che arriva fino al ponte.'},
+ {d:5,p0:[30,9,62],p1:[18,6,28],l0:[22,0,48],l1:[16,0,18],cap:'Qui comandano i <i>COMMENDATORI</i>.<br>Quelli coi soldi, le Giuliette e le amiche alla stazione.'},
+ {d:5,p0:[26,5,40],p1:[23,3.2,37.6],l0:[22.5,0,35.5],l1:[22.5,0,35.5],cap:'E poi c\'è <i>DINO</i>.<br>Ventisei anni, la brillantina, nemmeno una lira in tasca.'},
+ {d:4.5,p0:[22.5,4,37],p1:[22.5,32,36],l0:[22.5,0,35.6],l1:[22.5,0,35.4],big:true}];
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function cineCam(dt){const c=CINE;c.t+=dt;let sh=SHOTS[c.i];if(c.t>sh.d){c.i++;c.t=0;if(c.i>=SHOTS.length)return endCine();sh=SHOTS[c.i];setCap(sh)}
+ const k=ease(Math.min(1,c.t/sh.d)),L=(a,b)=>a.map((v,j)=>v+(b[j]-v)*k),p=L(sh.p0,sh.p1),l=L(sh.l0,sh.l1);
+ cam.up.set(0,1,0);if(sh.big)cam.up.set(0,0,-1);cam.position.set(p[0],p[1],p[2]);cam.lookAt(l[0],l[1],l[2])}
+function setCap(sh){const cap=$('#cine .cap'),big=$('#cine .big');cap.classList.remove('on');big.classList.toggle('on',!!sh.big);if(sh.cap)setTimeout(()=>{if(!CINE)return;cap.innerHTML=sh.cap;cap.classList.add('on')},400);else cap.innerHTML='';if(sh.big)jingle()}
+function startCine(){return new Promise(r=>{CINE={i:0,t:0,done:r,min:S.min};S.min=19*60+20;document.body.classList.add('cine');const el=$('#cine');el.hidden=false;setCap(SHOTS[0]);
+ const skip=()=>{if(CINE&&CINE.t+CINE.i>0.6)endCine()};el.onpointerdown=skip;CINE.key=e=>skip();addEventListener('keydown',CINE.key)})}
+function endCine(){const c=CINE;if(!c)return;CINE=null;removeEventListener('keydown',c.key);S.min=c.min;$('#cine').hidden=true;$('#cine .cap').classList.remove('on');$('#cine .big').classList.remove('on');document.body.classList.remove('cine');c.done()}
+function showControls(){return new Promise(r=>{const el=$('#ctrl');el.hidden=false;$('#cPC').classList.toggle('cur',!isTouch);$('#cMob').classList.toggle('cur',isTouch);
+ const go=()=>{el.hidden=true;removeEventListener('keydown',kk);r()};const kk=e=>{if(['Enter','z','Z',' '].includes(e.key)){e.preventDefault();go()}};setTimeout(()=>addEventListener('keydown',kk),300);$('#ctrlOk').onclick=go})}
+
 /* ================= MAPPA DELLA CITTÀ ================= */
 const MPX=10;let mapBase=null,mapS=6,mapCX=0,mapCZ=0,mapRAF=0;
 const PCAT={bar:'bar',superior:'bar',astoria:'bar',campione:'bar',pomponi:'svago',florida:'svago',deriseis:'svago',locanda:'svago',officina:'lavoro',albatro:'svago',trabocco:'svago',orum:'svago',chiesa:'chiesa',cetteo:'chiesa',vate:'svago',shop:'lavoro',ciampoli:'lavoro',lina:'lavoro',diblasio:'lavoro',casa:'casa',stazione:'svago',magazzino:'nulla'};
@@ -1112,11 +1173,11 @@ function drawMap(){const cv=$('#mapc'),dpr=Math.min(devicePixelRatio,2),w=innerW
 function startUI(){$('#title').hidden=true;$('#hud').hidden=false;$('#obj').hidden=false;if(isTouch)$('#pad').hidden=false;
  P.fx=S.p.x+.5;P.fz=S.p.z+.5;P.moving=false}
 $('#bCont').hidden=!LOAD();
-$('#bNew').onclick=async()=>{unlock();S=newState();startUI();
+$('#bNew').onclick=async()=>{unlock();S=newState();startUI();await startCine();await showControls();if(!isTouch)$('#keys').hidden=false;
  await say(['Uè, giovanotto! Benvenuto a PESCARA. Estate 1961.','Questa città è divisa in due: chi vende maglioni e chi li compra.','Io sono TONINO. Al BAR CORSO mi chiamano il professore, perché a scopa ho perso con tutti.'],'TONINO');
  const n=await choose('E tu, come ti chiamano al bar?',['il Brillantina','il Fanfarone','il Vitellone'],'TONINO');S.nick=['il Brillantina','il Fanfarone','il Vitellone'][n].toUpperCase();
  await say(['Bene, DINO detto '+S.nick+'!','Fai il commesso da DI CENSO, qui sul Corso. Ma tu sei nato per i soldi: si vede dalla brillantina.','Vai in negozio, ti aspetta. Segui la freccia in alto.','Ah, un\'ultima cosa: a Pescara la partita si SALVA solo in CHIESA, lasciando cento lire di offerta. La chiesa sta qui dietro, a nord del Corso Umberto. E la MAPPA della città la trovi nel MENU.'],'TONINO')};
-$('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;S=Object.assign(newState(),s);S.mission=null;S.hitch=null;startUI();dressDino();carSprite();say('Bentornato a Pescara, DINO.')};
+$('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;S.hitch=null;startUI();dressDino();carSprite();say('Bentornato a Pescara, DINO.')};
 document.fonts&&document.fonts.ready.then(()=>{});
 window.__dv={get S(){return S},get SM(){return SM},startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5}};
 }
