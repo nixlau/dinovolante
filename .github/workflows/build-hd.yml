@@ -1,0 +1,167 @@
+name: Build HD (Windows, macOS, Android)
+
+# Versione HD, ramo "hd". Parte da sola a ogni push sul ramo hd (o a mano da Actions).
+# Prima di compilare unisce l'ultima versione di main: le correzioni del gioco base
+# entrano da sole anche nella HD. Le Release HD si chiamano "hd-vX.Y.Z-bN"
+# (X.Y.Z = versione del gioco base, N = numero della build) e sono segnate come
+# "pre-release", così la Release "Latest" resta quella del gioco normale.
+# Per un push senza compilare: scrivere [skip ci] nel messaggio del commit.
+on:
+  push:
+    branches: [hd]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unisci l'ultima versione di main
+        run: git -c user.name="Dino Volante HD" -c user.email="hd@dinovolante.invalid" merge --no-edit origin/main
+      - id: v
+        run: echo "tag=hd-v$(node -p "require('./package.json').version")-b${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.v.outputs.tag }}
+          name: Dino Volante HD ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          make_latest: false
+          body: |
+            Dino Volante HD — la versione con la grafica pesante (ramo hd, aggiornata con l'ultima versione del gioco base).
+            - Windows: DinoVolante-HD-Setup (installer) o DinoVolante-HD-Portable (senza installazione)
+            - macOS: DinoVolante-HD-…-universal.dmg (Intel e Apple Silicon)
+            - Android: DinoVolante-HD-….apk (solo orizzontale)
+            Qualità grafica: F9 (o il bottone sulla schermata del titolo, o il menu FREGHETE). Contatore FPS: tasto P.
+            Si installa accanto al gioco normale: i salvataggi delle due app sono separati.
+
+  windows:
+    needs: prepare
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unisci main e prepara la versione HD
+        shell: bash
+        run: |
+          git -c user.name="Dino Volante HD" -c user.email="hd@dinovolante.invalid" merge --no-edit origin/main
+          cp hd/build/icon.ico hd/build/icon.png hd/build/icon-1024.png build/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pagine HD
+        shell: bash
+        run: python tools/make_app.py && python tools/make_hd.py --app
+      - name: Build (Setup + Portable)
+        run: npx electron-builder --config hd/electron-builder.hd.js --win nsis portable --publish never
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          files: dist/*.exe
+          fail_on_unmatched_files: true
+
+  macos:
+    needs: prepare
+    runs-on: macos-15-intel
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unisci main e prepara la versione HD
+        run: |
+          git -c user.name="Dino Volante HD" -c user.email="hd@dinovolante.invalid" merge --no-edit origin/main
+          cp hd/build/icon.ico hd/build/icon.png hd/build/icon-1024.png build/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pagine HD
+        run: python tools/make_app.py && python tools/make_hd.py --app
+      - name: App universale (Intel + Apple Silicon)
+        run: npx electron-builder --config hd/electron-builder.hd.js --mac dir --universal --publish never
+      - name: Firma ad-hoc
+        run: |
+          APP="dist/mac-universal/Dino Volante HD.app"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+      - name: DMG + zip
+        run: npx electron-builder --config hd/electron-builder.hd.js --mac dmg zip --universal --prepackaged "dist/mac-universal/Dino Volante HD.app" --publish never
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          files: |
+            dist/*.dmg
+            dist/*.zip
+          fail_on_unmatched_files: true
+
+  android:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unisci main e prepara la versione HD
+        run: |
+          git -c user.name="Dino Volante HD" -c user.email="hd@dinovolante.invalid" merge --no-edit origin/main
+          cp hd/build/icon.ico hd/build/icon.png hd/build/icon-1024.png build/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm ci --ignore-scripts
+      - name: Pagine HD
+        run: python3 tools/make_app.py && python3 tools/make_hd.py --app
+      - name: Progetto Android (Capacitor)
+        run: |
+          node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f,'utf8'));c.appId='it.nicola.dinovolante.hd';c.appName='Dino Volante HD';c.webDir='hd/out/app';require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+          npx cap add android
+          npx cap sync android
+          # solo orizzontale, schermo intero, niente barra del titolo
+          sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
+          # icona
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; px=${d##*:}
+            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              [ -f android/app/src/main/res/mipmap-$n/$f.png ] && convert build/icon-1024.png -resize ${px}x${px} android/app/src/main/res/mipmap-$n/$f.png || true
+            done
+          done
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
+      - name: APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          mkdir -p ../dist
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist/DinoVolante-${{ needs.prepare.outputs.tag }}.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          files: dist/*.apk
+          fail_on_unmatched_files: true
