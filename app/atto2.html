@@ -1345,7 +1345,8 @@ function testItems_P1(){const a1=(o)=>()=>{unlock();S=Object.assign(newState(),{
   {t:'ATTO 1 · METÀ',s:'3 storie fatte, 6.000 lire, Ruggeri da battere',go:a1({story:3,lire:6000,fama:12,scopaWin:1})},
   {t:'ATTO 1 · FINALE',s:'5 storie su 6, 18.000 lire, Lulù sbloccata',go:a1({story:5,lire:18000,fama:22,scopaWin:2,ruggUmil:true,ruggWins:3,telefono:true,valigia:true,elab:true})},
   {t:'ATTO 1 · COMPLETATO',s:'Tutto sbloccato, 60.000 lire, Pescara è tua',go:a1({story:6,ch1Done:true,lire:60000,fama:40,scopaWin:3,ruggUmil:true,ruggWins:3,lulu:true,luluAmica:true,soffiate:2,telefono:true,valigia:true,elab:true,abito:true,auto:'giuliettina'})},
-  {t:'ATTO 2 · MÜNCHEN 1964',s:'Vai al secondo atto (con la sua modalità test)',go:()=>{location.href='atto2.html'}}]}
+  {t:'ATTO 2 · MÜNCHEN 1964',s:'Vai al secondo atto (con la sua modalità test)',go:()=>{location.href='atto2.html'}},
+  {t:'ATTO 3 · PESCARA 1985',s:'Vai al terzo atto (con la sua modalità test)',go:()=>{location.href='atto3.html'}}]}
 function openTest(){const el=$('#tm'),G=$('#tmG');if(!el.hidden)return;const its=testItems();let s=0;el.hidden=false;$('#title').hidden=true;jingle&&jingle();
  const draw=()=>{G.innerHTML=its.map((it,i)=>`<div class="it ${i===s?'sel':''}" data-i="${i}"><b>${it.t}</b><span>${it.s}</span></div>`).join('')};draw();
  const go=i=>{el.hidden=true;handlers.pop();removeEventListener('keydown',kk);its[i].go()};
@@ -1507,7 +1508,7 @@ function objHTML(){if(SM)return `<b>${STITLE[SM.id]}</b> · ${SM.txt}`;
  const nx=storyNext();if(S.ch2Done)return '<b>Atto 2 completato</b> · Monaco è tua';
  return `<b>ATTO 2 · München 1964</b><br>Storie ${S.story}/${STORIE.length} · Vocabolario ${vokCount()}/3<br>${nx==='schule'?'Torna alla PENSION HUBER: Frau Huber ti cerca':nx?'Prossima storia: telefono del BAR ITALIA':'...'}`}
 function checkChapter(){}
-async function chapterEnd(){if(S.ch2Done)return;S.ch2Done=true;big('ATTO 2');jingle();const e=$('#endcard');e.innerHTML=`<h1>FINE DEL PROTOTIPO · ATTO 2</h1><p><b>München 1964.</b> DINO detto ${S.nick} ha un negozio in Leopoldstraße.<br>${fmtL(S.lire)} · Fama ${S.fama} · Vocabolario ${vokCount()}/3</p><p>Continua: l'atto 3 aspetta, coi tavoli verdi del casinò.</p><button id="ecOk">Continua a girare per Monaco</button>`;e.hidden=false;$('#ecOk').onclick=()=>{e.hidden=true}}
+async function chapterEnd(){if(S.ch2Done)return;S.ch2Done=true;big('ATTO 2');jingle();const e=$('#endcard');e.innerHTML=`<h1>FINE DEL PROTOTIPO · ATTO 2</h1><p><b>München 1964.</b> DINO detto ${S.nick} ha un negozio in Leopoldstraße.<br>${fmtL(S.lire)} · Fama ${S.fama} · Vocabolario ${vokCount()}/3</p><p>Vent\'anni dopo, Pescara lo aspetta: la villa, la pallanuoto, i tavoli verdi.</p><button id="ecGo3">Torna a Pescara (Atto 3)</button><button id="ecOk">Resta a Monaco</button>`;e.hidden=false;$('#ecOk').onclick=()=>{e.hidden=true};$('#ecGo3').onclick=()=>{SAVE();try{localStorage.setItem('dv-go3','1')}catch(_){}location.href='atto3.html'}}
 function eventTick(){}
 function giornoSpeciale(){if(S.giornoVisto===S.day)return;S.giornoVisto=S.day;const d=new Date(1964,4,4+S.day);if(d.getDay()===0)toastMsg('Sonntag: i negozi sono chiusi, ma i Biergarten sono pieni')}
 function radioList(){return RADIO.slice()}
@@ -1728,6 +1729,7 @@ function testItems(){const a2=(k)=>()=>{unlock();S=newState();S.nick='IL BRILLAN
  const mg=(f,lab)=>()=>{unlock();if(!S){S=newState();S.vok={handel:1,stadt:1,zoll:1};startUI()}f().then(r=>{if(r&&typeof r==='object'&&'win' in r)toastMsg(lab+': '+(r.win?'vinto':'perso')+(r.crashes!=null?' · urti '+r.crashes:'')+(r.ok!=null?' · giuste '+r.ok:''))})};
  return[{t:'ATTO 1 · PESCARA',s:'Torna al primo atto',go:()=>{location.href='index.html'}},
   {t:'ATTO 2 · INIZIO',s:'München 1964 con intro',go:()=>$('#bNew').onclick()},
+  {t:'ATTO 3 · PESCARA 1985',s:'Vai al terzo atto',go:()=>{location.href='atto3.html'}},
   ...STORIE.slice(1).map((id,i)=>({t:'ATTO 2 · '+(i+2)+'. '+STITLE[id],s:'Salta a questa storia',go:a2(i+1)})),
   {t:'OUTRUN · LUNGOMARE',s:'Pescara → Francavilla al tramonto',go:mg(()=>outrun('pescara').then(r=>outrunPremio('pescara',r)),'Lungomare')},
   {t:'OUTRUN · RIEM',s:'Due giri sul circuito',go:mg(()=>outrun('riem').then(r=>outrunPremio('riem',r)),'Riem')},

@@ -13,4 +13,4 @@ def conv(name):
  assert 'googleapis' not in s and 'cdnjs' not in s
  open('app/'+name,'w').write(s);print('app/'+name,len(s))
 
-for n in ('index.html','atto2.html'):conv(n)
+for n in ('index.html','atto2.html','atto3.html'):conv(n)

@@ -1333,7 +1333,8 @@ function testItems(){const a1=(o)=>()=>{unlock();S=Object.assign(newState(),{ste
   {t:'ATTO 1 · METÀ',s:'3 storie fatte, 6.000 lire, Ruggeri da battere',go:a1({story:3,lire:6000,fama:12,scopaWin:1})},
   {t:'ATTO 1 · FINALE',s:'5 storie su 6, 18.000 lire, Lulù sbloccata',go:a1({story:5,lire:18000,fama:22,scopaWin:2,ruggUmil:true,ruggWins:3,telefono:true,valigia:true,elab:true})},
   {t:'ATTO 1 · COMPLETATO',s:'Tutto sbloccato, 60.000 lire, Pescara è tua',go:a1({story:6,ch1Done:true,lire:60000,fama:40,scopaWin:3,ruggUmil:true,ruggWins:3,lulu:true,luluAmica:true,soffiate:2,telefono:true,valigia:true,elab:true,abito:true,auto:'giuliettina'})},
-  {t:'ATTO 2 · MÜNCHEN 1964',s:'Vai al secondo atto (con la sua modalità test)',go:()=>{location.href='atto2.html'}}]}
+  {t:'ATTO 2 · MÜNCHEN 1964',s:'Vai al secondo atto (con la sua modalità test)',go:()=>{location.href='atto2.html'}},
+  {t:'ATTO 3 · PESCARA 1985',s:'Vai al terzo atto (con la sua modalità test)',go:()=>{location.href='atto3.html'}}]}
 function openTest(){const el=$('#tm'),G=$('#tmG');if(!el.hidden)return;const its=testItems();let s=0;el.hidden=false;$('#title').hidden=true;jingle&&jingle();
  const draw=()=>{G.innerHTML=its.map((it,i)=>`<div class="it ${i===s?'sel':''}" data-i="${i}"><b>${it.t}</b><span>${it.s}</span></div>`).join('')};draw();
  const go=i=>{el.hidden=true;handlers.pop();removeEventListener('keydown',kk);its[i].go()};
