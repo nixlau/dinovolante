@@ -1,7 +1,7 @@
 {
   "name": "dino-volante",
   "productName": "Dino Volante",
-  "version": "0.4.4",
+  "version": "0.4.5",
   "description": "Dino Volante — Vice City Adriatica. Gestionale di vita nella Pescara del 1961.",
   "author": "Nicola",
   "main": "main.js",

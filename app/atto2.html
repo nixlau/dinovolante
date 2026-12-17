@@ -1009,7 +1009,7 @@ function render(dt){{const tt=performance.now()/300;for(const[m,n]of HEARTS){con
    beacon.position.set(tg.x+.5,4,tg.z+.5);beacon.material.opacity=0.25+0.15*Math.sin(performance.now()/250)}}
  renderer.render(scene,cam)}
 let last=performance.now();
-function frame(t){if(audioCtx)setMusic(CINE?'sigla':!$('#scopa').hidden||!$('#battle').hidden?'bar':S&&(SM||S.mission||S.hitch)?'missione':S&&S.inCar?'twist':'lungomare');const dt=Math.min(0.1,(t-last)/1000);last=t;try{update(dt);render(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
+function frame(t){if(audioCtx)setMusic(CINE?'sigla':MGMUS?MGMUS:!$('#scopa').hidden||!$('#battle').hidden?'bar':S&&(SM||S.mission||S.hitch)?'missione':S&&S.inCar?'twist':'lungomare');const dt=Math.min(0.1,(t-last)/1000);last=t;try{update(dt);render(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
 
@@ -1620,9 +1620,9 @@ function outrun(theme){return new Promise(res=>{const my=theme==='pescara'?(S&&(
   px+=steer*dt*2.4*Math.min(1,sp*1.5+0.25);px-=dt*sp*sp*s0.c*0.55;bg+=s0.c*sp*dt*120;
   if(A)spd+=MAXS/4.5*dt*(1-sp*0.5);else if(B)spd-=MAXS*1.1*dt;else spd-=MAXS/10*dt;
   if(Math.abs(px)>1&&spd>MAXS/4)spd-=MAXS*0.6*dt;hitCool-=dt;
-  if(Math.abs(px)>1.05&&hitCool<=0){for(const[k,o]of s0.spr){if(k!=='striscione'&&Math.abs(px-o)<0.3){spd=MAXS/9;crashes++;crash();shake=0.5;hitCool=1;toastMsg('BANG! Dritto contro '+({palma:'una palma',ombrellone:'un ombrellone',pino:'un pino',balla:'una balla di fieno',lampione:'un lampione',cartello:'un cartellone',cabina:'una cabina',casa:'un muro',tribuna:'la tribuna'}[k]||'qualcosa'));break}}}
+  if(Math.abs(px)>1.08&&hitCool<=0){for(const[k,o]of s0.spr){if(k!=='striscione'&&Math.abs(px-o)<(k==='palma'||k==='pino'||k==='lampione'?0.18:0.28)){spd=MAXS/9;crashes++;crash();shake=0.5;hitCool=1;toastMsg('BANG! Dritto contro '+({palma:'una palma',ombrellone:'un ombrellone',pino:'un pino',balla:'una balla di fieno',lampione:'un lampione',cartello:'un cartellone',cabina:'una cabina',casa:'un muro',tribuna:'la tribuna'}[k]||'qualcosa'));break}}}
   px=Math.max(-2.4,Math.min(2.4,px));spd=Math.max(0,Math.min(MAXS,spd));pos+=spd*dt;dist+=spd*dt;
-  for(const c of cars){c.z=(c.z+c.sp*dt)%(N*SL);const dz=((c.z-pos)%(N*SL)+N*SL)%(N*SL);if(dz<SL*0.8&&Math.abs(c.x-px)<0.36&&spd>c.sp&&hitCool<=0){spd=c.sp*0.5;crashes++;crash();shake=0.5;hitCool=1;toastMsg('CRASH! Hai tamponato un\'auto')}}
+  for(const c of cars){c.z=(c.z+c.sp*dt)%(N*SL);const dz=((c.z-pos)%(N*SL)+N*SL)%(N*SL);if(dz<SL*0.45&&Math.abs(c.x-px)<0.27&&spd>c.sp&&hitCool<=0){spd=c.sp*0.5;crashes++;crash();shake=0.5;hitCool=1;toastMsg('CRASH! Hai tamponato un\'auto')}}
   time-=dt;shake=Math.max(0,shake-dt);engSet();
   if(dist>=TL)return end(true);if(time<=0)return end(false);
   bgDraw();const ox=shake?(Math.random()-.5)*8:0;const base=Math.floor(pos/SL),pf=(pos%SL)/SL,ps=seg(pos),py=ps.y1+(ps.y2-ps.y1)*pf,camY=py+CHT;
@@ -1700,7 +1700,7 @@ $('#bNew').onclick=async()=>{unlock();S=newState();let a1=null;try{a1=JSON.parse
  SM={id:'zimmer',tg:POI.pension,txt:'Trova la PENSION HUBER a Schwabing, a nord della città vecchia'};SAVE()};
 $('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;SM=s._sm||null;S.hitch=null;startUI();dressDino();carSprite();say('Bentornato a Monaco, DINO.')};
 document.fonts&&document.fonts.ready.then(()=>{});
-window.__dv={choose,say,sprachduell,spaziergang,bierdeckel,masskrug,asta,outrun,dogana,enter,get L(){return S.lire},get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5}};
+window.__dv={get mus(){return mus.cur},choose,say,sprachduell,spaziergang,bierdeckel,masskrug,asta,outrun,dogana,enter,get L(){return S.lire},get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5}};
 }
 </script>
 </body>
