@@ -311,7 +311,7 @@ function paintGround(){const c=mkCanvas(W*TS,H*TS),g=c.getContext('2d');
   else if(t==='S'){g.fillStyle='#1f6f99';g.fillRect(X,Z,TS,TS)}
   else if(t==='V'){g.fillStyle='#3c7f86';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#4f949b'],6)}
   else if(t==='G'){g.fillStyle='#5b7d3e';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#4a6a32','#6c8f4a'],20)}
-  else if(t==='F'){g.fillStyle='#6f9a4a';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#5f8a3e','#82ad5a'],14);if(z>60?(x===28||z===74):(x===35||z===24)){g.fillStyle='#d8c9a3';g.fillRect(x===28?X+TS*.3:X,z===74?Z+TS*.3:Z,x===28?TS*.4:TS,z===74?TS*.4:TS)}}
+  else if(t==='F'){g.fillStyle='#6f9a4a';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#5f8a3e','#82ad5a'],14);if(z>MZ(60)?(x===MX(28)||z===MZ(74)):(x===MX(35)||z===MZ(24))){g.fillStyle='#d8c9a3';g.fillRect(x===28?X+TS*.3:X,z===74?Z+TS*.3:Z,x===28?TS*.4:TS,z===74?TS*.4:TS)}}
   else if(t==='Q'){g.fillStyle='#1f6f99';g.fillRect(X,Z,TS,TS);g.fillStyle='#8a5a32';g.fillRect(X+1,Z+1,TS-2,TS-2);g.fillStyle='#6b4224';for(let i=0;i<TS;i+=5)g.fillRect(X+1,Z+i,TS-2,1)}
   else if(t==='T'){g.fillStyle='#7d7266';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#695f54','#91857a'],16)}
   if(t==='T'||t==='X'){g.fillStyle='#5a3f2a';for(let i=2;i<TS;i+=8)g.fillRect(X+2,Z+i,TS-4,3);g.fillStyle='#c9ccd0';g.fillRect(X+(x===RAILX?Math.round(TS*.68):Math.round(TS*.2)),Z,3,TS)}
@@ -511,7 +511,7 @@ for(const n of NPCS)if(n.kind==='ragazza')addHeart(n);
  const run=(x,z,beach)=>{const[dx,dz]=rnd()<0.5?[1,0]:[0,1];let a=0,b=0;while(a<7&&wt(x-dx*(a+1),z-dz*(a+1),beach))a++;while(b<7&&wt(x+dx*(b+1),z+dz*(b+1),beach))b++;return[[x-dx*a,z-dz*a],[x+dx*b,z+dz*b]]};
  let made=0,tries=0,ni=0;const want=100;
  while(made<want&&tries<20000){tries++;const beach=made>=want-20;const x=Math.floor(rnd()*W),z=Math.floor(rnd()*H);if(!wt(x,z,beach)||isPOI(x,z))continue;
-  if(!beach&&!(z>=8&&z<=80)&&rnd()<0.8)continue;if(beach&&(z<3||z>88))continue;
+  if(!beach&&!(z>=MZ(8)&&z<=MZ(80))&&rnd()<0.8)continue;if(beach&&(z<MZ(3)||z>MZ(88)))continue;
   const fem=beach?rnd()<0.65:rnd()<0.45,girl=fem&&(beach||rnd()<0.6);const path=run(x,z,beach);if(path[0][0]===path[1][0]&&path[0][1]===path[1][1])continue;
   const o=fem?{name:girl?NOMI[ni++%NOMI.length]:'SIGNORA',kind:girl?'ragazza':'donna',shirt:pick(PINK),hair:pick(HAIR.slice(0,girl?4:6))}:{name:pick(['PASSANTE','PESCARESE','IMPIEGATO','STUDENTE','PENSIONATO']),kind:'passante',shirt:pick(MSH),hair:pick(HAIR),hat:rnd()<0.25?'#3b3b3b':undefined};
   const n=npc(Object.assign(o,{x,z,path}));n.line=Math.floor(rnd()*6);n.wait=rnd()*3;if(girl)addHeart(n);made++}}
@@ -539,7 +539,7 @@ const crash=()=>{tone(120,0.25,'sawtooth',0.08);tone(80,0.3,'square',0.06,0.05);
 const MKEY='dinovolante-musica';let musicOn=true;try{musicOn=localStorage.getItem(MKEY)!=='no'}catch(e){}
 const NOTE=n=>{const m=/^([A-G])(#|b)?(\d)$/.exec(n);return 440*Math.pow(2,({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1)-69)/12)};
 const MF=m=>440*Math.pow(2,(m-69)/12);
-const CH={A:[57,0],C:[48,0],Dm:[50,1],D:[50,0],E:[52,0],Em:[52,1],F:[53,0],G:[55,0],Am:[57,1],A:[57,0]};
+const CH={C:[48,0],Dm:[50,1],D:[50,0],E:[52,0],Em:[52,1],F:[53,0],G:[55,0],Am:[57,1],A:[57,0]};
 const TRK={
  lungomare:{spm:236,spb:8,swing:.16,lead:'square',lv:.04,cut:2300,
   chords:'C Am F G C Am Dm G',
@@ -1076,7 +1076,7 @@ async function startStory(id){
 function storyTick(dt){if(!SM)return;
  if(SM.left!=null){SM.left-=dt;if(SM.left<=0)return storyFail(SM.id==='pacco'?['La LAMBRETTA sparisce verso Montesilvano.','Di Censo ti scala il pacco dalla paga: 500 lire.']:['Troppo tardi!'],SM.id==='pacco'?500:0)}
  if(SM.id==='pacco'){const v=SM.v;moveVeh(v,SM.path,dt,true);SM.tg={x:Math.floor(v.x),z:Math.floor(v.z),n:'Lambretta'};if(S.inCar&&near(v.x,v.z,1.7))storyWin('pacco')}
- else if(SM.id==='signora'){if(SM.phase===0&&S.inCar&&near(MX(24.5),MZ(50.5),2.2)){SM.phase=1;SM.fragile=true;SM.tg=POI.pomponi;SM.txt='Porta la SIGNORA al TEATRO POMPONI. Niente botte: al terzo urto scende';say(['La SIGNORA BENE sale con la stola di volpe e il profumo francese.','«Piano, eh! Ho la permanente fresca.»'],'SIGNORA BENE')}
+ else if(SM.id==='signora'){if(SM.phase===0&&S.inCar&&near(MX(24.5),MZ(50.5),2.2)){SM.phase=1;SM.fragile=true;SM.tg=POI.pomponi;SM.txt='Porta la SIGNORA al TEATRO POMPONI. Niente botte: al '+(S.espositore?'quarto':'terzo')+' urto scende';say(['La SIGNORA BENE sale con la stola di volpe e il profumo francese.','«Piano, eh! Ho la permanente fresca.»'],'SIGNORA BENE')}
   else if(SM.phase===1){if(S.inCar&&Math.abs(car.spd)>12.5&&!SM.scream){SM.scream=1;toastMsg('«Più piano, giovanotto! PIÙ PIANO!»')}if(S.inCar&&near(MX(41.5),MZ(36),2.6))storyWin('signora')}}
  else if(SM.id==='tedeschi'){const left=SM.tl.filter(q=>!q.sold);const[a,b]=ppos();let best=null,bd=1e9;for(const q of left){const d=Math.hypot(q.fx-a,q.fz-b);if(d<bd){bd=d;best=q}}SM.tg=best?{x:Math.floor(best.fx),z:Math.floor(best.fz),n:best.name}:null}
  else if(SM.id==='ferragosto'){for(const v of SM.cars){v.z+=v.sp*dt;if(v.z>H+20)v.z=-30-Math.random()*30;v.g.position.set(v.x,0.07,v.z);v.g.rotation.y=Math.PI;
@@ -1090,7 +1090,7 @@ function storyTick(dt){if(!SM)return;
 
 async function storyEnter(k){
  if(SM.id==='ferragosto'&&k==='albatro'){await say(['DINO arriva ai BAGNI ALBATRO con la cassa sulla spalla, sudato come un cammello.','In tribuna i tifosi si strappano i cappellini rossi. Passano le Ferrari, la spiaggia urla.'],'FERRAGOSTO');storyWin('ferragosto');return true}
- if(SM.id==='ordine'&&SM.phase===0&&k==='shop'){await say(['Sono tutti i maglioni che ho, DINO. Se li rovini, chiudiamo bottega.','Tre scatoloni nella SEICENTINA. Va\' piano sulle buche.'],'DI CENSO');SM.phase=1;SM.left=130;SM.hits=0;SM.fragile=true;SM.tg=POI.ciampoli;SM.txt='Porta il grande ordine alla CIAMPOLI. È fragile: al terzo urto si rovina tutto. Lì c\'è Ruggeri: meglio arrivare con la faccia tosta piena';return true}
+ if(SM.id==='ordine'&&SM.phase===0&&k==='shop'){await say(['Sono tutti i maglioni che ho, DINO. Se li rovini, chiudiamo bottega.','Tre scatoloni nella SEICENTINA. Va\' piano sulle buche.'],'DI CENSO');SM.phase=1;SM.left=130;SM.hits=0;SM.fragile=true;SM.tg=POI.ciampoli;SM.txt='Porta il grande ordine alla CIAMPOLI. È fragile: al '+(S.espositore?'quarto':'terzo')+' urto si rovina tutto. Lì c\'è Ruggeri: meglio arrivare con la faccia tosta piena';return true}
  if(SM.id==='ordine'&&SM.phase===1&&k==='ciampoli'){SM.left=null;await say(['Nel negozio c\'è pure il COMMENDATOR RUGGERI, col suo campionario aperto sul bancone.','«Signora, i miei costano la metà! Questo ragazzo le vende fumo!»'],'MERCERIA CIAMPOLI');
   const ok=await trattativa('ciampoli',{name:'CIAMPOLI E RUGGERI',hp:125,base:6000,att:[['RUGGERI ABBASSA IL PREZZO',15],['LA CIAMPOLI ESITA',9],['RUGGERI RIDE FORTE',12],['SGUARDO SCETTICO',13]]});
   if(ok){await say(['La CIAMPOLI firma l\'ordine davanti a RUGGERI, che diventa viola.','«Giovanotto, lei ha un futuro. Il Commendatore, invece, ha un passato.»'],'MERCERIA CIAMPOLI');storyWin('ordine')}
