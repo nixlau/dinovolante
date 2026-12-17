@@ -124,6 +124,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #tm{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:repeating-linear-gradient(0deg,#0000 0 3px,#0003 3px 4px),linear-gradient(160deg,#12002a,#3b0a4a 55%,#ff4f8b);font-family:'Pixelify Sans',monospace;color:#fff;padding:14px;overflow:auto}#tm[hidden]{display:none}
 #tm h1{font:clamp(22px,5vw,44px) Bungee,sans-serif;color:#ffd166;text-shadow:0 4px 0 #ff4f8b,0 0 24px #ff4f8b;margin:0;letter-spacing:2px}#tm .sub{opacity:.8;font-size:13px}
 #tm .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;width:min(900px,96vw)}#tm .it{background:#0007;border:3px solid #1fc7bf;border-radius:12px;padding:10px 12px;cursor:pointer;box-shadow:0 0 0 #1fc7bf;transition:transform .12s,box-shadow .12s}#tm .it b{display:block;font-family:Bungee,sans-serif;font-size:15px;color:#1fc7bf}#tm .it span{font-size:13px;opacity:.85}#tm .it.a2{border-color:#ffd166}#tm .it.a2 b{color:#ffd166}#tm .it.a3{border-color:#ff4f8b}#tm .it.a3 b{color:#ff4f8b}#tm .it.sel,#tm .it:hover{transform:translateY(-3px);box-shadow:0 0 18px #1fc7bf;border-color:#ffd166}#tm .it.sel b{color:#ffd166}
+#title .disc{position:absolute;left:12px;right:170px;bottom:12px;font-size:11px;opacity:.75;max-width:620px;text-align:left;margin:0}#cine .disc{position:absolute;left:0;right:0;bottom:1.5vh;z-index:3;text-align:center;font:clamp(9px,1.4vw,12px) 'Pixelify Sans',monospace;color:#fff;opacity:.8;padding:0 4vw}
 #title .help{margin-top:18px;font-size:14px;opacity:.9;max-width:560px}
 #rot{position:fixed;inset:0;z-index:60;background:var(--night);color:#fff;display:none;place-items:center;text-align:center;font-size:20px;padding:30px}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
@@ -133,6 +134,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <h2>Vice City Adriatica</h2>
   <p>Pescara, estate 1961 · prototipo</p>
   <div class="btns"><button id="bNew">Nuova partita</button><button id="bCont" hidden>Continua</button></div>
+  <p class="disc">Fatti e personaggi sono di pura fantasia. Ogni riferimento a persone, fatti e casinò realmente esistiti è puramente casuale. (Sì, come no. Sono ispiratissimi a storie vere, ma se lo diciamo ci fanno un mazzo così in tribunale.)</p>
   <div id="cheat"><input id="cheatIn" placeholder="codice segreto" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="cheatOk">OK</button></div>
   <p class="help">Frecce o WASD per muoverti · Z o Invio = A (parla, entra, conferma) · X = B (sali sulla Seicentina, freno, scendi da fermo). In macchina A accelera · M = menu. Sul telefono gioca in orizzontale. Si salva in CHIESA lasciando un'offerta.</p>
 </div>
@@ -159,7 +161,7 @@ body.cine #hud,body.cine #obj,body.cine #arrow,body.cine #pad,body.cine #timer,b
 @media (max-height:430px){#ctrl table{font-size:13px}#ctrl .col{padding:8px 12px}#ctrl h3{font-size:15px}}
 </style>
 <div id="tm" hidden><h1>MODALITÀ TEST</h1><div class="sub">Codice accettato. Scegli dove saltare · frecce + Z, oppure tocca</div><div class="grid" id="tmG"></div></div>
-<div id="cine" hidden><div class="bar t"></div><div class="bar b"></div><div class="cap"></div><div class="big"><div><h1>DINO VOLANTE</h1><h2>Vice City Adriatica</h2></div></div><div class="art" id="art1"><img alt=""><b></b></div><div class="art l" id="art2"><img alt=""><b></b></div></div>
+<div id="cine" hidden><div class="bar t"></div><div class="bar b"></div><div class="disc">Fatti e personaggi sono di pura fantasia. Ogni riferimento a persone, fatti e casinò realmente esistiti è puramente casuale. (Sì, come no. Sono ispiratissimi a storie vere, ma se lo diciamo ci fanno un mazzo così in tribunale.)</div><div class="cap"></div><div class="big"><div><h1>DINO VOLANTE</h1><h2>Vice City Adriatica</h2></div></div><div class="art" id="art1"><img alt=""><b></b></div><div class="art l" id="art2"><img alt=""><b></b></div></div>
 <div id="ctrl" hidden><h1>Come si gioca</h1><div class="cols">
 <div class="col" id="cPC"><h3>Computer</h3><table>
 <tr><td><kbd>←↑↓→</kbd> o <kbd>WASD</kbd></td><td>muoviti, sterza</td></tr>
