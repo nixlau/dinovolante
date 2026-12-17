@@ -1558,6 +1558,15 @@ function carRear(g,type,col,x,y,w){const h=w*0.62,L=x-w/2,ch='#e8e8e8',dk='#1d2a
   g.strokeStyle='#0005';g.lineWidth=Math.max(1,w*0.012);for(let k=-3;k<=3;k++){g.beginPath();g.moveTo(x+k*w*0.025,y-h*0.6);g.lineTo(x+k*w*0.025,y-h*0.45);g.stroke()}
   g.fillStyle='#d62d2d';for(const sx of[0.16,0.84]){g.beginPath();g.ellipse(L+w*sx,y-h*0.42,w*0.045,h*0.09,0,0,7);g.fill()}
   rr(L+w*0.04,y-h*0.2,w*0.92,h*0.07,3,ch);rr(x-w*0.11,y-h*0.34,w*0.22,h*0.1,2,'#f4f1ea')}
+ else if(type==='giulietta'){rr(L+w*0.03,y-h*0.7,w*0.94,h*0.54,w*0.18,col);g.fillStyle=col;g.beginPath();g.moveTo(L+w*0.16,y-h*0.66);g.bezierCurveTo(L+w*0.22,y-h*1.08,L+w*0.78,y-h*1.08,L+w*0.84,y-h*0.66);g.fill();
+  g.fillStyle=dk;g.beginPath();g.moveTo(L+w*0.24,y-h*0.7);g.bezierCurveTo(L+w*0.3,y-h*0.98,L+w*0.7,y-h*0.98,L+w*0.76,y-h*0.7);g.fill();
+  g.fillStyle='#ffd166';for(const sx of[0.12,0.88]){g.beginPath();g.arc(L+w*sx,y-h*0.5,w*0.035,0,7);g.fill()}g.fillStyle='#d62d2d';for(const sx of[0.2,0.8]){g.beginPath();g.arc(L+w*sx,y-h*0.5,w*0.035,0,7);g.fill()}
+  rr(L+w*0.02,y-h*0.24,w*0.96,h*0.06,3,ch);rr(x-w*0.1,y-h*0.38,w*0.2,h*0.09,2,'#f4f1ea');g.fillStyle=ch;g.fillRect(x-w*0.015,y-h*0.66,w*0.03,h*0.24)}
+ else if(type==='abarth'){rr(L+w*0.08,y-h*0.78,w*0.84,h*0.62,w*0.2,col);rr(L+w*0.24,y-h*0.98,w*0.52,h*0.3,w*0.12,col);rr(L+w*0.3,y-h*0.93,w*0.4,h*0.18,w*0.06,dk);
+  g.fillStyle='#f4f1ea';g.fillRect(x-w*0.05,y-h*0.98,w*0.1,h*0.8);g.fillStyle='#c0392b';g.fillRect(x-w*0.02,y-h*0.98,w*0.04,h*0.8);
+  rr(x-w*0.22,y-h*0.8,w*0.44,h*0.08,2,'#1b1020');g.fillStyle='#1b1020';g.fillRect(x-w*0.2,y-h*0.8,w*0.03,h*0.3);g.fillRect(x+w*0.17,y-h*0.8,w*0.03,h*0.3);
+  g.fillStyle='#d62d2d';for(const sx of[0.17,0.83]){g.beginPath();g.arc(L+w*sx,y-h*0.5,w*0.04,0,7);g.fill()}rr(L+w*0.04,y-h*0.24,w*0.92,h*0.07,3,ch);
+  g.fillStyle='#ffd166';g.beginPath();g.arc(x+w*0.3,y-h*0.36,w*0.04,0,7);g.fill()}
  else if(type==='600'){rr(L+w*0.08,y-h*0.78,w*0.84,h*0.62,w*0.2,col);rr(L+w*0.24,y-h*0.98,w*0.52,h*0.3,w*0.12,col);rr(L+w*0.3,y-h*0.93,w*0.4,h*0.18,w*0.06,dk);
   g.strokeStyle='#0005';g.lineWidth=Math.max(1,w*0.012);for(let k=0;k<5;k++){g.beginPath();g.moveTo(x-w*0.18,y-h*0.6+k*h*0.06);g.lineTo(x+w*0.18,y-h*0.6+k*h*0.06);g.stroke()}
   g.fillStyle='#d62d2d';for(const sx of[0.17,0.83]){g.beginPath();g.arc(L+w*sx,y-h*0.5,w*0.04,0,7);g.fill()}rr(L+w*0.04,y-h*0.24,w*0.92,h*0.07,3,ch);rr(x-w*0.1,y-h*0.36,w*0.2,h*0.09,2,'#f4f1ea')}
@@ -1565,7 +1574,7 @@ function carRear(g,type,col,x,y,w){const h=w*0.62,L=x-w/2,ch='#e8e8e8',dk='#1d2a
   g.fillStyle=dk;g.beginPath();g.moveTo(L+w*0.27,y-h*0.68);g.lineTo(L+w*0.33,y-h*0.94);g.lineTo(L+w*0.67,y-h*0.94);g.lineTo(L+w*0.73,y-h*0.68);g.fill();
   g.fillStyle='#d62d2d';g.fillRect(L+w*0.05,y-h*0.55,w*0.2,h*0.08);g.fillRect(L+w*0.75,y-h*0.55,w*0.2,h*0.08);rr(L+w*0.02,y-h*0.22,w*0.96,h*0.07,3,ch);rr(x-w*0.1,y-h*0.42,w*0.2,h*0.1,2,'#f4f1ea')}
  g.restore()}
-function outrun(theme){return new Promise(res=>{const my=theme==='pescara'?['600','#9cc9e8','SEICENTINA DI DI CENSO']:S&&S.auto==='bmw'?['bmw','#f4f1ea','BMW 700 COUPÉ']:['kafer','#d8c9a3','MAGGIOLINO DI KLAUS'];
+function outrun(theme){return new Promise(res=>{const my=theme==='pescara'?(S&&(S.auto==='giuliettina'||S.autoPescara==='giuliettina')?['giulietta','#c0392b','GIULIETTA',1.12]:S&&S.elab?['abarth','#9cc9e8','SEICENTINA ABARTH',1.06]:['600','#9cc9e8','SEICENTINA DI DI CENSO',0.95]):S&&S.auto==='bmw'?['bmw','#f4f1ea','BMW 700 COUPÉ',1.08]:['kafer','#d8c9a3','MAGGIOLINO DI KLAUS',1];
  const TH={riem:{t:'CIRCUITO DI RIEM',sub:'Due giri con il '+my[2]+'. Non toccare nessuno: i meccanici guardano.',sky:['#5d9bd1','#cfe3f2'],fog:'#cfe3f2',grass:['#4e7d34','#46712f'],sideR:null,rumble:['#c0392b','#f4f1ea'],road:['#5c5f65','#575a60'],len:560,laps:2,time:105,spr:['pino','balla','cartello','tribuna'],traffic:7,curve:1,hill:1},
   pescara:{t:'LUNGOMARE PESCARA → FRANCAVILLA',sub:'Al tramonto con la '+my[2]+', fino a Francavilla al Mare. Senza graffi, che la città guarda.',sky:['#ff6b57','#ffc07a'],fog:'#f7b27a',grass:['#dcc27a','#d4b96f'],sideR:['#2f86b8','#2a7cab'],rumble:['#f4f1ea','#e3d6b8'],road:['#6a6c70','#646669'],len:760,laps:1,time:95,spr:['palma','ombrellone','cabina','lampione'],traffic:10,curve:0.6,hill:0.25}}[theme];
  const b=mgOpen(TH.t,TH.sub+' ⬅ ➡ sterzi · A accelera · B frena');
@@ -1582,7 +1591,7 @@ function outrun(theme){return new Promise(res=>{const my=theme==='pescara'?['600
  segs[3].spr.push(['striscione',0]);segs[segs.length-6].spr.push(['striscione',0]);
  const N=segs.length,TL=N*SL*TH.laps,TYP=['kafer','600','bmw'],COLS=['#c0392b','#2e86c1','#f1c40f','#16a085','#7a1010','#efe2b8','#8e44ad','#2c3e50'];
  const cars=[];for(let i=0;i<TH.traffic;i++)cars.push({z:(i+1.5)*N*SL/(TH.traffic+1),x:[-0.6,0,0.6][i%3],sp:2600+Math.random()*3200,col:COLS[i%COLS.length],t:TYP[i%3]});
- let pos=0,px=0,spd=0,dist=0,time=TH.time,crashes=0,last=performance.now(),raf=0,over=false,shake=0,hitCool=0,bg=0,steer=0;const MAXS=SL*62;
+ let pos=0,px=0,spd=0,dist=0,time=TH.time,crashes=0,last=performance.now(),raf=0,over=false,shake=0,hitCool=0,bg=0,steer=0;const MAXS=SL*62*my[3];
  const seg=z=>segs[((Math.floor(z/SL)%N)+N)%N];
  // motore
  let eng=null;if(audioCtx){const o1=audioCtx.createOscillator(),o2=audioCtx.createOscillator(),f=audioCtx.createBiquadFilter(),gn=audioCtx.createGain();o1.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=600;gn.gain.value=0.0001;o1.connect(f);o2.connect(f);f.connect(gn);gn.connect(audioCtx.destination);o1.start();o2.start();eng={o1,o2,f,gn};gn.gain.linearRampToValueAtTime(0.05,audioCtx.currentTime+0.4)}
@@ -1635,7 +1644,7 @@ function outrun(theme){return new Promise(res=>{const my=theme==='pescara'?['600
   g.fillStyle='#0009';g.fillRect(0,0,Wd,22);g.font="13px 'Pixelify Sans',monospace";g.textBaseline='middle';g.textAlign='left';g.fillStyle=time<15?'#ff4f8b':'#ffd166';g.fillText(`TEMPO ${Math.ceil(time)}`,8,11);
   g.textAlign='right';g.fillStyle='#fff';g.fillText(`${theme==='riem'?'GIRO '+Math.min(TH.laps,1+Math.floor(dist/(N*SL)))+'/'+TH.laps+' · ':''}urti ${crashes} · ${Math.round(dist/TL*100)}%`,Wd-8,11);
   const gx=46,gy=Hd-8;g.fillStyle='#000a';g.beginPath();g.arc(gx,gy,38,Math.PI,0);g.fill();g.strokeStyle='#fff8';g.lineWidth=2;g.beginPath();g.arc(gx,gy,34,Math.PI,0);g.stroke();
-  const an=Math.PI+sp*Math.PI;g.strokeStyle='#ff4f8b';g.lineWidth=3;g.beginPath();g.moveTo(gx,gy);g.lineTo(gx+Math.cos(an)*30,gy+Math.sin(an)*30);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.font="11px 'Pixelify Sans',monospace";g.fillText(Math.round(sp*(my[0]==='kafer'?115:my[0]==='600'?105:135))+' km/h',gx,gy-12);
+  const an=Math.PI+sp*Math.PI;g.strokeStyle='#ff4f8b';g.lineWidth=3;g.beginPath();g.moveTo(gx,gy);g.lineTo(gx+Math.cos(an)*30,gy+Math.sin(an)*30);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.font="11px 'Pixelify Sans',monospace";g.fillText(Math.round(sp*({kafer:115,'600':105,abarth:125,giulietta:155,bmw:135}[my[0]]))+' km/h',gx,gy-12);
   raf=requestAnimationFrame(loop)};
  const end=win=>{if(over)return;over=true;cancelAnimationFrame(raf);engStop();MGMUS=null;handlers.pop();big(win?(crashes?'ARRIVATO!':'PERFETTO!'):'TEMPO SCADUTO');if(win)jingle();setTimeout(()=>{mgClose();res({win,crashes})},1500)};
  handlers.push(()=>{});MGMUS='corsa';raf=requestAnimationFrame(loop)})}
@@ -1683,7 +1692,7 @@ function startUI(){$('#title').hidden=true;$('#hud').hidden=false;$('#obj').hidd
  P.fx=S.p.x+.5;P.fz=S.p.z+.5;P.moving=false}
 $('#bCont').hidden=!LOAD();
 $('#bNew').onclick=async()=>{unlock();S=newState();let a1=null;try{a1=JSON.parse(localStorage.getItem(SKEY1))}catch(e){}
- if(a1){S.nick=a1.nick||'';S.fama=Math.round((a1.fama||0)/2);S.lire=150+Math.round((a1.lire||0)/150);for(const k of['squalo','alleati','soffiate','abito','greta','scopaWin'])if(a1[k]!=null)S[k]=a1[k]}
+ if(a1){S.nick=a1.nick||'';S.fama=Math.round((a1.fama||0)/2);S.lire=150+Math.round((a1.lire||0)/150);for(const k of['squalo','alleati','soffiate','abito','greta','scopaWin','elab'])if(a1[k]!=null)S[k]=a1[k];if(a1.auto==='giuliettina')S.autoPescara='giuliettina'}
  startUI();await startCine();await showControls();if(!isTouch)$('#keys').hidden=false;
  await say(['Ventidue ore di treno. Le gambe non sono più tue.','HAUPTBAHNHOF, MÜNCHEN. Un altoparlante gracchia qualcosa che sembra una minaccia.',a1?`In tasca: ${fmtL(S.lire)}, cambiati da Pescara. E la fama di DINO detto ${S.nick||'nessuno'}, che qui non conta niente.`:'In tasca: 150 marchi e un biglietto di Greta con un indirizzo.'],'');
  if(!S.nick){const n=await choose('A Pescara ti chiamavano...',['il Brillantina','il Fanfarone','il Vitellone']);S.nick=['il Brillantina','il Fanfarone','il Vitellone'][n].toUpperCase()}
