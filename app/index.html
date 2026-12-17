@@ -6,11 +6,11 @@
 <title>Dino Volante</title>
 <meta name="claude:search" content="Prototipo giocabile di Dino Volante, un gestionale di vita ambientato nella Pescara del 1961, visto dall'alto in finta 3D come i primi GTA. Si gira a piedi e in Seicentina, si fanno consegne dal telefono a gettoni del bar, trattative a turni alla Pokémon e partite a scopa. Ha passaggi a livello, giorno e notte e controlli touch per il telefono in orizzontale.">
 <style>
-@font-face{font-family:'Bungee';font-weight:400;font-display:swap;src:url(fonts/bungee-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Pixelify Sans';font-weight:400;font-display:swap;src:url(fonts/pixelify-sans-latin-400-normal.woff2) format('woff2')}
-@font-face{font-family:'Pixelify Sans';font-weight:600;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2) format('woff2')}
-@font-face{font-family:'Pixelify Sans';font-weight:700;font-display:swap;src:url(fonts/pixelify-sans-latin-700-normal.woff2) format('woff2')}
-</style>
+ @font-face{font-family:'Bungee';font-weight:400;font-display:swap;src:url(fonts/bungee-latin-400-normal.woff2) format('woff2')}
+ @font-face{font-family:'Pixelify Sans';font-weight:400;font-display:swap;src:url(fonts/pixelify-sans-latin-400-normal.woff2) format('woff2')}
+ @font-face{font-family:'Pixelify Sans';font-weight:600;font-display:swap;src:url(fonts/pixelify-sans-latin-600-normal.woff2) format('woff2')}
+ @font-face{font-family:'Pixelify Sans';font-weight:700;font-display:swap;src:url(fonts/pixelify-sans-latin-700-normal.woff2) format('woff2')}
+ </style>
 <style>
 :root{--ink:#1d1b26;--paper:#fbf6e9;--pink:#ff4f8b;--teal:#1fc7bf;--sun:#ffb347;--night:#14112b}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -124,6 +124,10 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #title .btns{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap;justify-content:center}
 #title button{color:var(--ink);font:700 19px 'Pixelify Sans',monospace;padding:12px 22px;border:4px solid var(--ink);border-radius:10px;background:var(--paper);cursor:pointer;min-height:48px;box-shadow:0 5px 0 #000}
 #title button:focus-visible{outline:3px solid var(--teal)}
+#cheat{position:absolute;right:14px;bottom:12px;display:flex;gap:6px;opacity:.55}#cheat:focus-within{opacity:1}#cheat input{width:130px;font:14px 'Pixelify Sans',monospace;padding:6px 8px;border-radius:8px;border:2px solid #fff6;background:#0006;color:#fff}#title #cheat button{font-size:13px;padding:6px 10px;min-height:0;border-width:2px;box-shadow:none}
+#tm{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:repeating-linear-gradient(0deg,#0000 0 3px,#0003 3px 4px),linear-gradient(160deg,#12002a,#3b0a4a 55%,#ff4f8b);font-family:'Pixelify Sans',monospace;color:#fff;padding:14px;overflow:auto}#tm[hidden]{display:none}
+#tm h1{font:clamp(22px,5vw,44px) Bungee,sans-serif;color:#ffd166;text-shadow:0 4px 0 #ff4f8b,0 0 24px #ff4f8b;margin:0;letter-spacing:2px}#tm .sub{opacity:.8;font-size:13px}
+#tm .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;width:min(900px,96vw)}#tm .it{background:#0007;border:3px solid #1fc7bf;border-radius:12px;padding:10px 12px;cursor:pointer;box-shadow:0 0 0 #1fc7bf;transition:transform .12s,box-shadow .12s}#tm .it b{display:block;font-family:Bungee,sans-serif;font-size:15px;color:#1fc7bf}#tm .it span{font-size:13px;opacity:.85}#tm .it.sel,#tm .it:hover{transform:translateY(-3px);box-shadow:0 0 18px #1fc7bf;border-color:#ffd166}#tm .it.sel b{color:#ffd166}
 #title .help{margin-top:18px;font-size:14px;opacity:.9;max-width:560px}
 #rot{position:fixed;inset:0;z-index:60;background:var(--night);color:#fff;display:none;place-items:center;text-align:center;font-size:20px;padding:30px}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
@@ -133,6 +137,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <h2>Vice City Adriatica</h2>
   <p>Pescara, estate 1961 · prototipo</p>
   <div class="btns"><button id="bNew">Nuova partita</button><button id="bCont" hidden>Continua</button></div>
+  <div id="cheat"><input id="cheatIn" placeholder="codice segreto" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="cheatOk">OK</button></div>
   <p class="help">Frecce o WASD per muoverti · Z o Invio = A (parla, entra, conferma) · X = B (sali sulla Seicentina, freno, scendi da fermo). In macchina A accelera · M = menu. Sul telefono gioca in orizzontale. Si salva in CHIESA lasciando un'offerta.</p>
 </div>
 <style>
@@ -157,6 +162,7 @@ body.cine #hud,body.cine #obj,body.cine #arrow,body.cine #pad,body.cine #timer,b
 #keys b{color:#ffd166}
 @media (max-height:430px){#ctrl table{font-size:13px}#ctrl .col{padding:8px 12px}#ctrl h3{font-size:15px}}
 </style>
+<div id="tm" hidden><h1>MODALITÀ TEST</h1><div class="sub">Codice accettato. Scegli dove saltare · frecce + Z, oppure tocca</div><div class="grid" id="tmG"></div></div>
 <div id="cine" hidden><div class="bar t"></div><div class="bar b"></div><div class="cap"></div><div class="big"><div><h1>DINO VOLANTE</h1><h2>Vice City Adriatica</h2></div></div><div class="art" id="art1"><img alt=""><b></b></div><div class="art l" id="art2"><img alt=""><b></b></div></div>
 <div id="ctrl" hidden><h1>Come si gioca</h1><div class="cols">
 <div class="col" id="cPC"><h3>Computer</h3><table>
@@ -275,6 +281,11 @@ for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(G[z][x]!=='K'||as.has(z*W+x))continu
    if(ok){if(run===null)run=a}else{if(run!==null){add(run,sz,a-1,ez);run=null}if(a<=bx1)for(let b=sz;b<=ez;b++)if(free(a,b))add(a,b,a,b)}}
   sz=ez+1}}
 }}
+{const q=POI.orum,seen=new Map(),Q=[[q.x,q.z]];seen.set(q.z*W+q.x,-1);let end=null;
+ while(Q.length){const[x,z]=Q.shift();const t=T(x,z);if((t==='R'||t==='W')&&!(x===q.x&&z===q.z)){end=[x,z];break}
+  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,nz=z+b,k=nz*W+nx;if(seen.has(k))continue;const tt=T(nx,nz);if(tt==='G'||tt==='F'||tt==='R'||tt==='W'||tt==='P'){seen.set(k,z*W+x);Q.push([nx,nz])}}}
+ if(end){let k=end[1]*W+end[0];while(k!==-1&&k!=null){const x=k%W,z=Math.floor(k/W);if(G[z][x]==='G'||G[z][x]==='F'){G[z][x]='P';for(const[a,b]of[[1,0],[0,1]])if(G[z+b]&&G[z+b][x+a]==='G')G[z+b][x+a]='P'}k=seen.get(k)}}
+ for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)if(G[q.z+dz]&&G[q.z+dz][q.x+dx]==='G')G[q.z+dz][q.x+dx]='P'}
 const TREES=new Set();
 for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(G[z][x]==='G'&&rnd()<0.6)TREES.add(z*W+x);
 
@@ -354,6 +365,10 @@ for(const b of BUILD){const w=b.x1-b.x0+1,d=b.z1-b.z0+1,h=b.fl*FL;
   const mk=rw=>{const t=tex(FAC[b.col]);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rw,b.fl);const e=tex(LIT[b.col]);e.wrapS=e.wrapT=THREE.RepeatWrapping;e.repeat.set(rw,b.fl);const m=new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:e,emissiveIntensity:0});facMats.push(m);return m};
   const ax=mk(d),az=mk(w),top=new THREE.MeshLambertMaterial({map:roofLabel(w,d,b.label)});
   const m=new THREE.Mesh(new THREE.BoxGeometry(w-0.04,h,d-0.04),[ax,ax,top,top,az,az]);m.position.set(b.x0+w/2,h/2,b.z0+d/2);scene.add(m);
+  if(b.id==='stadio'){const sc=mkCanvas(64,64),sg=sc.getContext('2d');for(let i=0;i<8;i++){sg.fillStyle=i%2?'#ffffff':'#5dade2';sg.fillRect(i*8,0,8,64)}const st=tex(sc);st.wrapS=st.wrapT=THREE.RepeatWrapping;st.repeat.set(3,1);const sm=new THREE.MeshLambertMaterial({map:st});const t2=tex(sc);t2.wrapS=t2.wrapT=THREE.RepeatWrapping;t2.repeat.set(6,1);const tm=new THREE.MeshLambertMaterial({map:t2});m.material=[sm,sm,tm,tm,sm,sm];
+   const pole=new THREE.MeshLambertMaterial({color:0xdddddd});for(const[fx,fz]of[[b.x0,b.z0],[b.x1+1,b.z0],[b.x0,b.z1+1],[b.x1+1,b.z1+1],[b.x0+w/2,b.z0],[b.x0+w/2,b.z1+1]]){const pl=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,1.4,5),pole);pl.position.set(fx,h+0.7,fz);scene.add(pl);
+    const fc=mkCanvas(32,20),fg=fc.getContext('2d');fg.fillStyle='#ffffff';fg.fillRect(0,0,32,20);fg.fillStyle='#5dade2';fg.fillRect(0,0,16,20);const fl=new THREE.Mesh(new THREE.PlaneGeometry(0.7,0.45),new THREE.MeshLambertMaterial({map:tex(fc),side:THREE.DoubleSide}));fl.position.set(fx+0.36,h+1.2,fz);scene.add(fl)}
+   const pit=new THREE.Mesh(new THREE.PlaneGeometry(w-2.2,d-2.2),new THREE.MeshLambertMaterial({color:0x3f8f3a}));pit.rotation.x=-Math.PI/2;pit.position.set(b.x0+w/2,h+0.02,b.z0+d/2);scene.add(pit);const lc=mkCanvas(128,192),lg=lc.getContext('2d');lg.strokeStyle='#fff';lg.lineWidth=3;lg.strokeRect(6,6,116,180);lg.beginPath();lg.moveTo(6,96);lg.lineTo(122,96);lg.stroke();lg.beginPath();lg.arc(64,96,18,0,7);lg.stroke();lg.strokeRect(34,6,60,26);lg.strokeRect(34,160,60,26);lg.fillStyle='#5dade2';lg.font='bold 15px Bungee,sans-serif';lg.textAlign='center';lg.fillText('PESCARA',64,60);lg.fillStyle='#fff';lg.fillText('DELFINO',64,140);const ln=new THREE.Mesh(new THREE.PlaneGeometry(w-2.4,d-2.4),new THREE.MeshBasicMaterial({map:tex(lc),transparent:true}));ln.rotation.x=-Math.PI/2;ln.position.set(b.x0+w/2,h+0.03,b.z0+d/2);scene.add(ln)}
   if(b.id==='chiesa'||b.id==='cetteo'){const cm=new THREE.MeshLambertMaterial({color:0xf3ead2});const v=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,1.2),cm),o=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.2,0.2),cm);v.position.set(b.x0+w/2,h+0.12,b.z0+d/2-0.2);o.position.set(b.x0+w/2,h+0.12,b.z0+d/2-0.45);scene.add(v,o)}
   continue}
  const B=BUF[b.col],x0=b.x0+0.02,x1=b.x1+0.98,z0=b.z0+0.02,z1=b.z1+0.98,fl=b.fl;
@@ -606,7 +621,7 @@ function choose(q,opts,who){return new Promise(async res=>{const box=$('#box');b
  ch.onpointerdown=e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();done(+d.dataset.i)}};
  handlers.push(b=>{if(b==='U'){s=(s+opts.length-1)%opts.length;draw();blip()}else if(b==='D'){s=(s+1)%opts.length;draw();blip()}else if(b==='A')done(s);else if(b==='B')done(opts.length-1)})})}
 let bigT=null;function big(t){const e=$('#big');e.textContent=t;e.classList.add('on');clearTimeout(bigT);bigT=setTimeout(()=>e.classList.remove('on'),1700)}
-const busy=()=>CINE||!$('#ctrl').hidden||handlers.length>0||!$('#mapov').hidden||!$('#battle').hidden||!$('#scopa').hidden||!$('#title').hidden;
+const busy=()=>CINE||!$('#tm').hidden||!$('#ctrl').hidden||handlers.length>0||!$('#mapov').hidden||!$('#battle').hidden||!$('#scopa').hidden||!$('#title').hidden;
 
 /* ================= TRATTATIVA ================= */
 function face(cv,o){const g=cv.getContext('2d');g.clearRect(0,0,32,32);g.fillStyle=o.shirt||'#555';g.fillRect(6,24,20,8);g.fillStyle='#e0b088';g.fillRect(9,7,14,16);g.fillStyle=o.hair||'#222';g.fillRect(8,4,16,5);g.fillRect(8,4,3,10);g.fillRect(21,4,3,10);
@@ -1308,6 +1323,23 @@ function drawMap(){const cv=$('#mapc'),dpr=Math.min(devicePixelRatio,2),w=innerW
  cv.addEventListener('wheel',e=>{e.preventDefault();mapS=Math.max(2.5,Math.min(24,mapS*(e.deltaY<0?1.15:0.87)))},{passive:false});
  for(const b of document.querySelectorAll('#mapz button'))b.addEventListener('click',e=>{e.stopPropagation();const z=+b.dataset.z;if(!z)return closeMap();mapS=Math.max(2.5,Math.min(24,mapS*z))})}
 
+/* ================= MODALITÀ TEST (codice FREGHETE) ================= */
+function testItems(){const a1=(o)=>()=>{unlock();S=Object.assign(newState(),{step:3,nick:'IL BRILLANTINA'},o);startUI();dressDino();carSprite();if(!isTouch)$('#keys').hidden=false;toastMsg('Modalità test: '+(o.story||0)+' storie completate')};
+ return[{t:'ATTO 1 · INIZIO',s:'Pescara 1961, nuova partita con intro',go:()=>$('#bNew').onclick()},
+  {t:'ATTO 1 · METÀ',s:'3 storie fatte, 6.000 lire, Ruggeri da battere',go:a1({story:3,lire:6000,fama:12,scopaWin:1})},
+  {t:'ATTO 1 · FINALE',s:'5 storie su 6, 18.000 lire, Lulù sbloccata',go:a1({story:5,lire:18000,fama:22,scopaWin:2,ruggUmil:true,ruggWins:3,telefono:true,valigia:true,elab:true})},
+  {t:'ATTO 1 · COMPLETATO',s:'Tutto sbloccato, 60.000 lire, Pescara è tua',go:a1({story:6,ch1Done:true,lire:60000,fama:40,scopaWin:3,ruggUmil:true,ruggWins:3,lulu:true,luluAmica:true,soffiate:2,telefono:true,valigia:true,elab:true,abito:true,auto:'giuliettina'})},
+  {t:'ATTO 2 · MÜNCHEN 1964',s:'Vai al secondo atto (con la sua modalità test)',go:()=>{location.href='atto2.html'}}]}
+function openTest(){const el=$('#tm'),G=$('#tmG');if(!el.hidden)return;const its=testItems();let s=0;el.hidden=false;$('#title').hidden=true;jingle&&jingle();
+ const draw=()=>{G.innerHTML=its.map((it,i)=>`<div class="it ${i===s?'sel':''}" data-i="${i}"><b>${it.t}</b><span>${it.s}</span></div>`).join('')};draw();
+ const go=i=>{el.hidden=true;handlers.pop();removeEventListener('keydown',kk);its[i].go()};
+ const kk=e=>{const k=e.key;if(k==='Escape'){el.hidden=true;$('#title').hidden=false;handlers.pop();removeEventListener('keydown',kk)}};addEventListener('keydown',kk);
+ handlers.push(b=>{if(b==='U'||b==='L'){s=(s+its.length-1)%its.length;draw();blip()}else if(b==='D'||b==='R'){s=(s+1)%its.length;draw();blip()}else if(b==='A')go(s)});
+ G.onpointerdown=e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();go(+d.dataset.i)}}}
+{let buf='';const chk=v=>{if(v.toLowerCase().replace(/\s/g,'')==='freghete'){$('#cheatIn').value='';$('#cheatIn').blur();openTest();return true}return false};
+ $('#cheatOk').onclick=()=>{unlock();if(!chk($('#cheatIn').value)){$('#cheatIn').value='';$('#cheatIn').placeholder='codice errato';crash()}};
+ $('#cheatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#cheatOk').onclick()});
+ addEventListener('keydown',e=>{if($('#title').hidden||document.activeElement===$('#cheatIn'))return;if(e.key.length===1){buf=(buf+e.key.toLowerCase()).slice(-8);if(buf==='freghete'){buf='';openTest()}}})}
 /* ================= AVVIO ================= */
 function startUI(){$('#title').hidden=true;$('#hud').hidden=false;$('#obj').hidden=false;if(isTouch)$('#pad').hidden=false;
  P.fx=S.p.x+.5;P.fz=S.p.z+.5;P.moving=false}
