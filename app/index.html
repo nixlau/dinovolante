@@ -317,7 +317,7 @@ function paintGround(){const c=mkCanvas(W*TS,H*TS),g=c.getContext('2d');
   else if(t==='S'){g.fillStyle='#1f6f99';g.fillRect(X,Z,TS,TS)}
   else if(t==='V'){g.fillStyle='#3c7f86';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#4f949b'],6)}
   else if(t==='G'){g.fillStyle='#5b7d3e';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#4a6a32','#6c8f4a'],20)}
-  else if(t==='F'){g.fillStyle='#6f9a4a';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#5f8a3e','#82ad5a'],14);if(z>MZ(60)?(x===MX(28)||z===MZ(74)):(x===MX(35)||z===MZ(24))){g.fillStyle='#d8c9a3';g.fillRect(x===MX(28)?X+TS*.3:X,z===MZ(74)?Z+TS*.3:Z,x===MX(28)?TS*.4:TS,z===MZ(74)?TS*.4:TS)}}
+  else if(t==='F'){g.fillStyle='#6f9a4a';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#5f8a3e','#82ad5a'],14);if(z>MZ(60)?(x===MX(28)||z===MZ(74)):(x===MX(35)||z===MZ(24))){g.fillStyle='#d8c9a3';{const vx=z>MZ(60)?x===MX(28):x===MX(35),vz=z>MZ(60)?z===MZ(74):z===MZ(24);g.fillRect(vx?X+TS*.3:X,vz?Z+TS*.3:Z,vx?TS*.4:TS,vz?TS*.4:TS)}}}
   else if(t==='Q'){g.fillStyle='#1f6f99';g.fillRect(X,Z,TS,TS);g.fillStyle='#8a5a32';g.fillRect(X+1,Z+1,TS-2,TS-2);g.fillStyle='#6b4224';for(let i=0;i<TS;i+=5)g.fillRect(X+1,Z+i,TS-2,1)}
   else if(t==='T'){g.fillStyle='#7d7266';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#695f54','#91857a'],16)}
   if(t==='T'||t==='X'){g.fillStyle='#5a3f2a';for(let i=2;i<TS;i+=8)g.fillRect(X+2,Z+i,TS-4,3);g.fillStyle='#c9ccd0';g.fillRect(X+(x===RAILX?Math.round(TS*.68):Math.round(TS*.2)),Z,3,TS)}

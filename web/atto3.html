@@ -51,7 +51,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <svg id="arrow" viewBox="0 0 34 34" hidden><path d="M17 2 L30 30 L17 23 L4 30 Z" fill="#1fc7bf" stroke="#000" stroke-width="2"/></svg>
 <div id="hint" hidden></div>
 <div id="radio" hidden></div><div id="toast" hidden></div><div id="endcard" hidden></div><div id="fade"></div>
-<div id="mapov" hidden><canvas id="mapc"></canvas><div id="mapt">PESCARA · Pianta della città · 1961</div><div id="mapz"><button data-z="1.25">+</button><button data-z="0.8">−</button><button data-z="0">✕</button></div><div id="maph"></div></div>
+<div id="mapov" hidden><canvas id="mapc"></canvas><div id="mapt">PESCARA · Pianta della città · 1985</div><div id="mapz"><button data-z="1.25">+</button><button data-z="0.8">−</button><button data-z="0">✕</button></div><div id="maph"></div></div>
 <div id="big"></div>
 
 <style>
@@ -136,7 +136,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="btns"><button id="bNew">Nuova partita</button><button id="bCont" hidden>Continua</button></div>
   <p class="disc">Fatti e personaggi sono di pura fantasia. Ogni riferimento a persone, fatti e casinò realmente esistiti è puramente casuale. (Sì, come no. Sono ispiratissimi a storie vere, ma se lo diciamo ci fanno un mazzo così in tribunale.)</p>
   <div id="cheat"><input id="cheatIn" placeholder="codice segreto" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="cheatOk">OK</button></div>
-  <p class="help">Frecce o WASD per muoverti · Z o Invio = A (parla, entra, conferma) · X = B (sali sulla Seicentina, freno, scendi da fermo). In macchina A accelera · M = menu. Sul telefono gioca in orizzontale. Si salva in CHIESA lasciando un'offerta.</p>
+  <p class="help">Frecce o WASD per muoverti · Z o Invio = A (parla, entra, conferma) · X = B (sali in macchina, freno, scendi da fermo). In macchina A accelera · M = menu. Sul telefono gioca in orizzontale. Si salva in CHIESA lasciando un'offerta.</p>
 </div>
 <style>
 body.cine #hud,body.cine #obj,body.cine #arrow,body.cine #pad,body.cine #timer,body.cine #radio,body.cine #hint,body.cine #toast,body.cine #keys{display:none!important}
@@ -337,7 +337,7 @@ function paintGround(){const c=mkCanvas(W*TS,H*TS),g=c.getContext('2d');
   else if(t==='S'){g.fillStyle='#1f6f99';g.fillRect(X,Z,TS,TS)}
   else if(t==='V'){g.fillStyle='#3c7f86';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#4f949b'],6)}
   else if(t==='G'){g.fillStyle='#5b7d3e';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#4a6a32','#6c8f4a'],20)}
-  else if(t==='F'){g.fillStyle='#6f9a4a';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#5f8a3e','#82ad5a'],14);if(z>MZ(60)?(x===MX(28)||z===MZ(74)):(x===MX(35)||z===MZ(24))){g.fillStyle='#d8c9a3';g.fillRect(x===MX(28)?X+TS*.3:X,z===MZ(74)?Z+TS*.3:Z,x===MX(28)?TS*.4:TS,z===MZ(74)?TS*.4:TS)}}
+  else if(t==='F'){g.fillStyle='#6f9a4a';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#5f8a3e','#82ad5a'],14);if(z>MZ(60)?(x===MX(28)||z===MZ(74)):(x===MX(35)||z===MZ(24))){g.fillStyle='#d8c9a3';{const vx=z>MZ(60)?x===MX(28):x===MX(35),vz=z>MZ(60)?z===MZ(74):z===MZ(24);g.fillRect(vx?X+TS*.3:X,vz?Z+TS*.3:Z,vx?TS*.4:TS,vz?TS*.4:TS)}}}
   else if(t==='Q'){g.fillStyle='#1f6f99';g.fillRect(X,Z,TS,TS);g.fillStyle='#8a5a32';g.fillRect(X+1,Z+1,TS-2,TS-2);g.fillStyle='#6b4224';for(let i=0;i<TS;i+=5)g.fillRect(X+1,Z+i,TS-2,1)}
   else if(t==='T'){g.fillStyle='#7d7266';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#695f54','#91857a'],16)}
   if(t==='T'||t==='X'){g.fillStyle='#5a3f2a';for(let i=2;i<TS;i+=8)g.fillRect(X+2,Z+i,TS-4,3);g.fillStyle='#c9ccd0';g.fillRect(X+(x===RAILX?Math.round(TS*.68):Math.round(TS*.2)),Z,3,TS)}
@@ -488,7 +488,7 @@ const GIORNI=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','
 let S=null;
 function newState_P1(){return{day:0,min:8*60,lire:2000,en:100,fama:0,ft:60,nick:'',corretti:0,hang:false,step:0,ruggeri:-1,
  p:{x:MX(22),z:MZ(35),dir:'L'},car:{x:MX(17.5),z:MZ(56),ang:0},story:0,inCar:false,mission:null,done:0}}
-const SAVE=()=>{try{S._sm=SM&&SM.id&&SM.tg?{id:SM.id,tg:SM.tg,txt:SM.txt}:null;localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
+const SAVE=()=>{try{S._sm=SM&&SM.id&&SM.tg?{id:SM.id,tg:SM.tg,txt:SM.txt,met:SM.met}:null;localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
 const LOAD=()=>{try{return JSON.parse(localStorage.getItem(SKEY))}catch(e){return null}};
 
 /* personaggi */
@@ -784,7 +784,7 @@ function setHint(t){const h=$('#hint');if(t&&!isTouch)t=t.replace(/\bA: /g,'Z: '
 
 async function worldPress(b){if(busy()||!S)return;
  if(b==='M'){const i=await choose(`${S.nick?'DINO detto '+S.nick:'DINO'} · ${fmtL(S.lire)} · Fama ${S.fama} · Faccia tosta ${Math.round(S.ft)}`,['Mappa di Pescara','Obiettivo','Comandi','Guida della macchina','Musica: '+(musicOn?'accesa':'spenta'),'Chiudi']);if(i===0)return openMap();i--;if(i===2)return askDrive();if(i===3){toggleMusic();return say(musicOn?'Musica accesa.':'Musica spenta.')}
-  if(i===0)await say(S.mission?`Consegna a ${POI[S.mission.to].n} prima che scada il tempo.`:OBJ[Math.min(S.step,3)]);if(i===1)await say(['A: parla, entra, conferma. B: sali e scendi dalla Seicentina.','In macchina: A (o su) accelera, B frena, giù fa retromarcia, destra e sinistra sterzano. Freno in curva a tutta velocità (da tastiera: C o Maiusc, freno a mano) per la derapata. Da fermo B per scendere. Dal MENU scegli tra volante, direzione alla GTA o frecce classiche.','Lo SCOPO del capitolo è in alto: soldi, Fama e le STORIE che arrivano dal telefono del BAR CORSO.','La MAPPA di Pescara è nel MENU (da tastiera anche Tab o Esc).','Si salva solo in CHIESA o a SAN CETTEO, lasciando un\'offerta. Come in GTA.','La FAMA sale: consegne vinte, il Commendatore battuto, la uagliona portata al bar, al cinema, al teatro o al Florida, il gran gala e il tennis al PARCO FLORIDA, la visita alla casa del Vate, la vasca serale sul Corso (da piazza Salotto al mare), il giro in Seicentina sul lungomare la sera, un giro offerto al bar, l\'abito di LINA, le vittorie a carte e i traguardi da 10.000, 50.000 e 100.000 lire.','La FACCIA TOSTA serve nelle trattative. Si ricarica col caffè corretto al BAR CORSO, col gelato all\'ASTORIA, allo spettacolo serale del TEATRO POMPONI e dormendo a casa.']);return}
+  if(i===0)await say(S.mission?`Consegna a ${POI[S.mission.to].n} prima che scada il tempo.`:OBJ[Math.min(S.step,3)]);if(i===1)await say(['A: parla, entra, conferma. B: sali e scendi dalla macchina.','In macchina: A (o su) accelera, B frena, giù fa retromarcia, destra e sinistra sterzano. Freno in curva a tutta velocità (da tastiera: C o Maiusc, freno a mano) per la derapata. Da fermo B per scendere. Dal MENU scegli tra volante, direzione alla GTA o frecce classiche.','Lo SCOPO del capitolo è in alto: soldi, Fama e le STORIE che arrivano dal telefono del BAR CORSO.','La MAPPA di Pescara è nel MENU (da tastiera anche Tab o Esc).','Si salva solo in CHIESA o a SAN CETTEO, lasciando un\'offerta. Come in GTA.','La FAMA sale: consegne vinte, il Commendatore battuto, la uagliona portata al bar, al cinema, al teatro o al Florida, il gran gala e il tennis al PARCO FLORIDA, la visita alla casa del Vate, la vasca serale sul Corso (da piazza Salotto al mare), il giro in Seicentina sul lungomare la sera, un giro offerto al bar, l\'abito di LINA, le vittorie a carte e i traguardi da 10.000, 50.000 e 100.000 lire.','La FACCIA TOSTA serve nelle trattative. Si ricarica col caffè corretto al BAR CORSO, col gelato all\'ASTORIA, allo spettacolo serale del TEATRO POMPONI e dormendo a casa.']);return}
  if(S.inCar){if(b==='B'&&Math.abs(car.spd)<0.8&&driveMode!=='volante')exitCar();return}
  if(b==='B'){if(Math.hypot(S.car.x-P.fx,S.car.z-P.fz)<1.8){if(!driveMode||(!isTouch&&driveMode==='volante'))await askDrive();S.inCar=true;car.spd=0;car.lat=0;setHint(null);engineStart();if(S.step<2)await say('La SEICENTINA di Di Censo. Profuma di naftalina e di maglioni.');}return}
  if(b==='A'){const[fx,fz]=facing();const n=NPCS.find(n=>!(n.hidden&&n.hidden())&&Math.floor(n.fx)===fx&&Math.floor(n.fz)===fz);
@@ -1017,7 +1017,7 @@ function update(dt){
   if(P.moving){P.t+=dt/0.16;const k=Math.min(1,P.t);P.fx=P.from[0]+(P.to[0]-P.from[0])*k;P.fz=P.from[1]+(P.to[1]-P.from[1])*k;if(k>=1){P.moving=false;
     if(S.step>=3&&S.ruggeri!==S.day&&!S.ruggFinito&&S.story<5&&S.p.z>=MZ(34)&&S.p.z<=MZE(39)&&S.p.x>=MX(29)&&S.p.x<=MXE(37))ruggeriEvent(false)}}}
  // suggerimenti
- let h=null;if(S.inCar){const md=driveMode||'classico';h=md==='direzione'?(isTouch?'Spingi il joystick dove vuoi andare · B in curva = derapata':'Frecce: la macchina va dove punti · C o Maiusc = freno a mano (derapata)'):md==='volante'?'Gira il volante · GAS e FRENO · FRENO in curva veloce = derapata':(Math.abs(car.spd)<0.8?'A: gas · B: scendi':(isTouch?'A: gas · B in curva veloce = derapata · giù: retro':'A: gas · C o Maiusc = freno a mano · giù: retro'))}else{for(const k in POI)if(POI[k].x===S.p.x&&POI[k].z===S.p.z)h='A: entra · '+POI[k].n;if(!h&&Math.hypot(S.car.x-P.fx,S.car.z-P.fz)<1.8)h='B: sali sulla Seicentina'}
+ let h=null;if(S.inCar){const md=driveMode||'classico';h=md==='direzione'?(isTouch?'Spingi il joystick dove vuoi andare · B in curva = derapata':'Frecce: la macchina va dove punti · C o Maiusc = freno a mano (derapata)'):md==='volante'?'Gira il volante · GAS e FRENO · FRENO in curva veloce = derapata':(Math.abs(car.spd)<0.8?'A: gas · B: scendi':(isTouch?'A: gas · B in curva veloce = derapata · giù: retro':'A: gas · C o Maiusc = freno a mano · giù: retro'))}else{for(const k in POI)if(POI[k].x===S.p.x&&POI[k].z===S.p.z)h='A: entra · '+POI[k].n;if(!h&&Math.hypot(S.car.x-P.fx,S.car.z-P.fz)<1.8)h='B: sali in macchina'}
  if(h!==lastHint){setHint(h);lastHint=h}
  hud()}
 
@@ -1742,12 +1742,18 @@ async function sanremo(){await say('La Ferrari è pronta. Sanremo è a ottocento
  const deb=S.debito||0;S.rovinato=true;await say(['Ultima notte. Chiedi un panino. Il direttore ti fa portare spaghetti e champagne, come a un re.','DINO mangia in silenzio. Poi si alza, si aggiusta la giacca e dice, piano:','«Sono rovinato.»'].concat(deb?[`Debito col casinò: ${fmtM(deb)}.`]:[]),'SANREMO');
  big('ROVINATO');clearStory();S.story=STORIE.indexOf('riscatto');await wait(1500);startStory('riscatto')}
 
-async function enter(k){if(SM&&await storyEnter(k))return;if(k==='magazzino')return bisca();return enter_P1(k)}
+async function enter(k){if(SM&&await storyEnter(k))return;if(k==='magazzino')return bisca();if(k==='bar')return bar85();return enter_P1(k)}
+async function bar85(){while(true){const nx=storyNext();const i=await choose('BAR CORSO, 1985. Neon, un cabinato di videogiochi al posto del biliardo, e TONINO al solito tavolino.',['Caffè corretto (1.500 L.)','Telefono',`Scopa con Tonino (100.000 L.)`,'Due chiacchiere con Tonino','Esci'],'BAR CORSO');
+ if(i===0){if(S.lire<1500){await say('Senza soldi niente corretto.','BARISTA');continue}S.lire-=1500;S.en=Math.min(100,S.en+25);S.ft=Math.min(ftMax(),S.ft+15);S.corretti++;await say('Corretto alla sambuca, come una volta. Il barista è nuovo, il bicchiere no.','BAR CORSO');continue}
+ if(i===1){if(SM){await say('Hai già una storia in corso. Finisci quella.');continue}if(!nx){await say('Il telefono tace. Pescara, per ora, non ha altro da chiederti.');continue}const j=await choose('Il telefono del bar squilla. È per te.',[`Storia: ${STITLE[nx]}`,'Riattacca']);if(j===0)return startStory(nx);continue}
+ if(i===2){if(S.lire<100000){await say('Centomila, DINO. Pure io mi sono aggiornato coi prezzi.','TONINO');continue}await say('Una scopa? Ventiquattro anni e ancora non ho imparato. Dai, mescola tu.','TONINO');const d=await scopa();if(d>0){S.lire+=100000;await say('Centomila a te. Domani mi rifaccio. Come nel \'61.','TONINO')}else if(d<0){S.lire-=100000;await say('Finalmente! Centomila e una soddisfazione che aspettavo da una vita.','TONINO')}else await say('Pari. Come due vecchi amici.','TONINO');continue}
+ if(i===3){await say(pick([['Ruggeri passa le notti al magazzino. Alla sua età. Che uomo.'],['Ti ricordi Marisa? Ha aperto un bar tutto suo a Montesilvano. Coi neon pure lei.'],['Il Pescara di Galeone gioca che è una bellezza. Ma il cuore me lo fa venire.'],['Dicono che a Sanremo la roulette ti chiama per nome. Stacci attento, DINO.']]),'TONINO');continue}
+ return}}
 
 
 /* --- il riscatto: l'ultimo giro e i tre finali --- */
 const signoreDi=()=>(S.alleati||0)+(S.boccaCucita?1:0)+(S.misterAmico?1:0)+(S.fritto?1:0)>=(S.squalo||0)+(S.soffiate?1:0);
-async function giroFinale(k){const sm=SM,sig=signoreDi(),rov=!!S.rovinato;
+async function giroFinale(k){const sm=SM;sm.met=sm.met||{};const sig=signoreDi(),rov=!!S.rovinato;
  const next=()=>{sm.tg=!sm.met.falegnameria?POI.falegnameria:!sm.met.albatro?POI.albatro:POI.bar;sm.txt=!sm.met.falegnameria?'Ultimo giro: VINCENZO alla sua fabbrica, dietro i binari':!sm.met.albatro?'Ultimo giro: GRETA ti aspetta sulla spiaggia dei BAGNI ALBATRO':'Ultimo giro: TONINO al BAR CORSO, al tavolino fuori'};
  if(k==='bar'&&!(sm.met.falegnameria&&sm.met.albatro)){next();return say('Tonino ti fa segno dal tavolino: «Prima fai il giro, DINO. Io sto qua, non scappo.»','BAR CORSO')}
  if(k==='falegnameria'&&!sm.met.falegnameria){sm.met.falegnameria=1;
@@ -1777,7 +1783,7 @@ function startUI(){$('#title').hidden=true;$('#hud').hidden=false;$('#obj').hidd
  P.fx=S.p.x+.5;P.fz=S.p.z+.5;P.moving=false}
 $('#bCont').hidden=!LOAD();
 $('#bNew').onclick=async()=>{unlock();S=newState();let a1=null,a2=null;try{a1=JSON.parse(localStorage.getItem(SKEY1))}catch(e){}try{a2=JSON.parse(localStorage.getItem(SKEY2))}catch(e){}
- const src=a2||a1;if(src){S.nick=src.nick||'';S.fama=30+Math.round((src.fama||0)/2);for(const k of['squalo','alleati','greta','luluAmica','misterAmico'])if(src[k]!=null)S[k]=src[k]}if(a2&&a2.lire)S.lire+=Math.round(a2.lire*650*20);if(a1&&a1.fritto)S.fritto=a1.fritto;
+ const src=a2||a1;if(src){S.nick=src.nick||'';S.fama=30+Math.round((src.fama||0)/2);for(const k of['squalo','alleati','greta','luluAmica','misterAmico'])if(src[k]!=null)S[k]=src[k]}if(a2&&a2.lire)S.lire+=Math.round(a2.lire*650*20);if(a1){for(const k of['fritto','boccaCucita','soffiate'])if(a1[k]!=null)S[k]=a1[k];if(a2){S.squalo=Math.max(S.squalo||0,a1.squalo||0);S.alleati=Math.max(S.alleati||0,a1.alleati||0)}}
  startUI();dressDino();carSprite();await startCine();await showControls();if(!isTouch)$('#keys').hidden=false;
  await say(['PESCARA, giugno 1985.','Ventiquattro anni dopo la Seicentina, DINO torna sul Corso con una Ferrari rossa. I maglioni di Bonetti in Germania lo hanno fatto ricco.','Greta è sua moglie. La casa di una volta è diventata una villa sulla collina di Francavilla.'],'');
  if(!S.nick){const n=await choose('A Pescara ti chiamavano...',['il Brillantina','il Fanfarone','il Vitellone']);S.nick=['il Brillantina','il Fanfarone','il Vitellone'][n].toUpperCase()}
