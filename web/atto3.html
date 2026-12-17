@@ -1058,8 +1058,8 @@ function dataStr_P1(){const d=new Date(1961,6,3+S.day);return `${GSETT[d.getDay(
 
 /* ================= STORIA DEL 1961 ================= */
 const CH1={lire:20000,fama:25};
-const STORIE=['ritorno','bisca','pallanuoto','senna','montecarlo','mister','sanremo'];
-const STITLE={ritorno:'Ventiquattro anni dopo',bisca:'La bisca del lungofiume',pallanuoto:'La notte di Berlino',senna:'Il campione brasiliano',montecarlo:'Weekend a Montecarlo',mister:'Il Profeta in villa',sanremo:'Sanremo, febbraio 1991'};
+const STORIE=['ritorno','bisca','pallanuoto','senna','montecarlo','mister','sanremo','riscatto'];
+const STITLE={ritorno:'Ventiquattro anni dopo',bisca:'La bisca del lungofiume',pallanuoto:'La notte di Berlino',senna:'Il campione brasiliano',montecarlo:'Weekend a Montecarlo',mister:'Il Profeta in villa',sanremo:'Sanremo, febbraio 1991',riscatto:'Il riscatto'};
 let SM=null,hudObj='';
 const storyNext=()=>S.story<STORIE.length?STORIE[S.story]:null;
 function mkVeh(col,w,d){const g=flat(carC(col),w,d);g.position.y=0.07;scene.add(g);return{g,x:0,z:0,ang:0,i:1,sp:0}}
@@ -1370,6 +1370,175 @@ function openTest(){const el=$('#tm'),G=$('#tmG');if(!el.hidden)return;const its
  $('#cheatOk').onclick=()=>{unlock();if(!chk($('#cheatIn').value)){$('#cheatIn').value='';$('#cheatIn').placeholder='codice errato';crash()}};
  $('#cheatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#cheatOk').onclick()});
  addEventListener('keydown',e=>{if($('#title').hidden||document.activeElement===$('#cheatIn'))return;if(e.key.length===1){buf=(buf+e.key.toLowerCase()).slice(-8);if(buf==='freghete'){buf='';openTest()}}})}
+/* 7. OUTRUN: corsa in pseudo-3D con colline, nebbia, parallasse, motore e colonna sonora */
+function carRear(g,type,col,x,y,w){const h=w*0.62,L=x-w/2,ch='#e8e8e8',dk='#1d2a38';g.save();g.fillStyle='#0007';g.beginPath();g.ellipse(x,y,w*0.55,h*0.09,0,0,7);g.fill();
+ const rr=(x0,y0,ww,hh,r,c)=>{g.fillStyle=c;g.beginPath();g.roundRect?g.roundRect(x0,y0,ww,hh,r):g.rect(x0,y0,ww,hh);g.fill()};
+ g.fillStyle='#111';g.fillRect(L+w*0.06,y-h*0.16,w*0.16,h*0.17);g.fillRect(L+w*0.78,y-h*0.16,w*0.16,h*0.17);
+ if(type==='kafer'){g.fillStyle=col;g.beginPath();g.ellipse(L+w*0.16,y-h*0.3,w*0.17,h*0.28,0,Math.PI,0);g.ellipse(L+w*0.84,y-h*0.3,w*0.17,h*0.28,0,Math.PI,0);g.fill();
+  g.beginPath();g.moveTo(L+w*0.12,y-h*0.2);g.bezierCurveTo(L+w*0.12,y-h*1.15,L+w*0.88,y-h*1.15,L+w*0.88,y-h*0.2);g.closePath();g.fill();
+  g.fillStyle='#0003';g.beginPath();g.ellipse(x,y-h*0.55,w*0.3,h*0.4,0,0,Math.PI);g.fill();
+  g.fillStyle=dk;g.beginPath();g.ellipse(x,y-h*0.86,w*0.12,h*0.1,0,0,7);g.fill();
+  g.strokeStyle='#0005';g.lineWidth=Math.max(1,w*0.012);for(let k=-3;k<=3;k++){g.beginPath();g.moveTo(x+k*w*0.025,y-h*0.6);g.lineTo(x+k*w*0.025,y-h*0.45);g.stroke()}
+  g.fillStyle='#d62d2d';for(const sx of[0.16,0.84]){g.beginPath();g.ellipse(L+w*sx,y-h*0.42,w*0.045,h*0.09,0,0,7);g.fill()}
+  rr(L+w*0.04,y-h*0.2,w*0.92,h*0.07,3,ch);rr(x-w*0.11,y-h*0.34,w*0.22,h*0.1,2,'#f4f1ea')}
+ else if(type==='ferrari'){rr(L,y-h*0.6,w,h*0.44,w*0.08,col);g.fillStyle=col;g.beginPath();g.moveTo(L+w*0.22,y-h*0.58);g.lineTo(L+w*0.32,y-h*0.86);g.lineTo(L+w*0.68,y-h*0.86);g.lineTo(L+w*0.78,y-h*0.58);g.fill();
+  g.fillStyle='#111';for(let k=0;k<6;k++)g.fillRect(L+w*0.3,y-h*0.8+k*h*0.035,w*0.4,h*0.018);g.fillStyle='#1b1b1b';g.fillRect(L+w*0.06,y-h*0.42,w*0.88,h*0.12);
+  g.fillStyle='#ff2a2a';for(const sx of[0.12,0.24,0.76,0.88]){g.beginPath();g.arc(L+w*sx,y-h*0.36,w*0.04,0,7);g.fill()}g.fillStyle='#ff2a2a33';g.beginPath();g.ellipse(x,y-h*0.36,w*0.6,h*0.2,0,0,7);g.fill();
+  rr(L+w*0.02,y-h*0.2,w*0.96,h*0.05,2,'#333');rr(x-w*0.1,y-h*0.3,w*0.2,h*0.07,2,'#f4f1ea')}
+ else if(type==='giulietta'){rr(L+w*0.03,y-h*0.7,w*0.94,h*0.54,w*0.18,col);g.fillStyle=col;g.beginPath();g.moveTo(L+w*0.16,y-h*0.66);g.bezierCurveTo(L+w*0.22,y-h*1.08,L+w*0.78,y-h*1.08,L+w*0.84,y-h*0.66);g.fill();
+  g.fillStyle=dk;g.beginPath();g.moveTo(L+w*0.24,y-h*0.7);g.bezierCurveTo(L+w*0.3,y-h*0.98,L+w*0.7,y-h*0.98,L+w*0.76,y-h*0.7);g.fill();
+  g.fillStyle='#ffd166';for(const sx of[0.12,0.88]){g.beginPath();g.arc(L+w*sx,y-h*0.5,w*0.035,0,7);g.fill()}g.fillStyle='#d62d2d';for(const sx of[0.2,0.8]){g.beginPath();g.arc(L+w*sx,y-h*0.5,w*0.035,0,7);g.fill()}
+  rr(L+w*0.02,y-h*0.24,w*0.96,h*0.06,3,ch);rr(x-w*0.1,y-h*0.38,w*0.2,h*0.09,2,'#f4f1ea');g.fillStyle=ch;g.fillRect(x-w*0.015,y-h*0.66,w*0.03,h*0.24)}
+ else if(type==='abarth'){rr(L+w*0.08,y-h*0.78,w*0.84,h*0.62,w*0.2,col);rr(L+w*0.24,y-h*0.98,w*0.52,h*0.3,w*0.12,col);rr(L+w*0.3,y-h*0.93,w*0.4,h*0.18,w*0.06,dk);
+  g.fillStyle='#f4f1ea';g.fillRect(x-w*0.05,y-h*0.98,w*0.1,h*0.8);g.fillStyle='#c0392b';g.fillRect(x-w*0.02,y-h*0.98,w*0.04,h*0.8);
+  rr(x-w*0.22,y-h*0.8,w*0.44,h*0.08,2,'#1b1020');g.fillStyle='#1b1020';g.fillRect(x-w*0.2,y-h*0.8,w*0.03,h*0.3);g.fillRect(x+w*0.17,y-h*0.8,w*0.03,h*0.3);
+  g.fillStyle='#d62d2d';for(const sx of[0.17,0.83]){g.beginPath();g.arc(L+w*sx,y-h*0.5,w*0.04,0,7);g.fill()}rr(L+w*0.04,y-h*0.24,w*0.92,h*0.07,3,ch);
+  g.fillStyle='#ffd166';g.beginPath();g.arc(x+w*0.3,y-h*0.36,w*0.04,0,7);g.fill()}
+ else if(type==='600'){rr(L+w*0.08,y-h*0.78,w*0.84,h*0.62,w*0.2,col);rr(L+w*0.24,y-h*0.98,w*0.52,h*0.3,w*0.12,col);rr(L+w*0.3,y-h*0.93,w*0.4,h*0.18,w*0.06,dk);
+  g.strokeStyle='#0005';g.lineWidth=Math.max(1,w*0.012);for(let k=0;k<5;k++){g.beginPath();g.moveTo(x-w*0.18,y-h*0.6+k*h*0.06);g.lineTo(x+w*0.18,y-h*0.6+k*h*0.06);g.stroke()}
+  g.fillStyle='#d62d2d';for(const sx of[0.17,0.83]){g.beginPath();g.arc(L+w*sx,y-h*0.5,w*0.04,0,7);g.fill()}rr(L+w*0.04,y-h*0.24,w*0.92,h*0.07,3,ch);rr(x-w*0.1,y-h*0.36,w*0.2,h*0.09,2,'#f4f1ea')}
+ else{rr(L+w*0.03,y-h*0.66,w*0.94,h*0.5,w*0.06,col);g.fillStyle=col;g.beginPath();g.moveTo(L+w*0.2,y-h*0.64);g.lineTo(L+w*0.3,y-h*1.0);g.lineTo(L+w*0.7,y-h*1.0);g.lineTo(L+w*0.8,y-h*0.64);g.fill();
+  g.fillStyle=dk;g.beginPath();g.moveTo(L+w*0.27,y-h*0.68);g.lineTo(L+w*0.33,y-h*0.94);g.lineTo(L+w*0.67,y-h*0.94);g.lineTo(L+w*0.73,y-h*0.68);g.fill();
+  g.fillStyle='#d62d2d';g.fillRect(L+w*0.05,y-h*0.55,w*0.2,h*0.08);g.fillRect(L+w*0.75,y-h*0.55,w*0.2,h*0.08);rr(L+w*0.02,y-h*0.22,w*0.96,h*0.07,3,ch);rr(x-w*0.1,y-h*0.42,w*0.2,h*0.1,2,'#f4f1ea')}
+ g.restore()}
+function outrun(theme){return new Promise(res=>{const my=theme==='aurelia'?['ferrari','#d10000','FERRARI',1.3]:theme==='pescara'?(S&&(S.auto==='giuliettina'||S.autoPescara==='giuliettina')?['giulietta','#c0392b','GIULIETTA',1.12]:S&&S.elab?['abarth','#9cc9e8','SEICENTINA ABARTH',1.06]:['600','#9cc9e8','SEICENTINA DI DI CENSO',0.95]):S&&S.auto==='bmw'?['bmw','#f4f1ea','BMW 700 COUPÉ',1.08]:['kafer','#d8c9a3','MAGGIOLINO DI KLAUS',1];
+ const TH={riem:{t:'CIRCUITO DI RIEM',sub:'Due giri con il '+my[2]+'. Non toccare nessuno: i meccanici guardano.',sky:['#5d9bd1','#cfe3f2'],fog:'#cfe3f2',grass:['#4e7d34','#46712f'],sideR:null,rumble:['#c0392b','#f4f1ea'],road:['#5c5f65','#575a60'],len:560,laps:2,time:105,spr:['pino','balla','cartello','tribuna'],traffic:7,curve:1,hill:1},
+  aurelia:{t:'L\'AURELIA DI NOTTE · VERSO SANREMO',sub:'Gallerie, mare nero e fari della Ferrari. Radio a palla.',sky:['#05030f','#1b1036'],fog:'#140c26',grass:['#1d2a1e','#18241a'],sideR:['#0b1f3a','#0a1b33'],rumble:['#ff2d95','#1fe0d0'],road:['#2a2a33','#26262e'],len:1100,laps:1,time:130,spr:[],traffic:9,curve:1.1,hill:0.6},
+ pescara:{t:'LUNGOMARE PESCARA → FRANCAVILLA',sub:'Al tramonto con la '+my[2]+', fino a Francavilla al Mare. Senza graffi, che la città guarda.',sky:['#ff6b57','#ffc07a'],fog:'#f7b27a',grass:['#dcc27a','#d4b96f'],sideR:['#2f86b8','#2a7cab'],rumble:['#f4f1ea','#e3d6b8'],road:['#6a6c70','#646669'],len:1300,laps:1,time:140,spr:['palma','ombrellone','cabina','lampione'],traffic:10,curve:0.6,hill:0.25}}[theme];
+ const b=mgOpen(TH.t,TH.sub+' ⬅ ➡ sterzi · A accelera · B frena · TURBO con Shift o C (occhio a non scaldare il motore)');
+ b.innerHTML='<canvas id="or" width="640" height="360"></canvas>'+(isTouch?'<div class="gba"><div class="dp" id="gdp"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><b></b></div><div class="gab"><div class="gbb" id="gB">B<small>FRENO</small></div><div class="gtb" id="gT">T<small>TURBO</small></div><div class="gba2" id="gA">A<small>GAS</small></div></div></div>':'');$('#mg').classList.add('race');
+ const cv=$('#or'),g=cv.getContext('2d'),Wd=640,Hd=360,SL=200,RW=1500,CHT=1000,CD=0.84,DD=150;const tin={L:0,R:0,A:0,B:0,T:0};g.imageSmoothingEnabled=false;
+ if(isTouch){const dp=$('#gdp'),setDp=e=>{const r=dp.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=r.width*0.12;tin.L=dx<-m?1:0;tin.R=dx>m?1:0;dp.dataset.on=(tin.L?'l':'')+(tin.R?'r':'')};
+  dp.onpointerdown=e=>{e.preventDefault();try{dp.setPointerCapture(e.pointerId)}catch(_){}setDp(e)};dp.onpointermove=e=>{if(dp.hasPointerCapture(e.pointerId))setDp(e)};dp.onpointerup=dp.onpointercancel=()=>{tin.L=tin.R=0;dp.dataset.on=''};
+  for(const[id,k]of[['gA','A'],['gB','B'],['gT','T']]){const el=$('#'+id);el.onpointerdown=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}tin[k]=1;el.classList.add('on')};el.onpointerup=el.onpointercancel=()=>{tin[k]=0;el.classList.remove('on')}}}
+ const segs=[];let yy=0;const add=(n,c,hh)=>{const y0=yy,y1=yy+hh*TH.hill*SL*12;for(let i=0;i<n;i++){const k=i/n,e=k<.25?k/.25:k>.75?(1-k)/.25:1,ya=y0+(y1-y0)*(.5-Math.cos(Math.PI*k)/2),yb=y0+(y1-y0)*(.5-Math.cos(Math.PI*(i+1)/n)/2);segs.push({i:segs.length,c:c*e*TH.curve,y1:ya,y2:yb,spr:[]})}yy=y1};
+ const plan=theme==='riem'?[[40,0,0],[60,3,.5],[40,0,-.5],[50,-4,0],[30,0,.8],[70,2,-.8],[40,-2,0],[60,5,.4],[50,0,-.4],[80,-3,0]]:[[60,0,0],[80,1,.2],[60,0,-.2],[90,-1.5,0],[70,.5,.3],[100,0,-.3],[80,1.2,0],[60,-.6,0],[100,0,0]];
+ while(segs.length<TH.len)for(const[n,c,hh]of plan){if(segs.length<TH.len)add(n,c,hh)}
+ const dy=segs[segs.length-1].y2;segs.forEach((s,i)=>{const k=i/segs.length;s.y1-=dy*k;s.y2-=dy*(i+1)/segs.length});
+ if(theme==='pescara'){const _x=0;const b0=Math.floor(segs.length*0.12),BL=80;for(let i=b0;i<b0+BL;i++){const k=(i-b0)/BL,k2=(i+1-b0)/BL;segs[i].bridge=true;segs[i].c=0;segs[i].y1+=Math.sin(Math.PI*k)*700;segs[i].y2+=Math.sin(Math.PI*k2)*700;if((i-b0)%6===0)segs[i].spr.push(['lampione',-1.2],['lampione',1.2])}for(let i=b0-10;i<b0;i++)segs[i].argine=true;for(let i=b0+BL;i<b0+BL+10;i++)segs[i].argine=true;segs[b0-10].spr.push(['striscione',0,'PONTE SUL PESCARA'])}
+ const ZON=theme==='aurelia'?[{n:'L\'AUTOSTRADA, DI NOTTE',f:0,grass:['#1d2a1e','#18241a'],bg:'notte'},{n:'LE GALLERIE DELLA RIVIERA',f:.3,grass:['#3a3a44','#34343e'],bg:'galleria'},{n:'AURELIA · SANREMO',f:.68,grass:['#2a2418','#252016'],bg:'sanremo'}]:theme==='pescara'?[{n:'PESCARA · LUNGOMARE NORD',f:0,grass:['#dcc27a','#d4b96f'],bg:'citta'},{n:'PONTE SUL PESCARA',f:.16,grass:['#dcc27a','#d4b96f'],bg:'citta'},{n:'PINETA DANNUNZIANA',f:.2,grass:['#4c7a3a','#456f35'],bg:'pineta'},{n:'FRANCAVILLA AL MARE',f:.6,grass:['#e2cb8e','#d9c180'],bg:'francavilla'}]
+  :[{n:'RETTILINEO DEI BOX',f:0,grass:['#4e7d34','#46712f'],bg:'box'},{n:'IL BOSCO DI RIEM',f:.3,grass:['#2f5d2e','#2a5529'],bg:'bosco'},{n:'I PRATI DELL\'AEROPORTO',f:.66,grass:['#8aa64a','#809b43'],bg:'prati'}];
+ segs.forEach((s,i)=>{let z=0;for(let q=0;q<ZON.length;q++)if(i/segs.length>=ZON[q].f)z=q;s.z=z});
+ segs.forEach((s,i)=>{const R=(a,b)=>a+((i*9301+49297)%233280)/233280*(b-a),Z=ZON[s.z].bg;
+  if(Z==='notte'){if(i%8===0)s.spr.push(['lampione',-1.15],['lampione',1.15]);if(i%40===10)s.spr.push(['cartellone',1.4])}
+  else if(Z==='galleria'){s.tunnel=true;if(i%4===0)s.spr.push(['lampgal',-1.08],['lampgal',1.08])}
+  else if(Z==='sanremo'){if(i%6===0)s.spr.push(['palma',1.3]);if(i%9===0)s.spr.push(['lampione',-1.12]);if(i%23===7)s.spr.push(['villa',2.2]);if(i%47===20)s.spr.push(['cartellone',1.5])}
+  else if(Z==='box'){if(i%4===0)s.spr.push(['tribuna',-1.9],['folla',1.7]);if(i%9===0)s.spr.push(['cartellone',1.25]);if(i%6===3)s.spr.push(['bandiera',-1.2])}
+  else if(Z==='bosco'){if(i%2===0)s.spr.push(['pino',-1.3-R(0,1)],['pino',1.3+R(0,1)]);if(i%3===1)s.spr.push(['pino',-2.4-R(0,1)],['pino',2.4+R(0,1)])}
+  else if(Z==='prati'){if(i%23===0)s.spr.push(['balla',i%46?1.12:-1.12]);if(i%40===7)s.spr.push(['cartello',-1.25]);if(i%30===12)s.spr.push(['hangar',2.6]);if(i%11===4)s.spr.push(['balla',2+R(0,1)])}
+  else if(s.bridge){}
+  else if(Z==='pineta'){if(i%3===0)s.spr.push(['pinomar',1.3+R(0,.5)]);if(i%4===1)s.spr.push(['pinomar',2.3+R(0,1)]);if(i%7===2)s.spr.push(['pinomar',-1.5-R(0,.4)]);if(i%33===9)s.spr.push(['cartellone',1.25])}
+  else if(Z==='francavilla'){if(i%5===0)s.spr.push(['palma',1.3+R(0,.3)]);if(i%3===1)s.spr.push(['ombrellone',-1.5-R(0,1.4)]);if(i%17===4)s.spr.push(['cabina',-2.4]);if(i%19===8)s.spr.push(['villa',2.3+R(0,.5)]);if(i%21===13)s.spr.push(['folla',-1.9]);if(i%9===0)s.spr.push(['lampione',-1.12])}
+  else{if(i%6===0)s.spr.push(['palma',1.35+R(0,.4)]);if(i%9===0)s.spr.push(['lampione',-1.12]);if(i%4===2)s.spr.push(['ombrellone',-1.6-R(0,1.2)]);if(i%31===5)s.spr.push(['cabina',-2.6]);if(i%25===11)s.spr.push(['folla',-2.0]);if(i%37===20)s.spr.push(['cartellone',1.5]);if(i%14===3)s.spr.push(['casa',2.4+R(0,.6)])}});
+ segs[3].spr.push(['striscione',0]);segs[segs.length-6].spr.push(['striscione',0]);
+ const N=segs.length,TL=N*SL*TH.laps,TYP=theme==='aurelia'?['bmw','giulietta','600','kafer']:['kafer','600','bmw'],COLS=['#c0392b','#2e86c1','#f1c40f','#16a085','#7a1010','#efe2b8','#8e44ad','#2c3e50'];
+ const cars=[];for(let i=0;i<TH.traffic;i++)cars.push({z:(i+1.5)*N*SL/(TH.traffic+1),x:[-0.6,0,0.6][i%3],sp:2600+Math.random()*3200,col:COLS[i%COLS.length],t:TYP[i%3]});
+ let curZ=0,prevZ=null,zT=9,zoneT=3,heat=0,cool=0,cpDone=false,parts=[],pos=0,px=0,spd=0,dist=0,time=TH.time,crashes=0,last=performance.now(),raf=0,over=false,shake=0,hitCool=0,bg=0,steer=0;const MAXS=SL*62*my[3];
+ const seg=z=>segs[((Math.floor(z/SL)%N)+N)%N];
+ // motore
+ let eng=null;if(audioCtx){const o1=audioCtx.createOscillator(),o2=audioCtx.createOscillator(),f=audioCtx.createBiquadFilter(),gn=audioCtx.createGain();o1.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=600;gn.gain.value=0.0001;o1.connect(f);o2.connect(f);f.connect(gn);gn.connect(audioCtx.destination);o1.start();o2.start();eng={o1,o2,f,gn};gn.gain.linearRampToValueAtTime(0.05,audioCtx.currentTime+0.4)}
+ const engSet=()=>{if(!eng)return;const r=spd/MAXS,gear=Math.min(3,Math.floor(r*4)),rr=(r*4-gear),fq=55+rr*95+gear*12,t=audioCtx.currentTime;eng.o1.frequency.setTargetAtTime(fq,t,0.05);eng.o2.frequency.setTargetAtTime(fq/2,t,0.05);eng.f.frequency.setTargetAtTime(400+r*1400,t,0.1)};
+ const engStop=()=>{if(!eng)return;const t=audioCtx.currentTime;eng.gn.gain.cancelScheduledValues(t);eng.gn.gain.setTargetAtTime(0.0001,t,0.15);setTimeout(()=>{try{eng.o1.stop();eng.o2.stop()}catch(e){}},700)};
+ const lerpC=(a,c,k)=>{const p=x=>parseInt(x.slice(1),16),A=p(a),B=p(c);const r=((A>>16)+(((B>>16)-(A>>16))*k))|0,gg=(((A>>8)&255)+((((B>>8)&255)-((A>>8)&255))*k))|0,bb=((A&255)+(((B&255)-(A&255))*k))|0;return `rgb(${r},${gg},${bb})`};
+ const poly=(c,x1,y1,x2,y2,x3,y3,x4,y4)=>{g.fillStyle=c;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.lineTo(x3,y3);g.lineTo(x4,y4);g.fill()};
+ const sprite=(k,x,y,s,i)=>{const h=s*900*Wd/2;if(h<1.2||h>Hd*3)return;
+  if(k==='lampgal'){g.fillStyle='#ffb347';g.fillRect(x-h*.12,y-h*.62,h*.24,h*.04);g.fillStyle='#ffb34733';g.beginPath();g.ellipse(x,y-h*.6,h*.3,h*.08,0,0,7);g.fill()}
+  else if(k==='pinomar'){g.strokeStyle='#5a3d22';g.lineWidth=Math.max(1,h*.05);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+h*.08,y-h*.5,x-h*.04,y-h*.95);g.stroke();g.fillStyle='#2e5a2e';g.beginPath();g.ellipse(x-h*.04,y-h*.98,h*.42,h*.13,0,0,7);g.fill();g.fillStyle='#3f7a3a';g.beginPath();g.ellipse(x-h*.1,y-h*1.03,h*.3,h*.08,0,0,7);g.fill()}
+  else if(k==='bandiera'){g.fillStyle='#ddd';g.fillRect(x-h*.01,y-h*.8,h*.02,h*.8);const c=['#c0392b','#f1c40f','#2e86c1','#f4f1ea'][i%4];g.fillStyle=c;g.beginPath();g.moveTo(x,y-h*.8);g.lineTo(x+h*.3,y-h*.72+Math.sin(performance.now()/150+i)*h*.03);g.lineTo(x,y-h*.62);g.fill()}
+  else if(k==='hangar'){g.fillStyle='#8a8f96';g.fillRect(x-h*.9,y-h*.45,h*1.8,h*.45);g.fillStyle='#6b7077';g.beginPath();g.ellipse(x,y-h*.45,h*.9,h*.22,0,Math.PI,0);g.fill();g.fillStyle='#2b3440';g.fillRect(x-h*.5,y-h*.35,h,h*.35)}
+  else if(k==='villa'){g.fillStyle='#f3e4c8';g.fillRect(x-h*.45,y-h*.6,h*.9,h*.6);g.fillStyle='#c0392b';g.beginPath();g.moveTo(x-h*.55,y-h*.6);g.lineTo(x,y-h*.85);g.lineTo(x+h*.55,y-h*.6);g.fill();g.fillStyle='#2e86c1';for(let q=0;q<3;q++)g.fillRect(x-h*.33+q*h*.26,y-h*.45,h*.13,h*.18);g.fillStyle='#2f7a2c';g.beginPath();g.ellipse(x-h*.6,y-h*.2,h*.18,h*.22,0,0,7);g.fill()}
+  else if(k==='cartellone'){g.fillStyle='#444';g.fillRect(x-h*.45,y-h*.45,h*.04,h*.45);g.fillRect(x+h*.41,y-h*.45,h*.04,h*.45);const tt=theme==='aurelia'?[['CASINÒ SANREMO','#ff2d95','#fff'],['DISCO','#1fe0d0','#111'],['FESTIVAL','#ffd166','#111']][i%3]:theme==='pescara'?[['ORUM','#ffd166','#7a1010'],['LUCENTINA','#1fc7bf','#1b1020'],['GELATI ASTORIA','#ff4f8b','#fff']][i%3]:[['BENZINA','#f1c40f','#1b1020'],['PNEUMATICI','#1b1020','#fff'],['BIRRA','#c0392b','#fff']][i%3];g.fillStyle=tt[1];g.fillRect(x-h*.55,y-h*.85,h*1.1,h*.42);g.fillStyle=tt[2];g.font=`${Math.max(6,h*.13)}px Bungee,sans-serif`;g.textAlign='center';g.fillText(tt[0],x,y-h*.6)}
+  else if(k==='folla'){const u=h*0.45;for(let q=0;q<6;q++){g.fillStyle=['#ff4f8b','#f4f1ea','#2e86c1','#f1c40f'][(q+i)%4];g.fillRect(x-u*.5+q*u*.18,y-u*.2,u*.12,u*.2);g.fillStyle='#e0b088';g.fillRect(x-u*.48+q*u*.18,y-u*.27,u*.08,u*.08)}}
+  else if(k==='palma'){g.strokeStyle='#6b4a2f';g.lineWidth=Math.max(1,h*.07);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+h*.1,y-h*.6,x-h*.05,y-h);g.stroke();g.strokeStyle='#2f7a2c';g.lineWidth=Math.max(1,h*.06);for(let a=0;a<7;a++){g.beginPath();g.moveTo(x-h*.05,y-h);g.quadraticCurveTo(x+Math.cos(a)*h*.3,y-h*1.15,x+Math.cos(a)*h*.48,y-h+h*.18+Math.sin(a)*h*.05);g.stroke()}}
+  else if(k==='pino'){g.fillStyle='#4a3220';g.fillRect(x-h*.04,y-h*.3,h*.08,h*.3);for(let l=0;l<3;l++){g.fillStyle=l%2?'#24563a':'#1c4a30';g.beginPath();g.moveTo(x,y-h*(1-l*.18));g.lineTo(x-h*(.2+l*.07),y-h*(.45-l*.07));g.lineTo(x+h*(.2+l*.07),y-h*(.45-l*.07));g.fill()}}
+  else if(k==='ombrellone'){g.fillStyle='#eee';g.fillRect(x-h*.012,y-h*.5,h*.024,h*.5);const c=['#e74c3c','#2e86c1','#f1c40f','#16a085'][i%4];for(let q=0;q<6;q++){g.fillStyle=q%2?'#fff':c;g.beginPath();g.moveTo(x,y-h*.58);g.lineTo(x-h*.3+q*h*.1,y-h*.44);g.lineTo(x-h*.2+q*h*.1,y-h*.44);g.fill()}}
+  else if(k==='cabina'){for(let q=0;q<4;q++){g.fillStyle=q%2?'#fff':'#2e86c1';g.fillRect(x-h*.5+q*h*.25,y-h*.45,h*.24,h*.45)}g.fillStyle='#c0392b';g.fillRect(x-h*.55,y-h*.52,h*1.1,h*.08)}
+  else if(k==='lampione'){g.fillStyle='#333';g.fillRect(x-h*.015,y-h*.9,h*.03,h*.9);g.fillRect(x-h*.15,y-h*.9,h*.15,h*.025);g.fillStyle='#fff3b0';g.beginPath();g.arc(x-h*.15,y-h*.86,h*.04,0,7);g.fill()}
+  else if(k==='casa'){const c=['#e3a28a','#efe6d2','#f0d98c','#c97b5a'][i%4];g.fillStyle=c;g.fillRect(x-h*.5,y-h*.7,h,h*.7);g.fillStyle='#8c3b2e';g.fillRect(x-h*.55,y-h*.76,h*1.1,h*.08);g.fillStyle='#2f5d3a';for(let q=0;q<3;q++)g.fillRect(x-h*.38+q*h*.28,y-h*.55,h*.14,h*.2)}
+  else if(k==='ringhiera'){g.fillStyle='#d8d0c2';g.fillRect(x-h*.015,y-h*.12,h*.03,h*.12);g.fillRect(x-h*.25,y-h*.12,h*.5,h*.02)}
+  else if(k==='balla'){g.fillStyle='#e3c46a';g.fillRect(x-h*.2,y-h*.18,h*.4,h*.18);g.fillStyle='#b8963c';g.fillRect(x-h*.2,y-h*.1,h*.4,h*.02)}
+  else if(k==='cartello'){g.fillStyle='#333';g.fillRect(x-h*.3,y-h*.5,h*.03,h*.5);g.fillRect(x+h*.27,y-h*.5,h*.03,h*.5);g.fillStyle='#f4f1ea';g.fillRect(x-h*.35,y-h*.75,h*.7,h*.27);g.fillStyle='#c0392b';g.font=`bold ${Math.max(6,h*.14)}px Bungee,sans-serif`;g.textAlign='center';g.fillText(['BENZINA','PNEUMATICI','OLIO MOTORE'][i%3],x,y-h*.57)}
+  else if(k==='tribuna'){g.fillStyle='#7f8c8d';g.fillRect(x-h*.9,y-h*.6,h*1.8,h*.6);for(let q=0;q<4;q++){g.fillStyle=['#c0392b','#2e86c1','#f1c40f','#f4f1ea'][q];g.fillRect(x-h*.85,y-h*.55+q*h*.13,h*1.7,h*.05)}}}
+ const banner=(X,Y,Wr,s,lab)=>{const h=s*900*Wd/2;if(h<2)return;g.fillStyle='#333';g.fillRect(X-Wr*1.15,Y-h*1.1,Wr*0.04,h*1.1);g.fillRect(X+Wr*1.11,Y-h*1.1,Wr*0.04,h*1.1);g.fillStyle='#f4f1ea';g.fillRect(X-Wr*1.15,Y-h*1.1,Wr*2.3,h*.28);g.fillStyle='#1b1020';for(let q=0;q<20;q++)if(q%2)g.fillRect(X-Wr*1.15+q*Wr*.115,Y-h*1.1,Wr*.115,h*.09);g.fillStyle='#c0392b';g.font=`${Math.max(7,h*.16)}px Bungee,sans-serif`;g.textAlign='center';g.fillText(lab||(theme==='riem'?'START · ZIEL':(dist<TL/2?'PESCARA':'FRANCAVILLA AL MARE')),X,Y-h*.86)};
+ const CLOUDS=Array.from({length:9},(_,i)=>({x:i*130+Math.random()*60,y:20+Math.random()*70,w:50+Math.random()*70}));
+ const bands=(c0,c1,y0,y1,n)=>{for(let q=0;q<n;q++){g.fillStyle=lerpC(c0,c1,q/(n-1));g.fillRect(0,y0+(y1-y0)*q/n,Wd,(y1-y0)/n+1)}};
+ const mount=(cols,base,amp,step,off,snow,seed)=>{g.fillStyle=cols;g.beginPath();g.moveTo(-10,base);for(let xx=-step*2;xx<Wd+step*2;xx+=step/2){const k=Math.floor((xx+off)/step*2),hh=amp*(0.45+0.55*Math.abs(Math.sin(k*1.7+seed)));g.lineTo(xx-((off)%(step/2)),base-hh)}g.lineTo(Wd+10,base);g.fill();
+  if(snow){g.fillStyle='#ffffffdd';for(let xx=-step*2;xx<Wd+step*2;xx+=step/2){const k=Math.floor((xx+off)/step*2),hh=amp*(0.45+0.55*Math.abs(Math.sin(k*1.7+seed)));if(hh>amp*0.75){const X=xx-((off)%(step/2));g.beginPath();g.moveTo(X-step*0.12,base-hh+amp*0.18);g.lineTo(X,base-hh);g.lineTo(X+step*0.12,base-hh+amp*0.18);g.fill()}}}};
+ const bgZone=(Z)=>{const hz=Hd*0.5;
+  if(Z==='galleria'){g.fillStyle='#16141c';g.fillRect(0,0,Wd,Hd);g.fillStyle='#22202a';g.beginPath();g.ellipse(Wd/2,hz,Wd*0.7,hz*0.9,0,Math.PI,0);g.fill();g.fillStyle='#ffb34755';for(let q=0;q<5;q++)g.fillRect(Wd/2-140+q*70,hz-60-q%2*4,40,4);return}
+  if(Z==='sanremo'){g.fillStyle='#ff2d9533';for(let q=0;q<14;q++){const X=Wd*0.55+((q*30-bg*0.15)%(Wd*0.45)+Wd*0.45)%(Wd*0.45);g.fillRect(X,hz-30-(q%3)*10,18,30+(q%3)*10)}g.fillStyle='#ffd166';for(let q=0;q<30;q++){const X=Wd*0.55+((q*17-bg*0.15)%(Wd*0.45)+Wd*0.45)%(Wd*0.45);g.fillRect(X,hz-12-(q*5)%30,2,3)}return}
+  if(Z==='notte')return;
+  if(Z==='pineta'){g.fillStyle='#244a2a';for(let q=0;q<26;q++){const X=Wd*0.5+((q*26-bg*0.2)%(Wd*0.55)+Wd*0.55)%(Wd*0.55);g.fillRect(X-1,hz-16,3,16);g.beginPath();g.ellipse(X,hz-18,12,5,0,0,7);g.fill()}}
+  else if(Z==='francavilla'){const fx=Wd*0.66-bg*0.12%Wd;g.fillStyle='#7a8a5a';g.beginPath();g.moveTo(fx-120,hz);g.quadraticCurveTo(fx,hz-70,fx+140,hz);g.fill();g.fillStyle='#f3e4c8';for(let q=0;q<9;q++)g.fillRect(fx-70+q*16,hz-38+Math.abs(q-4)*6,12,10);g.fillStyle='#d8c9a3';g.fillRect(fx+4,hz-66,10,24);g.beginPath();g.moveTo(fx+2,hz-66);g.lineTo(fx+9,hz-78);g.lineTo(fx+16,hz-66);g.fill()}
+  else if(Z==='bosco'){g.fillStyle='#1f4128';for(let q=0;q<50;q++){const X=((q*14-bg*0.3)%(Wd+30)+Wd+30)%(Wd+30)-15;g.beginPath();g.moveTo(X,hz+2);g.lineTo(X+7,hz-24-(q%4)*5);g.lineTo(X+14,hz+2);g.fill()}}
+  else if(Z==='prati'){g.fillStyle='#6b7077';for(let q=0;q<3;q++){const X=((q*260-bg*0.2)%(Wd+300)+Wd+300)%(Wd+300)-150;g.fillRect(X,hz-22,110,22);g.beginPath();g.ellipse(X+55,hz-22,55,12,0,Math.PI,0);g.fill()}}};
+ const bgDraw=()=>{const hz=Hd*0.5;
+  if(theme==='aurelia'){bands('#05030f','#2a1446',0,hz,8);g.fillStyle='#fff';for(let q=0;q<60;q++){const X=(q*97+13)%Wd,Y=(q*53)%Math.floor(hz-20);g.fillRect(X,Y,q%7?1:2,q%7?1:2)}g.fillStyle='#fff6d8';g.beginPath();g.arc(Wd*0.25-bg*0.03,hz-70,16,0,7);g.fill();g.fillStyle='#2a1446';g.beginPath();g.arc(Wd*0.25-bg*0.03+6,hz-74,14,0,7);g.fill();
+   g.save();g.beginPath();g.rect(Wd*0.48,0,Wd,Hd);g.clip();mount('#120a24',hz,60,110,bg*0.05,false,3);g.fillStyle='#ffd16688';for(let q=0;q<40;q++){const X=Wd*0.5+((q*23-bg*0.1)%(Wd*0.55)+Wd*0.55)%(Wd*0.55);g.fillRect(X,hz-8-(q*7)%30,2,2)}g.restore();
+   g.fillStyle='#0b1f3a';g.fillRect(0,hz-2,Wd*0.5,4);g.fillStyle='#fff6d855';g.fillRect(Wd*0.2-bg*0.03,hz-1,30,2);return}
+  if(theme==='pescara'){bands('#3b1c4a','#ff7e5f',0,hz*0.55,8);bands('#ff7e5f','#ffd08a',hz*0.55,hz,8);
+   const sx=Wd*0.74-bg*0.04,sy=hz-34;g.fillStyle='#fff3b0';g.beginPath();g.arc(sx,sy,30,0,7);g.fill();g.fillStyle='#ffd08a';for(let q=0;q<5;q++)g.fillRect(sx-32,sy+4+q*6,64,2+q*0.6);
+   for(const c of CLOUDS){const X=((c.x-bg*0.12)%(Wd+200)+Wd+200)%(Wd+200)-100;g.fillStyle='#ffb0a8aa';g.fillRect(X,c.y,c.w,5);g.fillRect(X+c.w*0.2,c.y-4,c.w*0.5,4)}
+   g.save();g.beginPath();g.rect(Wd*0.47,0,Wd,Hd);g.clip();mount('#7a5a86',hz,52,120,bg*0.05,true,1);mount('#5e4a74',hz,30,70,bg*0.09,false,4);
+   g.fillStyle='#3a2a4e';let bx=Wd*0.48-((bg*0.16)%40);for(let q=0;q<16;q++){const bw=14+(q*7)%12,bh=10+(q*13)%22;g.fillRect(bx,hz-bh,bw,bh);if(q===5){g.beginPath();g.arc(bx+bw/2,hz-bh,8,Math.PI,0);g.fill();g.fillRect(bx+bw/2-1,hz-bh-14,2,6)}bx+=bw+3}g.restore();
+   g.save();g.beginPath();g.rect(0,0,Wd*0.5,Hd);g.clip();bands('#2a6f9e','#3f94c4',hz-3,hz+2,3);g.fillStyle='#ffe9b0';for(let q=0;q<6;q++){const X=((q*90-bg*0.1)%(Wd*0.5+60)+Wd*0.5+60)%(Wd*0.5+60)-30;g.fillRect(X,hz-9,2,8);g.beginPath();g.moveTo(X+2,hz-9);g.lineTo(X+9,hz-2);g.lineTo(X+2,hz-2);g.fill()}
+   const tx=Wd*0.22-((bg*0.08)%(Wd*0.6));g.strokeStyle='#5a3a22';g.lineWidth=1.5;g.beginPath();g.moveTo(tx,hz);g.lineTo(tx,hz-10);g.lineTo(tx+16,hz-10);g.lineTo(tx+16,hz);g.moveTo(tx+8,hz-10);g.lineTo(tx+26,hz-20);g.moveTo(tx+8,hz-10);g.lineTo(tx-10,hz-20);g.stroke();g.restore()}
+  else{bands('#2f6fb0','#cfe6f5',0,hz,10);
+   for(const c of CLOUDS){const X=((c.x-bg*0.1)%(Wd+200)+Wd+200)%(Wd+200)-100;g.fillStyle='#ffffffdd';g.beginPath();g.ellipse(X,c.y,c.w*0.5,9,0,0,7);g.ellipse(X+c.w*0.2,c.y-7,c.w*0.28,9,0,0,7);g.fill()}
+   const pt=(performance.now()/40)%(Wd+300)-150;g.fillStyle='#5b6470';g.fillRect(pt,40,34,4);g.fillRect(pt+12,32,6,20);g.fillRect(pt+28,36,3,12);
+   mount('#9db3c9',hz,70,140,bg*0.04,true,2);mount('#7f97ad',hz,42,90,bg*0.07,true,6);
+   g.fillStyle='#3f6a3a';for(let q=0;q<40;q++){const X=((q*20-bg*0.14)%(Wd+40)+Wd+40)%(Wd+40)-20;g.beginPath();g.moveTo(X,hz+1);g.lineTo(X+7,hz-14-(q%3)*4);g.lineTo(X+14,hz+1);g.fill()}
+   const hx=Wd*0.15-((bg*0.18)%(Wd*1.4));g.fillStyle='#8a8f96';g.fillRect(hx,hz-16,70,16);g.fillStyle='#6b7077';g.beginPath();g.ellipse(hx+35,hz-16,35,8,0,Math.PI,0);g.fill();g.fillStyle='#d8d0c2';g.fillRect(hx+90,hz-30,10,30);g.fillStyle='#2b3440';g.fillRect(hx+86,hz-36,18,7)}};
+ const loop=now=>{const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=now;
+  const L=held('L')||tin.L,R=held('R')||tin.R,A=heldBtn('A')||held('U')||tin.A,B=heldBtn('B')||held('D')||tin.B;const TU=(keys.shift||keys.c||tin.T)&&A&&cool<=0;
+  if(TU){heat+=dt*0.18;if(heat>=1){heat=1;cool=3;toastMsg('Il motore fuma! Niente turbo per qualche secondo');crash()}}else heat=Math.max(0,heat-dt*0.2);cool-=dt;const TM=TU?1.22:1;
+  const sp=spd/MAXS,s0=seg(pos);steer+=(((R?1:0)-(L?1:0))-steer)*Math.min(1,dt*10);
+  px+=steer*dt*2.4*Math.min(1,sp*1.5+0.25);px-=dt*sp*sp*s0.c*0.55;bg+=s0.c*sp*dt*120;
+  if(A)spd+=MAXS/4.5*dt*(1-sp*0.5/TM)*(TU?1.6:1);else if(B)spd-=MAXS*1.1*dt;else spd-=MAXS/10*dt;
+  if(Math.abs(px)>1&&spd>MAXS/4)spd-=MAXS*0.6*dt;hitCool-=dt;
+  if(s0.bridge&&Math.abs(px)>1.02){px=Math.sign(px)*0.98;if(hitCool<=0){spd*=0.6;crashes++;crash();shake=0.4;hitCool=1;toastMsg('SCRASH! Hai strisciato il parapetto del ponte')}}
+  if(Math.abs(px)>1.08&&hitCool<=0){for(const[k,o]of s0.spr){if(k!=='striscione'&&Math.abs(px-o)<(k==='ringhiera'||k==='bandiera'?0.12:k==='palma'||k==='pinomar'||k==='pino'||k==='lampione'?0.18:0.28)){spd=MAXS/9;crashes++;crash();shake=0.5;hitCool=1;toastMsg('BANG! Dritto contro '+({palma:'una palma',ombrellone:'un ombrellone',pino:'un pino',balla:'una balla di fieno',lampione:'un lampione',cartello:'un cartellone',cabina:'una cabina',casa:'un muro',tribuna:'la tribuna',pinomar:'un pino marittimo',bandiera:'un pennone',hangar:'un hangar',villa:'un villino',ringhiera:'la ringhiera del ponte',cartellone:'un cartellone',folla:'la folla (scappano tutti!)'}[k]||'qualcosa'));break}}}
+  px=Math.max(-2.4,Math.min(2.4,px));spd=Math.max(0,Math.min(MAXS*TM,spd));if(!TU&&spd>MAXS)spd-=MAXS*0.4*dt;pos+=spd*dt;dist+=spd*dt;
+  for(const c of cars){c.z=(c.z+c.sp*dt)%(N*SL);const dz=((c.z-pos)%(N*SL)+N*SL)%(N*SL);if(dz<SL*0.45&&Math.abs(c.x-px)<0.27&&spd>c.sp&&hitCool<=0){spd=c.sp*0.5;crashes++;crash();shake=0.5;hitCool=1;toastMsg('CRASH! Hai tamponato un\'auto')}}
+  time-=dt;shake=Math.max(0,shake-dt);engSet();
+  if(!cpDone&&dist>=TL*0.5){cpDone=true;time+=theme==='riem'?30:28;big('CHECKPOINT!');jingle();toastMsg('TEMPO EXTRA!')}
+  if(Math.abs(px)>1&&spd>MAXS*0.2)for(let q=0;q<2;q++)parts.push({x:Wd/2+(Math.random()-.5)*120,y:Hd-20,vx:(Math.random()-.5)*60,vy:-30-Math.random()*40,t:0.6,c:theme==='pescara'?'#e8d49a':'#7a5a3a'});
+  if(TU&&Math.random()<0.5)parts.push({x:Wd/2+(Math.random()<.5?-40:40),y:Hd-26,vx:(Math.random()-.5)*20,vy:20,t:0.25,c:Math.random()<.5?'#ff9a3c':'#ffd166'});
+  for(const q of parts){q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt}parts=parts.filter(q=>q.t>0);
+  if(dist>=TL)return end(true);if(time<=0)return end(false);
+  bgDraw();{const zc=seg(pos).z;if(zc!==curZ){prevZ=curZ;curZ=zc;zT=0;zoneT=3}zT+=dt;if(prevZ!=null&&zT<1.5){g.globalAlpha=1-zT/1.5;bgZone(ZON[prevZ].bg);g.globalAlpha=1}g.globalAlpha=prevZ==null?1:Math.min(1,zT/1.5);bgZone(ZON[curZ].bg);g.globalAlpha=1}
+  const ox=shake?(Math.random()-.5)*8:0;const base=Math.floor(pos/SL),pf=(pos%SL)/SL,ps=seg(pos),py=ps.y1+(ps.y2-ps.y1)*pf,camY=py+CHT;
+  let x=0,dx=-ps.c*pf,maxy=Hd;const vis=[];
+  for(let n=0;n<DD;n++){const s=segs[(base+n)%N];const z1=n*SL-(pos%SL),z2=z1+SL;if(z1<=1){x+=dx;dx+=s.c;vis.push(null);continue}
+   const sc1=CD/z1,sc2=CD/z2,X1=Wd/2+sc1*(-px*RW-x)*Wd/2,X2=Wd/2+sc2*(-px*RW-x-dx)*Wd/2,Y1=Hd/2-sc1*(s.y1-camY)*Hd/2,Y2=Hd/2-sc2*(s.y2-camY)*Hd/2,W1=sc1*RW*Wd/2,W2=sc2*RW*Wd/2;
+   x+=dx;dx+=s.c;
+   if(Y2>=maxy||Y1<Y2){vis.push(null);continue}const alt=(s.i>>1)%2,fog=Math.min(1,Math.pow(n/DD,1.6));const f=c=>fog>0.02?lerpC(c,TH.fog,fog):c;
+   g.fillStyle=f(ZON[s.z].grass[alt]);g.fillRect(0,Y2,Wd,Math.min(maxy,Y1)-Y2+1);
+   if(s.bridge){g.fillStyle=f(alt?'#3c7f86':'#36737a');g.fillRect(0,Y2,Wd,Math.min(maxy,Y1)-Y2+1);g.fillStyle=f('#5aa0a8');for(let q=0;q<4;q++)g.fillRect(((s.i*37+q*131)%Wd),Y2+(Y1-Y2)*0.5,14,1)}
+   else if(s.argine){g.fillStyle=f(alt?'#5f8a3a':'#577f35');g.fillRect(0,Y2,Wd,Math.min(maxy,Y1)-Y2+1)}
+   else if(TH.sideR&&!s.tunnel){g.fillStyle=f(TH.sideR[alt]);g.beginPath();g.moveTo(0,Y1+1);g.lineTo(0,Y2);g.lineTo(X2-W2*1.6,Y2);g.lineTo(X1-W1*1.6,Y1+1);g.fill();g.fillStyle=f('#e8d49a');g.beginPath();g.moveTo(X1-W1*1.6,Y1+1);g.lineTo(X2-W2*1.6,Y2);g.lineTo(X2-W2*1.15,Y2);g.lineTo(X1-W1*1.15,Y1+1);g.fill()}
+   poly(f(TH.rumble[alt]),X1-W1*1.12+ox,Y1+1,X2-W2*1.12+ox,Y2,X2+W2*1.12+ox,Y2,X1+W1*1.12+ox,Y1+1);poly(f(TH.road[alt]),X1-W1+ox,Y1+1,X2-W2+ox,Y2,X2+W2+ox,Y2,X1+W1+ox,Y1+1);
+   if(alt)for(const ln of[-1/3,1/3])poly(f('#e9e4d6'),X1+W1*ln-W1*.02+ox,Y1+1,X2+W2*ln-W2*.02+ox,Y2,X2+W2*ln+W2*.02+ox,Y2,X1+W1*ln+W1*.02+ox,Y1+1);
+   if(s.bridge){const wh1=W1*0.14,wh2=W2*0.14;for(const sd of[-1,1]){poly(f('#bfb6a6'),X1+sd*W1*1.12+ox,Y1+1,X2+sd*W2*1.12+ox,Y2,X2+sd*W2*1.12+ox,Y2-wh2,X1+sd*W1*1.12+ox,Y1-wh1);poly(f('#e4dccb'),X1+sd*W1*1.12+ox,Y1-wh1,X2+sd*W2*1.12+ox,Y2-wh2,X2+sd*W2*1.2+ox,Y2-wh2,X1+sd*W1*1.2+ox,Y1-wh1);poly(f('#8f877a'),X1+sd*W1*1.2+ox,Y1+W1*0.3,X2+sd*W2*1.2+ox,Y2+W2*0.3,X2+sd*W2*1.2+ox,Y2-wh2,X1+sd*W1*1.2+ox,Y1-wh1)}}
+   vis.push([s,X1,Y1,W1,sc1,maxy]);maxy=Y2}
+  for(let k=vis.length-1;k>=0;k--){const v=vis[k];if(!v)continue;const[s,X,Y,Wr,sc,clip]=v;g.save();g.beginPath();g.rect(0,0,Wd,clip);g.clip();
+   for(const[t,o,lab]of s.spr){if(t==='striscione')banner(X+ox,Y,Wr,sc,lab);else sprite(t,X+o*Wr+ox,Y,sc,s.i)}
+   for(const c of cars){const dz=((c.z-pos)%(N*SL)+N*SL)%(N*SL);if(Math.floor((dz+(pos%SL))/SL)===k)carRear(g,c.t,c.col,X+c.x*Wr+ox,Y,sc*620*Wd/2)}g.restore()}
+  if(theme==='aurelia'){g.save();g.globalCompositeOperation='lighter';const lg=g.createRadialGradient(Wd/2+steer*20,Hd*0.62,10,Wd/2+steer*20,Hd*0.62,Wd*0.4);lg.addColorStop(0,'#fff3c033');lg.addColorStop(1,'#0000');g.fillStyle=lg;g.fillRect(0,Hd*0.45,Wd,Hd*0.55);g.restore();if(s0.tunnel){g.fillStyle='#000a';g.fillRect(0,0,Wd,Hd*0.22)}}
+  const bob=Math.sin(now/60)*(sp>0.05?1:0);g.save();g.translate(Wd/2+ox+steer*8,Hd-12+bob);g.rotate(steer*0.06+s0.c*sp*0.01);carRear(g,my[0],my[1],0,0,176);g.restore();for(const q of parts){g.globalAlpha=Math.min(1,q.t*2);g.fillStyle=q.c;g.fillRect(q.x,q.y,5,5)}g.globalAlpha=1;
+  if(sp>0.7){g.strokeStyle='#ffffff55';g.lineWidth=1;for(let q=0;q<8;q++){const a=Math.random()*6.28,r1=Hd*0.35+Math.random()*40;g.beginPath();g.moveTo(Wd/2+Math.cos(a)*r1,Hd*0.55+Math.sin(a)*r1*0.6);g.lineTo(Wd/2+Math.cos(a)*(r1+30),Hd*0.55+Math.sin(a)*(r1+30)*0.6);g.stroke()}}
+  if(zoneT>0){zoneT-=dt;const a=Math.min(1,zoneT);g.globalAlpha=a;g.fillStyle='#1b1020cc';g.fillRect(Wd/2-200,Hd*0.2,400,40);g.strokeStyle='#ffd166';g.lineWidth=2;g.strokeRect(Wd/2-200,Hd*0.2,400,40);g.fillStyle='#ffd166';g.font="20px Bungee,sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText(ZON[curZ].n,Wd/2,Hd*0.2+21);g.globalAlpha=1}
+  g.fillStyle='#0009';g.fillRect(0,0,Wd,24);g.font="15px 'Pixelify Sans',monospace";g.fillStyle='#000a';g.fillRect(Wd/2-60,30,120,10);g.fillStyle=cool>0?'#777':heat>0.75?'#ff4f8b':'#ffd166';g.fillRect(Wd/2-58,32,116*heat,6);g.fillStyle='#fff';g.font="10px 'Pixelify Sans',monospace";g.textAlign='center';g.fillText(cool>0?'MOTORE CALDO':'TURBO',Wd/2,50);g.font="15px 'Pixelify Sans',monospace";g.textBaseline='middle';g.textAlign='left';g.fillStyle=time<15?'#ff4f8b':'#ffd166';g.fillText(`TEMPO ${Math.ceil(time)}`,8,11);
+  g.textAlign='right';g.fillStyle='#fff';g.fillText(`${theme==='riem'?'GIRO '+Math.min(TH.laps,1+Math.floor(dist/(N*SL)))+'/'+TH.laps+' · ':''}urti ${crashes} · ${Math.round(dist/TL*100)}%`,Wd-8,11);
+  const gx=isTouch?Wd/2:56,gy=isTouch?96:Hd-8;g.fillStyle='#000a';g.beginPath();g.arc(gx,gy,38,Math.PI,0);g.fill();g.strokeStyle='#fff8';g.lineWidth=2;g.beginPath();g.arc(gx,gy,34,Math.PI,0);g.stroke();
+  const an=Math.PI+sp*Math.PI;g.strokeStyle='#ff4f8b';g.lineWidth=3;g.beginPath();g.moveTo(gx,gy);g.lineTo(gx+Math.cos(an)*30,gy+Math.sin(an)*30);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.font="11px 'Pixelify Sans',monospace";g.fillText(Math.round(sp*({kafer:115,'600':105,abarth:125,giulietta:155,bmw:135,ferrari:255}[my[0]]))+' km/h',gx,gy-12);
+  raf=requestAnimationFrame(loop)};
+ const end=win=>{if(over)return;over=true;cancelAnimationFrame(raf);engStop();MGMUS=null;handlers.pop();big(win?(crashes?'ARRIVATO!':'PERFETTO!'):'TEMPO SCADUTO');if(win)jingle();setTimeout(()=>{$('#mg').classList.remove('race');mgClose();res({win,crashes})},1500)};
+ handlers.push(()=>{});MGMUS=theme==='aurelia'?'synth':'corsa';raf=requestAnimationFrame(loop)})}
+async function outrunPremio(theme,r){if(!r.win){await say(theme==='aurelia'?'Arrivi a Sanremo a notte fonda, coi nervi a pezzi.':theme==='riem'?'Il cronometrista scuote la testa: «Zu langsam.»':'Il sole è già tramontato quando arrivi. Nessuno ti ha visto: per fortuna, o purtroppo.');return}
+ const f=r.crashes===0?5:r.crashes<=2?2:1;addFama(f,r.crashes===0?'Giro pulito, senza un graffio':r.crashes<=2?'Arrivato con qualche botta':'Almeno sei tornato tutto intero');
+ S.outrunBest=Math.max(S.outrunBest||0,f)}
+
 /* ================= ATTO 3 · PESCARA 1985 ================= */
 let MGMUS=null;
 function mgOpen(title,sub){const o=$('#mg');o.hidden=false;$('#mgT').textContent=title;$('#mgS').textContent=sub||'';$('#mgB').innerHTML='';return $('#mgB')}
@@ -1408,6 +1577,9 @@ async function startStory3(id){
  if(id==='montecarlo'){S.day=Math.max(S.day,1400);S.min=21*60;await say(['1989. Il weekend a MONTECARLO: la villa sul mare, il Gran Premio, il CASINÒ.','Ti aspetta la Ferrari alla STAZIONE: si parte. Porta i soldi buoni.'],'TELEFONO');SM={id,tg:POI.stazione,txt:'Alla STAZIONE: si parte per il weekend a MONTECARLO'};return}
  if(id==='mister'){S.day=Math.max(S.day,1800);S.min=11*60;await say(['1990. Il Pescara calcio cerca allenatore. I tifosi vogliono lui: MISTER GALEANO, il Profeta del bel gioco.','Lui dice di no, che a Pescara ci è già stato. DINO, c\'è un solo modo: portalo nella tua villa e non farlo uscire finché non firma.'],'TELEFONO');SM={id,tg:POI.casa,txt:'Porta il MISTER GALEANO nella tua VILLA e tienilo lì finché non firma'};return}
  if(id==='sanremo'){S.day=Math.max(S.day,2062);S.min=20*60;await say(['1° febbraio 1991. Il casinò di SANREMO ti chiama come un amico.','La Ferrari è alla STAZIONE. Stanotte si gioca forte.'],'');SM={id,tg:POI.stazione,txt:'Alla STAZIONE: si parte per il casinò di SANREMO'};return}
+ if(id==='riscatto'){S.day=Math.max(S.day,2300);S.min=10*60;S.lire=S.rovinato?Math.min(S.lire,2000000):S.lire;if(S.rovinato){S.auto=null;carSprite()}
+  await say(S.rovinato?['Qualche mese dopo. La Ferrari non c\'è più. La villa è ipotecata. Al Corso qualcuno abbassa gli occhi quando passi.','Squilla il telefono di casa. È VINCENZO, quello della falegnameria: «DINO. Vieni alla fabbrica. Adesso.»']:['Qualche mese dopo. Ti sei alzato in tempo, a Sanremo. Ma la notte sogni ancora il 32.','Squilla il telefono. È VINCENZO, quello della falegnameria: «DINO. Vieni alla fabbrica. Ho una cosa da dirti.»'],'PESCARA, 1991');
+  SM={id,tg:POI.falegnameria,txt:'Vai alla FABBRICA di VINCENZO, dietro i binari'};return}
  if(id==='bisca'){await say(['DINO... sono io, TONINO. Senti a me: stanotte, dopo le undici, al vecchio MAGAZZINO SUL LUNGOFIUME.','Bussa tre volte e di\' che ti manda il professore. Si gioca a punto e banco. Ci sta pure... vabbè, vieni e vedi.'],'TELEFONO');
   SM={id,tg:POI.magazzino,txt:'Dopo le 23, vai alla bisca nel MAGAZZINO SUL LUNGOFIUME'};return}}
 function storyTick(){}
@@ -1416,6 +1588,7 @@ async function storyEnter(k){const id=SM.id;
   await say(['DINO_N! Madonna santa, guarda chi si rivede! Il ragazzino della brillantina!','Ventiquattro anni, eh? Tu sei diventato ricco, io sono diventato vecchio. A scopa però ti batto ancora.','Di Censo è andato in pensione. Ruggeri gira ancora per il Corso, curvo come un punto interrogativo.','E sai la novità? Il magazzino sul lungofiume... la notte si apre. Ti chiamo io, al telefono di qua.'],'TONINO');
   storyWin('ritorno');return true}
  if(id==='bisca'&&k==='magazzino'){await bisca();return true}
+ if(id==='riscatto'&&k==='falegnameria'){await finale();return true}
  if(id==='pallanuoto'&&k==='stadio'){$('#fade').classList.add('on');await wait(1000);await say(['Cinque pullman di tifosi, bandiere biancazzurre, panini alla porchetta per mille chilometri.','BERLINO. La piscina dello Spandau è un catino. Si arriva ai rigori.'],'BERLINO 1987');$('#fade').classList.remove('on');
   const r=await rigori();if(r){await say(['L\'ultimo tiro entra all\'incrocio. LA COPPA DEI CAMPIONI È DI PESCARA!','DINO si butta in piscina vestito. Lo seguono mezza squadra e due tifosi col tamburo.'],'BERLINO 1987');storyWin('pallanuoto')}
   else storyFail(['Il portiere tedesco para l\'ultimo rigore. Lo Spandau festeggia.','Ci sarà un\'altra finale. Il telefono del bar ti richiamerà.']);return true}
@@ -1427,7 +1600,7 @@ async function storyEnter(k){const id=SM.id;
   else if(i===3){await say(['RODRIGO vuole vedere Pescara senza farsi riconoscere. Gli dai la vecchia 500 rossa che tieni in garage.','Il campione del mondo gira sul Corso a trenta all\'ora, cappello e occhiali. Nessuno lo riconosce. Ride come un bambino.'],'PESCARA');addFama(2,'Il segreto della 500 rossa')}
   else{await say(['Stadio Adriatico, porte chiuse. RODRIGO corre col cardiofrequenzimetro a un ritmo che i preparatori del Pescara non reggono.','Dalla panchina, il MISTER GALEANO lo guarda con la sigaretta spenta in bocca: «Questo ragazzo, se giocasse a pallone, lo metterei centravanti.»'],'STADIO ADRIATICO');S.misterAmico=true}
   await say('«Tornerò, DINO. Ogni anno, prima di Monza e di Imola. Promesso.»','RODRIGO SANNA');storyWin('senna');return true}
- if(id==='montecarlo'&&k==='stazione'){$('#fade').classList.add('on');await wait(1000);await say(['La Ferrari corre sull\'Aurelia di notte. Gallerie, mare nero, curve.','MONTECARLO. La villa, il porto pieno di yacht, il CASINÒ illuminato come una torta nuziale.'],'MONTECARLO 1989');$('#fade').classList.remove('on');
+ if(id==='montecarlo'&&k==='stazione'){const rr=await outrun('aurelia');await outrunPremio('aurelia',rr);await say('MONTECARLO. La villa, il porto pieno di yacht, il CASINÒ illuminato come una torta nuziale.','MONTECARLO 1989');
   await say('Al tavolo del punto e banco, in smoking, i croupier non sorridono mai.','CASINÒ DI MONTECARLO');const n=await puntoBanco('casino');
   await say(n>=0?[`Fine serata: ${n>0?'+'+fmtM(n):'pari'}. Torni alla villa in smoking all'alba, felice.`]:[`Fine serata: ${fmtM(-n)} persi. «Domani si recupera», dici. Lo dicono tutti.`],'MONTECARLO');storyWin('montecarlo');return true}
  if(id==='mister'&&k==='casa'){await say(['MISTER GALEANO arriva in villa con una valigia piccola: «Due giorni, Volante. Poi me ne vado.»','Resterà un mese.'],'VILLA SULLA COLLINA');let conv=0;
@@ -1439,14 +1612,14 @@ async function storyEnter(k){const id=SM.id;
   else storyFail(['«Mi dispiace, Volante. Non è il momento.» Il Mister se ne va lasciando il caffè a metà.','Riprova: il telefono del bar ti richiamerà.']);return true}
  if(id==='sanremo'&&k==='stazione'){await sanremo();return true}
  return false}
-async function storyWin(id){clearStory();const R={ritorno:[2,'Bentornato a Pescara'],bisca:[3,'La notte della bisca'],pallanuoto:[8,'Coppa dei Campioni a Berlino'],senna:[5,'Il campione nella tua villa'],montecarlo:[3,'Weekend a Montecarlo'],mister:[6,'Il Profeta torna a Pescara'],sanremo:[0,'']}[id];if(!R[0]){S.story=Math.max(S.story,STORIE.indexOf(id)+1);return}jingle();S.story=Math.max(S.story,STORIE.indexOf(id)+1);addFama(R[0],R[1]);
+async function storyWin(id){clearStory();const R={ritorno:[2,'Bentornato a Pescara'],bisca:[3,'La notte della bisca'],pallanuoto:[8,'Coppa dei Campioni a Berlino'],senna:[5,'Il campione nella tua villa'],montecarlo:[3,'Weekend a Montecarlo'],mister:[6,'Il Profeta torna a Pescara'],sanremo:[0,''],riscatto:[0,'']}[id];if(!R[0]){S.story=Math.max(S.story,STORIE.indexOf(id)+1);return}jingle();S.story=Math.max(S.story,STORIE.indexOf(id)+1);addFama(R[0],R[1]);
  if(S.story>=STORIE.length)setTimeout(chapterEnd,900)}
 async function storyFail(lines){const id=SM.id;clearStory();crash();await say(lines,STITLE[id].toUpperCase())}
 function objHTML(){if(SM&&SM.id)return `<b>${STITLE[SM.id]}</b> · ${SM.txt}`;const nx=storyNext();
  return `<b>ATTO 3 · Pescara ${1985+Math.floor(S.day/365)}</b> · ${fmtM(S.lire)}<br>${nx?'Prossima storia: telefono del BAR CORSO':'Il resto del capitolo arriva presto: gira, gioca, spendi'}`}
 function target(){if(!S)return null;if(SM&&SM.tg)return SM.tg;return storyNext()?POI.bar:null}
 function checkChapter(){}
-async function chapterEnd(){if(S.ch3a)return;S.ch3a=true;big('ATTO 3');jingle();const e=$('#endcard');e.innerHTML=`<h1>${S.rovinato?'ROVINATO':'FINE DELLA PRIMA PARTE'} · ATTO 3</h1><p><b>Sanremo, febbraio 1991.</b> ${S.rovinato?'DINO detto '+S.nick+' esce dal casinò senza niente. Ma Pescara non ha ancora finito con lui.':'DINO detto '+S.nick+' si è fermato in tempo. Stavolta.'}<br>${fmtM(S.lire)} · Fama ${S.fama}</p><p>In arrivo: il riscatto. Chi ti aiuterà a rialzarti dipende da come hai vissuto.</p><button id="ecOk">Continua a girare per Pescara</button>`;e.hidden=false;$('#ecOk').onclick=()=>{e.hidden=true}}
+async function chapterEnd(F){if(S.ch3a)return;S.ch3a=true;F=F||['FINE','DINO detto '+S.nick];big('FINE');jingle();const e=$('#endcard');e.innerHTML=`<h1>${F[0]}</h1><p>${F[1]}</p><p><b>DINO VOLANTE · 1961-1991.</b> Detto ${S.nick}. Fama ${S.fama} · ${fmtM(S.lire)}${S.rovinato?' · rovinato a Sanremo':' · si è alzato in tempo'}</p><p>Grazie per aver giocato la vita esagerata di Dino.</p><button id="ecOk">Continua a girare per Pescara</button>`;e.hidden=false;$('#ecOk').onclick=()=>{e.hidden=true}}
 function eventTick(){}
 function giornoSpeciale(){if(S.giornoVisto===S.day)return;S.giornoVisto=S.day;const d=new Date(1985,5,10+S.day);if(d.getDay()===6)toastMsg('Sabato sera: il magazzino sul lungofiume apre dopo le 23')}
 async function ruggeriEvent(talk){if(!talk)return;return say(pick([['VOLANTE... ventiquattro anni fa mi hai rovinato sul lungomare. Adesso hai la Ferrari e io il bastone.'],['Sa, Volante, io e lei non siamo tanto diversi. Solo che lei è arrivato dopo.'],['Ci vediamo stanotte al magazzino? Io ci sto sempre. Le carte mi tengono giovane.']]),'COMM. RUGGERI')}
@@ -1513,6 +1686,8 @@ function testItems(){const a3=(o)=>()=>{unlock();S=Object.assign(newState(),{nic
   {t:'ATTO 2 · MÜNCHEN 1964',s:'Torna al secondo atto',go:()=>{location.href='atto2.html'}},
   {t:'ATTO 3 · INIZIO',s:'Pescara 1985 con intro',go:()=>$('#bNew').onclick()},
   ...['pallanuoto','senna','montecarlo','mister','sanremo'].map((id,j)=>({t:'ATTO 3 · '+STITLE[id],s:'Salta a questa storia',go:a3({story:j+2,biscaOk:true,fritto:1,lire:j===4?2000000000:150000000})})),
+  ...[['Finale: rovinato, da signore',{rovinato:true,alleati:3}],['Finale: rovinato, da squalo',{rovinato:true,squalo:4}],['Finale: fermato, da signore',{fermato:true,alleati:3}],['Finale: fermato, da squalo',{fermato:true,squalo:4}]].map(([t,o])=>({t:'ATTO 3 · '+t,s:'Vai direttamente all\'epilogo',go:()=>{a3(Object.assign({story:7,biscaOk:true},o))();startStory('riscatto')}})),
+  {t:'OUTRUN · AURELIA DI NOTTE',s:'Verso Sanremo in Ferrari',go:()=>{a3({story:1})();outrun('aurelia').then(r=>outrunPremio('aurelia',r))}},
   {t:'ATTO 3 · ALLA BISCA',s:'Stanotte, magazzino sul lungofiume',go:()=>{a3({story:1,fritto:1,min:23*60+10})();startStory('bisca')}},
   {t:'MINIGIOCO · PUNTO E BANCO',s:'Un tavolo alla bisca',go:()=>{a3({story:2,biscaOk:true,fritto:1})();puntoBanco('bisca').then(n=>toastMsg('Bilancio: '+fmtM(n)))}}]}
 
@@ -1537,18 +1712,32 @@ function roulette(cfg){return new Promise(res=>{const b=mgOpen('ROULETTE · '+cf
  handlers.push(k=>{if(busyS)return;if(k==='U'){sel=(sel+3)%4;o=draw();blip()}else if(k==='D'){sel=(sel+1)%4;o=draw();blip()}else if(k==='A')act(sel);else if(k==='B')end()});
  b.onpointerdown=e=>{const d=e.target.closest('#ro [data-i]');if(d&&!busyS){e.preventDefault();sel=+d.dataset.i;act(sel)}}})}
 /* --- Sanremo, febbraio 1991 --- */
-async function sanremo(){$('#fade').classList.add('on');await wait(1000);await say(['La Ferrari sull\'Aurelia, di notte. Le gallerie, il mare nero a sinistra.','SANREMO. La via in discesa, l\'Ariston chiuso con le locandine del Festival, e in fondo il CASINÒ, bianco come un dolce.'],'SANREMO, 1° FEBBRAIO 1991');$('#fade').classList.remove('on');
+async function sanremo(){await say('La Ferrari è pronta. Sanremo è a ottocento chilometri. Si guida di notte.','SANREMO, 1° FEBBRAIO 1991');const rr=await outrun('aurelia');await outrunPremio('aurelia',rr);await say('SANREMO. La via in discesa, l\'Ariston chiuso con le locandine del Festival, e in fondo il CASINÒ, bianco come un dolce.','SANREMO, 1° FEBBRAIO 1991');
  await say(['Salone della roulette. Il croupier ti riconosce: «Bentornato, presidente.»','Il 32 rosso è il suo numero, da sempre. Ma stasera DINO ha un presentimento più grande: gli ultimi dodici. Dal 25 al 36, col 32 dentro.'],'CASINÒ DI SANREMO');
  const start=S.lire;await roulette({t:'Sanremo, la notte della vita',sub:'Stanotte la fortuna è tua. Prova gli ULTIMI DODICI.',stakes:[50000000,100000000,200000000],stop:'Basta così, incassa',force:(k,bet,n)=>bet===2&&k<=6?25+Math.floor(Math.random()*12):bet===5&&k===2?32:n});
  const v=S.lire-start;await say(v>0?[`Il casinò si ferma a guardarti. ${fmtM(v)} vinti in una sera.`,'La mattina dopo i giornali scrivono che un pescarese ha sbancato Sanremo.']:['Strano: stanotte la fortuna non ha voluto saperne.'],'SANREMO');if(v>0)addFama(5,'Ha sbancato Sanremo');
  for(let night=2;night<=4;night++){const c=await choose(`Notte ${night}. Il casinò ti aspetta. In tasca: ${fmtM(S.lire)}.`,['Torna al tavolo: stanotte si raddoppia','Riparti per Pescara con i soldi'],'SANREMO');
-  if(c===1){await say(['DINO si alza, saluta il croupier e torna a Pescara col sole in faccia.','Per una volta ha smesso in tempo. Ma il tavolo verde lo chiamerà ancora, lo sa.'],'SANREMO');S.fermato=true;clearStory();S.story=STORIE.length;return chapterEnd()}
+  if(c===1){await say(['DINO si alza, saluta il croupier e torna a Pescara col sole in faccia.','Per una volta ha smesso in tempo. Ma il tavolo verde lo chiamerà ancora, lo sa.'],'SANREMO');S.fermato=true;clearStory();S.story=STORIE.indexOf('riscatto');return startStory('riscatto')}
   await say(night===3?['Il direttore ti viene incontro sorridendo: «Presidente, per lei abbiamo aperto un fido. Sei miliardi. Così non deve preoccuparsi.»']:['Il croupier ti saluta per nome. Le fiches scivolano tra le dita come sabbia.'],'CASINÒ DI SANREMO');
   await roulette({t:'Sanremo, notte '+night,sub:'La fortuna gira. Stanotte gira dall\'altra parte.',stakes:[200000000,500000000,1000000000],fido:night>=3?6000000000:0,stop:'Alzati dal tavolo',force:(k,bet,n)=>Math.random()<0.8?(bet===5?pick([31,33,35,15,19,4]):bet<3?((bet+1)%3)*12+1+Math.floor(Math.random()*12):(n===0?0:(bet===3?[2,4,6,8,10,11][Math.floor(Math.random()*6)]:[1,3,5,7,9,12][Math.floor(Math.random()*6)]))):n})}
  const deb=S.debito||0;S.rovinato=true;await say(['Ultima notte. Chiedi un panino. Il direttore ti fa portare spaghetti e champagne, come a un re.','DINO mangia in silenzio. Poi si alza, si aggiusta la giacca e dice, piano:','«Sono rovinato.»'].concat(deb?[`Debito col casinò: ${fmtM(deb)}.`]:[]),'SANREMO');
- big('ROVINATO');clearStory();S.story=STORIE.length;chapterEnd()}
+ big('ROVINATO');clearStory();S.story=STORIE.indexOf('riscatto');await wait(1500);startStory('riscatto')}
 
 async function enter(k){if(SM&&await storyEnter(k))return;if(k==='magazzino')return bisca();return enter_P1(k)}
+
+/* --- il finale: due assi, fermato sì/no e signore/squalo --- */
+async function finale(){const signore=(S.alleati||0)+(S.boccaCucita?1:0)+(S.misterAmico?1:0)>=(S.squalo||0),rov=!!S.rovinato;
+ await say(['La FALEGNAMERIA dietro i binari è diventata una fabbrica grande quanto la stazione. Sull\'insegna c\'è scritto: VINCENZO · ARREDAMENTI.','Il ragazzino di tredici anni con le mani d\'oro adesso ha i capelli grigi e cinquanta operai.'],'LA FABBRICA');
+ if(signore){await say(rov?['DINO. Nel 1961 mi hai dato le assi di noce quando nessuno mi conosceva. Adesso tocca a me.','C\'è un magazzino nuovo, in zona industriale. È tuo. Lo arrediamo insieme, come ti avevo promesso: le cose che non si possono fare non esistono.']:['DINO. Hai smesso in tempo, a Sanremo. Lo sanno tutti. Sono fiero di te.','Ho una proposta: un negozio nuovo sul Corso, il più bello di Pescara. Lo arredo io, come ti avevo promesso nel 1961.'],'VINCENZO');
+  await say(['La sera, a casa, GRETA ti aspetta in cucina. Non ti chiede niente. Ti mette davanti un piatto di spaghetti al pomodoro.','«Dino, io sono venuta da München per te. Non per la Ferrari.»'],'GRETA');
+  await say(['Al BAR CORSO, TONINO ha messo da parte un tavolino. «Una scopa, professore? Si gioca a cento lire, come una volta.»','Fuori, sul Corso, qualcuno comincia a battere le mani. Poi un altro. Poi mezzo Corso.'],'BAR CORSO')}
+ else{await say(rov?['DINO... mi dispiace. Ho sentito come hai trattato la gente, in questi anni. Io lavoro con chi si fida.','Se vuoi un consiglio: ricomincia da zero. Da solo. Come facevi da ragazzo.']:['DINO. Hai i soldi, lo so. Hai pure la villa. Ma io non arredo per chi fa la cresta alla gente.','Buona fortuna, Volante.'],'VINCENZO');
+  await say(rov?['Greta è tornata a München. Al BAR CORSO Tonino fa finta di non vederti.','Ma sotto casa, una mattina, trovi un cartoccio di fritto ancora caldo. Senza biglietto. Il porto non dimentica.']:['La villa è enorme. Greta è a München «per qualche mese». Il telefono non squilla.','Sulla terrazza, col sigaro in mano e il mare sotto, ti viene in mente il COMMENDATOR RUGGERI. Ora capisci come si sentiva.'],'PESCARA')}
+ const F=signore?(rov?['IL RITORNO DEL RE','Rovinato a Sanremo, risalito con gli amici. Pescara ti vuole bene più di prima: non perché sei ricco, ma perché sei tornato.']:['IL SIGNORE DEL CORSO','Hai saputo alzarti dal tavolo. Ricco, amato, con gli amici intorno. Il raro lieto fine di una vita esagerata.']):(rov?['LO SQUALO SENZA DENTI','Hai perso tutto e sei rimasto solo. Ma Pescara è una città che non dimentica chi l\'ha fatta sognare: un giorno, forse, ti rialzerai.']:['LO SQUALO DELL\'ADRIATICO','Ricchissimo, sulla terrazza vista mare, col sigaro in mano. Solo, come il Commendator Ruggeri. Il cerchio si chiude.']);
+ if(signore)addFama(10,F[0]);clearStory();S.story=STORIE.length;S.finale=F[0];
+ $('#fade').classList.add('on');await wait(1200);$('#fade').classList.remove('on');
+ await say(['Ferragosto. Fuochi d\'artificio sul mare di Pescara.',signore?'Sulla rotonda del lungomare ci sono tutti: Greta, Vincenzo, Tonino, il Mister, i ragazzi della pallanuoto, perfino Ruggeri col bastone.':'Li guardi dalla terrazza. I botti arrivano un secondo dopo la luce, come le notizie a chi è lontano.'],'FERRAGOSTO');
+ S.ch3a=false;chapterEnd(F)}
 
 /* ================= AVVIO ================= */
 function startUI(){$('#title').hidden=true;$('#hud').hidden=false;$('#obj').hidden=false;if(isTouch)$('#pad').hidden=false;
@@ -1563,7 +1752,7 @@ $('#bNew').onclick=async()=>{unlock();S=newState();let a1=null,a2=null;try{a1=JS
 $('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;SM=s._sm||null;S.hitch=null;startUI();dressDino();carSprite();say('Bentornato nella Pescara degli anni Ottanta, DINO.')};
 document.fonts&&document.fonts.ready.then(()=>{});
 try{if(localStorage.getItem('dv-go3')){localStorage.removeItem('dv-go3');setTimeout(()=>$('#bNew').onclick(),300)}}catch(_){}
-window.__dv={puntoBanco,roulette,rigori,choose,say,get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5}};
+window.__dv={outrun,get SMid(){return SM&&SM.id},puntoBanco,roulette,rigori,choose,say,get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5}};
 }
 </script>
 </body>
