@@ -40,9 +40,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #endcard{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 40%,#3a1f4a,#120b1c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:10px}
 #endcard h1{font:clamp(26px,6vw,54px) Bungee,sans-serif;color:var(--sun);text-shadow:0 4px 0 var(--pink)}#endcard p{font:15px 'Pixelify Sans',monospace;max-width:620px;line-height:1.4}
 #endcard button{font:700 18px 'Pixelify Sans',monospace;padding:10px 20px;border:4px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);box-shadow:0 5px 0 #000}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);z-index:26;background:#14112be6;color:#ffd166;font:15px 'Pixelify Sans',monospace;padding:6px 14px;border:2px solid #ffd166;border-radius:8px;white-space:nowrap;pointer-events:none}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);z-index:65;background:#14112be6;color:#ffd166;font:15px 'Pixelify Sans',monospace;padding:6px 14px;border:2px solid #ffd166;border-radius:8px;white-space:nowrap;pointer-events:none}
 #radio{position:fixed;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(env(safe-area-inset-bottom) + 150px);max-width:46vw;color:#fff;font-size:13px;background:#14112bcc;border-left:4px solid var(--pink);padding:6px 10px;pointer-events:none}
-#big{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;font-family:Bungee,sans-serif;font-size:min(14vw,110px);color:var(--pink);text-shadow:0 6px 0 #000,0 0 30px #000;opacity:0;transition:opacity .25s}
+#big{position:fixed;inset:0;z-index:66;display:grid;place-items:center;pointer-events:none;font-family:Bungee,sans-serif;font-size:min(14vw,110px);color:var(--pink);text-shadow:0 6px 0 #000,0 0 30px #000;opacity:0;transition:opacity .25s}
 #big.on{opacity:1}
 </style>
 <div id="hud" hidden><div><span id="date"></span><br><span id="clock"></span></div><div class="r"><b id="lire"></b><br>Energia<span class="en"><i id="enb"></i></span><br><span id="fama"></span><br><span id="ftx"></span></div></div>
@@ -51,7 +51,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <svg id="arrow" viewBox="0 0 34 34" hidden><path d="M17 2 L30 30 L17 23 L4 30 Z" fill="#1fc7bf" stroke="#000" stroke-width="2"/></svg>
 <div id="hint" hidden></div>
 <div id="radio" hidden></div><div id="toast" hidden></div><div id="endcard" hidden></div><div id="fade"></div>
-<div id="mapov" hidden><canvas id="mapc"></canvas><div id="mapt">PESCARA · Pianta della città · 1961</div><div id="mapz"><button data-z="1.25">+</button><button data-z="0.8">−</button><button data-z="0">✕</button></div><div id="maph"></div></div>
+<div id="mapov" hidden><canvas id="mapc"></canvas><div id="mapt">MÜNCHEN · Stadtplan · 1964</div><div id="mapz"><button data-z="1.25">+</button><button data-z="0.8">−</button><button data-z="0">✕</button></div><div id="maph"></div></div>
 <div id="big"></div>
 
 <style>
@@ -134,7 +134,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <p>Atto 2 · München 1964 · prototipo</p>
   <div class="btns"><button id="bNew">Nuova partita</button><button id="bCont" hidden>Continua</button></div>
   <div id="cheat"><input id="cheatIn" placeholder="codice segreto" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="cheatOk">OK</button></div>
-  <p class="help">Frecce o WASD per muoverti · Z o Invio = A (parla, entra, conferma) · X = B (sali sulla Seicentina, freno, scendi da fermo). In macchina A accelera · M = menu. Sul telefono gioca in orizzontale. Si salva alla PENSION HUBER.</p>
+  <p class="help">Frecce o WASD per muoverti · Z o Invio = A (parla, entra, conferma) · X = B (sali in macchina, freno, scendi da fermo). In macchina A accelera · M = menu. Sul telefono gioca in orizzontale. Si salva alla PENSION HUBER.</p>
 </div>
 <style>
 body.cine #hud,body.cine #obj,body.cine #arrow,body.cine #pad,body.cine #timer,body.cine #radio,body.cine #hint,body.cine #toast,body.cine #keys{display:none!important}
@@ -198,7 +198,7 @@ body.cine #hud,body.cine #obj,body.cine #arrow,body.cine #pad,body.cine #timer,b
 <tr><td>In macchina</td><td>volante e pedali, joystick o frecce: lo scegli tu</td></tr>
 <tr><td><b>SCENDI</b></td><td>scendi dalla macchina (da fermo)</td></tr>
 <tr><td><b>MENU</b></td><td>obiettivo, mappa, guida, musica</td></tr></table></div></div>
-<p style="margin:0;font-size:14px;opacity:.9">Si salva solo in CHIESA lasciando un'offerta · Lo scopo del capitolo è sempre in alto</p>
+<p style="margin:0;font-size:14px;opacity:.9">Si salva alla PENSION HUBER · Lo scopo del capitolo è sempre in alto</p>
 <button id="ctrlOk">Si parte!</button></div>
 <div id="keys" hidden><b>Z</b> parla/entra · <b>X</b> macchina · <b>M</b> menu · <b>Tab</b> mappa</div>
 <div id="rot">Gira il telefono in orizzontale per giocare a Dino Volante.</div>
@@ -333,7 +333,7 @@ function paintGround(){const c=mkCanvas(W*TS,H*TS),g=c.getContext('2d');
   else if(t==='S'){g.fillStyle='#1f6f99';g.fillRect(X,Z,TS,TS)}
   else if(t==='V'){g.fillStyle='#3c7f86';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#4f949b'],6)}
   else if(t==='G'){g.fillStyle='#5b7d3e';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#4a6a32','#6c8f4a'],20)}
-  else if(t==='F'){g.fillStyle='#6f9a4a';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#5f8a3e','#82ad5a'],14);if(z>MZ(60)?(x===MX(28)||z===MZ(74)):(x===MX(35)||z===MZ(24))){g.fillStyle='#d8c9a3';g.fillRect(x===28?X+TS*.3:X,z===74?Z+TS*.3:Z,x===28?TS*.4:TS,z===74?TS*.4:TS)}}
+  else if(t==='F'){g.fillStyle='#6f9a4a';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#5f8a3e','#82ad5a'],14);if(z>MZ(60)?(x===MX(28)||z===MZ(74)):(x===MX(35)||z===MZ(24))){g.fillStyle='#d8c9a3';g.fillRect(x===MX(28)?X+TS*.3:X,z===MZ(74)?Z+TS*.3:Z,x===MX(28)?TS*.4:TS,z===MZ(74)?TS*.4:TS)}}
   else if(t==='Q'){g.fillStyle='#1f6f99';g.fillRect(X,Z,TS,TS);g.fillStyle='#8a5a32';g.fillRect(X+1,Z+1,TS-2,TS-2);g.fillStyle='#6b4224';for(let i=0;i<TS;i+=5)g.fillRect(X+1,Z+i,TS-2,1)}
   else if(t==='T'){g.fillStyle='#7d7266';g.fillRect(X,Z,TS,TS);spk(X,Z,TS,TS,['#695f54','#91857a'],16)}
   if(t==='T'||t==='X'){g.fillStyle='#5a3f2a';for(let i=2;i<TS;i+=8)g.fillRect(X+2,Z+i,TS-4,3);g.fillStyle='#c9ccd0';g.fillRect(X+(x===RAILX?Math.round(TS*.68):Math.round(TS*.2)),Z,3,TS)}
@@ -760,7 +760,7 @@ function setHint(t){const h=$('#hint');if(t&&!isTouch)t=t.replace(/\bA: /g,'Z: '
 
 async function worldPress(b){if(busy()||!S)return;
  if(b==='M'){const i=await choose(`${S.nick?'DINO detto '+S.nick:'DINO'} · ${fmtL(S.lire)} · Fama ${S.fama} · Faccia tosta ${Math.round(S.ft)}`,['Mappa di Monaco','Obiettivo','Comandi','Guida della macchina','Musica: '+(musicOn?'accesa':'spenta'),'Chiudi']);if(i===0)return openMap();i--;if(i===2)return askDrive();if(i===3){toggleMusic();return say(musicOn?'Musica accesa.':'Musica spenta.')}
-  if(i===0)await say(S.mission?`Consegna a ${POI[S.mission.to].n} prima che scada il tempo.`:objHTML().replace(/<[^>]+>/g,' '));if(i===1)await say(['A: parla, entra, conferma. B: sali e scendi dalla Seicentina.','In macchina: A (o su) accelera, B frena, giù fa retromarcia, destra e sinistra sterzano. Freno in curva a tutta velocità (da tastiera: C o Maiusc, freno a mano) per la derapata. Da fermo B per scendere. Dal MENU scegli tra volante, direzione alla GTA o frecce classiche.','Lo SCOPO del capitolo è in alto: soldi, Fama e le STORIE che arrivano dal telefono del BAR CORSO.','La MAPPA di Pescara è nel MENU (da tastiera anche Tab o Esc).','Si salva solo in CHIESA o a SAN CETTEO, lasciando un\'offerta. Come in GTA.','La FAMA sale: consegne vinte, il Commendatore battuto, la uagliona portata al bar, al cinema, al teatro o al Florida, il gran gala e il tennis al PARCO FLORIDA, la visita alla casa del Vate, la vasca serale sul Corso (da piazza Salotto al mare), il giro in Seicentina sul lungomare la sera, un giro offerto al bar, l\'abito di LINA, le vittorie a carte e i traguardi da 10.000, 50.000 e 100.000 lire.','La FACCIA TOSTA serve nelle trattative. Si ricarica col caffè corretto al BAR CORSO, col gelato all\'ASTORIA, allo spettacolo serale del TEATRO POMPONI e dormendo a casa.']);return}
+  if(i===0)await say(S.mission?`Consegna a ${POI[S.mission.to].n} prima che scada il tempo.`:objHTML().replace(/<[^>]+>/g,' '));if(i===1)await say(['A: parla, entra, conferma. B: sali e scendi dal Maggiolino.','In macchina: A (o su) accelera, B frena, giù fa retromarcia, destra e sinistra sterzano. Freno in curva a tutta velocità (da tastiera: C o Maiusc, freno a mano) per la derapata. Da fermo B per scendere. Dal MENU scegli tra volante, direzione alla GTA o frecce classiche.','Lo SCOPO dell\'atto è in alto: le STORIE arrivano dal telefono del BAR ITALIA, e il VOCABOLARIO si sblocca coi minigiochi.','La MAPPA di Monaco è nel MENU (da tastiera anche Tab o Esc).','Si salva alla PENSION HUBER.','La FAMA sale: consegne vinte, storie completate, appuntamenti, la corsa sul circuito di Riem o sul lungomare di Pescara senza urti, la BMW nuova.','La FACCIA TOSTA serve nelle trattative. Si ricarica con l\'espresso al BAR ITALIA, con una Maß all\'HOFBRÄUHAUS e dormendo alla PENSION HUBER.']);return}
  if(S.inCar){if(b==='B'&&Math.abs(car.spd)<0.8&&driveMode!=='volante')exitCar();return}
  if(b==='B'){if(Math.hypot(S.car.x-P.fx,S.car.z-P.fz)<1.8){if(!driveMode||(!isTouch&&driveMode==='volante'))await askDrive();S.inCar=true;car.spd=0;car.lat=0;setHint(null);engineStart();if(S.step<2)await say('La SEICENTINA di Di Censo. Profuma di naftalina e di maglioni.');}return}
  if(b==='A'){const[fx,fz]=facing();const n=NPCS.find(n=>!(n.hidden&&n.hidden())&&Math.floor(n.fx)===fx&&Math.floor(n.fz)===fz);
@@ -773,7 +773,7 @@ async function worldPress(b){if(busy()||!S)return;
     const i=await choose('Le chiedi di uscire con te?',['Ci provo','Lascia stare']);if(i!==0)return;
     if(S.ft<25)return say('DINO apre bocca, ma la faccia tosta è finita. Gli esce solo un colpo di tosse.');
     const pr=Math.min(0.92,0.25+S.fama/80+S.ft/220+(S.abito?0.15:0)+(S.vassoio?0.2:0)+(S.corretti>=3?-0.2:0));S.vassoio=false;
-    if(Math.random()<pr){n.follow=true;await say(['«Va bene, DINO. Ma solo un\'oretta.»','La uagliona ti segue. Portala al BAR CORSO, all\'ASTORIA, al cinema SUPERIOR o, la sera, al TEATRO POMPONI e al gran gala del PARCO FLORIDA. Se fai la vasca sul Corso con lei, ancora meglio.'],n.name)}
+    if(Math.random()<pr){n.follow=true;await say(['«Va bene, DINO. Ma solo un\'oretta.»','Lei ti segue. Portala all\'HOFBRÄUHAUS, al CHINESISCHER TURM, al CAFÉ DALLMAYR o all\'opera al NATIONALTHEATER.'],n.name)}
     else{n.no=S.day;S.ft=Math.max(0,S.ft-15);await say(pick([['«Con te? Neanche se mi paghi il viaggio a Roma.»','Faccia tosta -15.'],['«Mi dispiace, sono fidanzata. Con uno che ha la Giulietta.»','Faccia tosta -15.'],['«Torna quando avrai un vestito decente.»','Faccia tosta -15.']]),n.name)}}
    return}
   for(const k in POI)if(POI[k].x===S.p.x&&POI[k].z===S.p.z)return enter(k)}}
@@ -924,9 +924,9 @@ async function ruggeriEvent(talk){if(!S.ruggFinito&&S.story>=5){if(!talk)return;
    await say(['Hai visto il Commendatore? Lo hai rovinato, DINO.','Dicono che la sera, quando gli gira storto, vada a consolarsi alla LOCANDA DELLA STAZIONE. Da una certa signorina Lulù.','Io non ti ho detto niente, eh.'],'TONINO');addFama(3,'Commendatore umiliato')}}else await say('Torna quando avrai i baffi, ragazzo.','COMM. RUGGERI')}
 
 let sleeping=false;
-async function sleep(passed){if(sleeping)return;sleeping=true;handlers.push(()=>{});if(passed){big('STRAVOLTO');crash();await wait(1500);const lost=Math.min(S.lire,20);S.lire-=lost;await say(['DINO crolla.',`Si sveglia a casa. Qualcuno gli ha alleggerito il portafoglio di ${fmtL(lost)}.`])}
+async function sleep_P1(passed){if(sleeping)return;sleeping=true;handlers.push(()=>{});if(passed){big('STRAVOLTO');crash();await wait(1500);const lost=Math.min(S.lire,500);S.lire-=lost;await say(['DINO crolla.',`Si sveglia a casa. Qualcuno gli ha alleggerito il portafoglio di ${fmtL(lost)}.`])}
  handlers.pop();S.hang=S.corretti>=3;S.corretti=0;S.day++;S.min=7*60+30;S.en=100;S.ft=60+Math.floor(S.fama/2);S.mission=null;if(S.hitch){S.hitch=null;if(hitchG){scene.remove(hitchG);hitchG=null}}if(SM)clearStory();S.inCar=false;endDate();S.p={x:MX(43),z:MZ(45),dir:'D'};P.fx=MX(43)+.5;P.fz=MZ(45)+.5;P.moving=false;
- sleeping=false;await say(['Una nuova mattina a Monaco. Fuori, il tram suona la campanella.',S.hang?'La testa gira. Ieri sera ti sei fatto prendere la mano.':'Dalla spiaggia arriva una pernacchia: MISTER OK dà la sveglia con la conchiglia.'])}
+ sleeping=false;await say(['Una nuova mattina a Pescara.',S.hang?'La testa gira. Ieri sera ti sei fatto prendere la mano.':'Dalla spiaggia arriva una pernacchia: MISTER OK dà la sveglia con la conchiglia.'])}
 
 /* aggiornamento */
 const car={spd:0,lat:0};let skidT=0,scrT=0,driftT=0,driftCool=0;
@@ -942,7 +942,7 @@ function update(dt){
  if(!S)return;
  if(busy()){hud();engineTick();return}
  S.min+=dt*2;S.en-=dt*2/6;
- if(S.mission){S.mission.left-=dt;if(S.mission.left<=0){const to=S.mission.to;S.mission=null;if(S.step===2)S.step=3;say([`Troppo tardi! ${POI[to].n} ha comprato da RUGGERI.`,'La Fama scende.']);addFama(-2,'Consegna mancata')}}
+ if(S.mission){S.mission.left-=dt;if(S.mission.left<=0){const to=S.mission.to;S.mission=null;if(S.step===2)S.step=3;say([`Troppo tardi! ${POI[to].n} ha comprato da un altro rappresentante.`,'La Fama scende.']);addFama(-2,'Consegna mancata')}}
  fameTick();giornoSpeciale();festaTick(dt);storyTick(dt);eventTick(dt);engineTick();
  if(S.en<=0||S.min>=26*60){sleep(true);return}
  // npc
@@ -993,7 +993,7 @@ function update(dt){
   if(P.moving){P.t+=dt/0.16;const k=Math.min(1,P.t);P.fx=P.from[0]+(P.to[0]-P.from[0])*k;P.fz=P.from[1]+(P.to[1]-P.from[1])*k;if(k>=1){P.moving=false;
     if(S.step>=3&&S.ruggeri!==S.day&&!S.ruggFinito&&S.story<5&&S.p.z>=MZ(34)&&S.p.z<=MZE(39)&&S.p.x>=MX(29)&&S.p.x<=MXE(37))ruggeriEvent(false)}}}
  // suggerimenti
- let h=null;if(S.inCar){const md=driveMode||'classico';h=md==='direzione'?(isTouch?'Spingi il joystick dove vuoi andare · B in curva = derapata':'Frecce: la macchina va dove punti · C o Maiusc = freno a mano (derapata)'):md==='volante'?'Gira il volante · GAS e FRENO · FRENO in curva veloce = derapata':(Math.abs(car.spd)<0.8?'A: gas · B: scendi':(isTouch?'A: gas · B in curva veloce = derapata · giù: retro':'A: gas · C o Maiusc = freno a mano · giù: retro'))}else{for(const k in POI)if(POI[k].x===S.p.x&&POI[k].z===S.p.z)h='A: entra · '+POI[k].n;if(!h&&Math.hypot(S.car.x-P.fx,S.car.z-P.fz)<1.8)h='B: sali sulla Seicentina'}
+ let h=null;if(S.inCar){const md=driveMode||'classico';h=md==='direzione'?(isTouch?'Spingi il joystick dove vuoi andare · B in curva = derapata':'Frecce: la macchina va dove punti · C o Maiusc = freno a mano (derapata)'):md==='volante'?'Gira il volante · GAS e FRENO · FRENO in curva veloce = derapata':(Math.abs(car.spd)<0.8?'A: gas · B: scendi':(isTouch?'A: gas · B in curva veloce = derapata · giù: retro':'A: gas · C o Maiusc = freno a mano · giù: retro'))}else{for(const k in POI)if(POI[k].x===S.p.x&&POI[k].z===S.p.z)h='A: entra · '+POI[k].n;if(!h&&Math.hypot(S.car.x-P.fx,S.car.z-P.fz)<1.8)h='B: sali in macchina'}
  if(h!==lastHint){setHint(h);lastHint=h}
  hud()}
 
@@ -1130,7 +1130,7 @@ function checkChapter_P1(){if(S.ch1Done||S.story<STORIE.length||S.lire<CH1.lire|
 async function chapterEnd_P1(){big('CAPITOLO 1');jingle();
  await say(['DI CENSO ti chiama in negozio. Ha la camicia della domenica e una bottiglia di spumante.','«DINO, da oggi sei PRIMO COMMESSO. E sai che ti dico? Un giorno questo negozio sarà tuo.»'],'DI CENSO');
  await say(['Sulla porta compare un signore veneto, cappotto di cammello e un catalogo di maglioni di tutti i colori.',(S.squalo||0)>=3?'«Piacere, BORTOLO ZANIN. Ho sentito parlare di lei: dicono che è uno squalo. Bene. A me servono i denti, non i chierichetti.»':'«Piacere, BORTOLO ZANIN. Ho sentito parlare di lei: un bravo ragazzo, onesto. Merce rara. Ci rivedremo.»'],'???');
- const e=$('#endcard');e.innerHTML=`<h1>FINE DEL CAPITOLO 1</h1><p><b>Estate 1961.</b> DINO detto ${S.nick} è il primo commesso del Corso.<br>${fmtL(S.lire)} in tasca · Fama ${S.fama} · ${S.done||0} consegne · ${S.ruggWins||0} vittorie su Ruggeri</p><p>Il 1963, il negozio tutto suo e il Cavaliere arrivano nella prossima versione. Intanto Pescara è tua: continua a girare, giocare e spendere.</p><button id="endOk">Continua a giocare</button>`;e.hidden=false;
+ const e=$('#endcard');e.innerHTML=`<h1>FINE DEL CAPITOLO 1</h1><p><b>Estate 1961.</b> DINO detto ${S.nick} è il primo commesso del Corso.<br>${fmtL(S.lire)} in tasca · Fama ${S.fama} · ${S.done||0} consegne · ${S.ruggWins||0} vittorie su Ruggeri</p><p>Nel 1964 lo aspetta MONACO DI BAVIERA: Greta, il tedesco, Herr Bonetti. Oppure resta a Pescara a goderti la gloria.</p><button id="endGo2">Parti per Monaco (Atto 2)</button><button id="endOk">Resta a Pescara</button>`;e.hidden=false;$('#endGo2').onclick=()=>{SAVE();try{localStorage.setItem('dv-go2','1')}catch(_){}location.href='atto2.html'};
  await new Promise(r=>{handlers.push(b=>{if(b==='A'||b==='B'){handlers.pop();r()}});$('#endOk').onclick=()=>{handlers.pop();r()}});e.hidden=true}
 
 /* ================= CONSEGNE, ACQUISTI, IMPREVISTI ================= */
@@ -1740,6 +1740,10 @@ async function deliver(k){const m=S.mission;S.mission=null;
  if(c===0){S.lire-=Math.round(mod.base*0.1);S.alleati=(S.alleati||0)+1;toastMsg('Salvatore ringrazia. Al Bar Italia ti vogliono bene')}
  else{S.squalo=(S.squalo||0)+1;S.sospetto=(S.sospetto||0)+1;if(S.salvaAvvisato&&S.sospetto>=2){S.sospetto=0;big('PAF! PUF!');crash();setTimeout(crash,250);setTimeout(crash,500);S.en=5;S.ft=5;S.lire=Math.max(0,S.lire-40);await say(['Salvatore esce da dietro il bancone asciugandosi le mani sul grembiule.','«Paesà, te l\'avevo detto. Da noi in Calabria la seconda volta non si parla.»','Due sberle, un calcio e il cappello di DINO nella Isar. Mezza Monaco italiana lo viene a sapere.'],'SALVATORE');addFama(-8,'Menato da Salvatore')}
   else if(S.sospetto>=3){S.sospetto=0;S.salvaAvvisato=true;S.lire=Math.max(0,S.lire-40);await say(['Paesà, a Monaco gli italiani si parlano tutti. So quanto ti hanno pagato.','Quaranta marchi, e non ne parliamo più. Ma se ci riprovi, ti meno. Parola di calabrese.'],'SALVATORE');addFama(-2,'Fregato un paesano')}}}
+const RADIO=['BAYERISCHER RUNDFUNK: Verkehr am Altstadtring, stockend. Traffico sull\'anello, a passo d\'uomo.','RADIO MONACO: domani pioggia sulle Alpi, sole a Schwabing. Forse.','BAYERISCHER RUNDFUNK: la nuova BMW 1800 «Neue Klasse» va a ruba. Lista d\'attesa di sei mesi.','RADIO MONACO: in arrivo un altro treno di Gastarbeiter dall\'Italia. «Benvenuti», dice il sindaco. Più o meno.','BAYERISCHER RUNDFUNK: all\'Hofbräuhaus record di Maß: un turista americano ne beve undici.','RADIO MONACO: per gli italiani, stasera alle 21, «Canzoni dalla patria». Dedica speciale per Pescara.'];
+async function sleep(passed){if(sleeping)return;sleeping=true;handlers.push(()=>{});if(passed){big('STRAVOLTO');crash();await wait(1500);const lost=Math.min(S.lire,20);S.lire-=lost;await say(['DINO crolla su una panchina.',`Si sveglia alla PENSION HUBER, portato a braccia da due emigrati. Nel portafoglio mancano ${fmtL(lost)}.`])}
+ handlers.pop();S.hang=S.corretti>=3;S.corretti=0;S.day++;S.min=7*60;S.en=100;S.ft=60+Math.floor(S.fama/2);S.mission=null;if(SM&&SM.id!=='zimmer')clearStory();S.inCar=false;endDate();const q=POI.pension;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;
+ sleeping=false;await say(['Una nuova mattina a Monaco. Fuori, il tram suona la campanella.',S.hang?'La testa gira. Troppe Maß ieri sera.':'«Frühstück um sieben, Herr Volante!» Frau Huber bussa alla porta. Sono le sette e un minuto.'])}
 
 /* ================= AVVIO ================= */
 function startUI(){$('#title').hidden=true;$('#hud').hidden=false;$('#obj').hidden=false;if(isTouch)$('#pad').hidden=false;
@@ -1754,6 +1758,7 @@ $('#bNew').onclick=async()=>{unlock();S=newState();let a1=null;try{a1=JSON.parse
  SM={id:'zimmer',tg:POI.pension,txt:'Trova la PENSION HUBER a Schwabing, a nord della città vecchia'};SAVE()};
 $('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;SM=s._sm||null;S.hitch=null;startUI();dressDino();carSprite();say('Bentornato a Monaco, DINO.')};
 document.fonts&&document.fonts.ready.then(()=>{});
+try{if(localStorage.getItem('dv-go2')){localStorage.removeItem('dv-go2');setTimeout(()=>$('#bNew').onclick(),300)}}catch(_){}
 window.__dv={get mus(){return mus.cur},choose,say,sprachduell,spaziergang,bierdeckel,masskrug,asta,outrun,dogana,enter,get L(){return S.lire},get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5}};
 }
 </script>
