@@ -156,6 +156,16 @@ body.cine #hud,body.cine #obj,body.cine #arrow,body.cine #pad,body.cine #timer,b
 .mgg .up{background:#f4f1ea;color:#2b1b0e}.mgg .up.de{background:#ffd166}.mgg .ok{background:#1fc7bf;color:#fff}.mgg .sel{outline:3px solid #ff4f8b}
 #mg canvas{width:100%;max-height:62vh;object-fit:contain;image-rendering:pixelated;border-radius:8px;background:#000}
 .orb span{font-size:16px;padding:12px 16px}
+#mg.race{padding:0;gap:0;background:#000}#mg.race #mgT,#mg.race #mgS{display:none}#mg.race #mgB{width:100vw;height:100dvh;position:relative;gap:0}
+#mg.race canvas{width:100%;height:100%;max-height:none;object-fit:contain;border-radius:0}
+.gba{position:absolute;inset:0;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.gba .dp{position:absolute;left:calc(env(safe-area-inset-left) + 14px);bottom:calc(env(safe-area-inset-bottom) + 14px);width:min(36vh,170px);aspect-ratio:1;pointer-events:auto;touch-action:none}
+.gba .dp i{position:absolute;background:#2b2b33dd;border:3px solid #fff8}.gba .dp .u,.gba .dp .d{left:33%;width:34%;height:36%}.gba .dp .u{top:0;border-radius:8px 8px 0 0}.gba .dp .d{bottom:0;border-radius:0 0 8px 8px}
+.gba .dp .l,.gba .dp .r{top:33%;height:34%;width:36%}.gba .dp .l{left:0;border-radius:8px 0 0 8px}.gba .dp .r{right:0;border-radius:0 8px 8px 0}.gba .dp b{position:absolute;left:31%;top:31%;width:38%;height:38%;background:#2b2b33dd}
+.gba .dp[data-on*=l] .l,.gba .dp[data-on*=r] .r{background:#ffd166cc}
+.gba .gab{position:absolute;right:calc(env(safe-area-inset-right) + 14px);bottom:calc(env(safe-area-inset-bottom) + 14px);width:min(46vh,220px);height:min(36vh,170px);pointer-events:auto}
+.gba .gab div{position:absolute;width:47%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:clamp(18px,4.5vh,30px) Bungee,sans-serif;color:#fff;border:3px solid #fff9;touch-action:none;box-shadow:0 5px 0 #0008}
+.gba .gab small{font:clamp(9px,2vh,12px) 'Pixelify Sans',monospace}.gba .gba2{right:0;top:0;background:#ff4f8bcc}.gba .gbb{left:0;bottom:0;background:#1fc7bfcc}.gba .gab .on{transform:translateY(4px);box-shadow:0 1px 0 #0008;filter:brightness(1.3)}
 #cine .skip{position:absolute;right:16px;bottom:calc(11vh + 10px);font:13px 'Pixelify Sans',monospace;color:#fff9}
 #ctrl{position:fixed;inset:0;z-index:48;background:linear-gradient(135deg,#1a1030,#3a1f4a);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px;font-family:'Pixelify Sans',monospace}
 #ctrl h1{font:clamp(20px,4vw,34px) Bungee,sans-serif;color:var(--sun);margin:0;text-shadow:0 3px 0 var(--pink)}
@@ -1574,9 +1584,11 @@ function outrun(theme){return new Promise(res=>{const my=theme==='pescara'?(S&&(
  const TH={riem:{t:'CIRCUITO DI RIEM',sub:'Due giri con il '+my[2]+'. Non toccare nessuno: i meccanici guardano.',sky:['#5d9bd1','#cfe3f2'],fog:'#cfe3f2',grass:['#4e7d34','#46712f'],sideR:null,rumble:['#c0392b','#f4f1ea'],road:['#5c5f65','#575a60'],len:560,laps:2,time:105,spr:['pino','balla','cartello','tribuna'],traffic:7,curve:1,hill:1},
   pescara:{t:'LUNGOMARE PESCARA → FRANCAVILLA',sub:'Al tramonto con la '+my[2]+', fino a Francavilla al Mare. Senza graffi, che la città guarda.',sky:['#ff6b57','#ffc07a'],fog:'#f7b27a',grass:['#dcc27a','#d4b96f'],sideR:['#2f86b8','#2a7cab'],rumble:['#f4f1ea','#e3d6b8'],road:['#6a6c70','#646669'],len:760,laps:1,time:95,spr:['palma','ombrellone','cabina','lampione'],traffic:10,curve:0.6,hill:0.25}}[theme];
  const b=mgOpen(TH.t,TH.sub+' ⬅ ➡ sterzi · A accelera · B frena');
- b.innerHTML='<canvas id="or" width="480" height="270"></canvas><div class="mgarr orb"><span data-k="L">⬅</span><span data-k="B">FRENO</span><span data-k="A">GAS</span><span data-k="R">➡</span></div>';
+ b.innerHTML='<canvas id="or" width="480" height="270"></canvas>'+(isTouch?'<div class="gba"><div class="dp" id="gdp"><i class="u"></i><i class="d"></i><i class="l"></i><i class="r"></i><b></b></div><div class="gab"><div class="gbb" id="gB">B<small>FRENO</small></div><div class="gba2" id="gA">A<small>GAS</small></div></div></div>':'');$('#mg').classList.add('race');
  const cv=$('#or'),g=cv.getContext('2d'),Wd=480,Hd=270,SL=200,RW=1500,CHT=1000,CD=0.84,DD=120;const tin={L:0,R:0,A:0,B:0};g.imageSmoothingEnabled=false;
- for(const s of b.querySelectorAll('[data-k]')){const k=s.dataset.k;s.onpointerdown=e=>{e.preventDefault();tin[k]=1};s.onpointerup=s.onpointerleave=s.onpointercancel=()=>{tin[k]=0}}
+ if(isTouch){const dp=$('#gdp'),setDp=e=>{const r=dp.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),m=r.width*0.12;tin.L=dx<-m?1:0;tin.R=dx>m?1:0;dp.dataset.on=(tin.L?'l':'')+(tin.R?'r':'')};
+  dp.onpointerdown=e=>{e.preventDefault();try{dp.setPointerCapture(e.pointerId)}catch(_){}setDp(e)};dp.onpointermove=e=>{if(dp.hasPointerCapture(e.pointerId))setDp(e)};dp.onpointerup=dp.onpointercancel=()=>{tin.L=tin.R=0;dp.dataset.on=''};
+  for(const[id,k]of[['gA','A'],['gB','B']]){const el=$('#'+id);el.onpointerdown=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}tin[k]=1;el.classList.add('on')};el.onpointerup=el.onpointercancel=()=>{tin[k]=0;el.classList.remove('on')}}}
  const segs=[];let yy=0;const add=(n,c,hh)=>{const y0=yy,y1=yy+hh*TH.hill*SL*12;for(let i=0;i<n;i++){const k=i/n,e=k<.25?k/.25:k>.75?(1-k)/.25:1,ya=y0+(y1-y0)*(.5-Math.cos(Math.PI*k)/2),yb=y0+(y1-y0)*(.5-Math.cos(Math.PI*(i+1)/n)/2);segs.push({i:segs.length,c:c*e*TH.curve,y1:ya,y2:yb,spr:[]})}yy=y1};
  const plan=theme==='riem'?[[40,0,0],[60,3,.5],[40,0,-.5],[50,-4,0],[30,0,.8],[70,2,-.8],[40,-2,0],[60,5,.4],[50,0,-.4],[80,-3,0]]:[[60,0,0],[80,1,.2],[60,0,-.2],[90,-1.5,0],[70,.5,.3],[100,0,-.3],[80,1.2,0],[60,-.6,0],[100,0,0]];
  while(segs.length<TH.len)for(const[n,c,hh]of plan){if(segs.length<TH.len)add(n,c,hh)}
@@ -1639,10 +1651,10 @@ function outrun(theme){return new Promise(res=>{const my=theme==='pescara'?(S&&(
   if(sp>0.7){g.strokeStyle='#ffffff55';g.lineWidth=1;for(let q=0;q<8;q++){const a=Math.random()*6.28,r1=Hd*0.35+Math.random()*40;g.beginPath();g.moveTo(Wd/2+Math.cos(a)*r1,Hd*0.55+Math.sin(a)*r1*0.6);g.lineTo(Wd/2+Math.cos(a)*(r1+30),Hd*0.55+Math.sin(a)*(r1+30)*0.6);g.stroke()}}
   g.fillStyle='#0009';g.fillRect(0,0,Wd,22);g.font="13px 'Pixelify Sans',monospace";g.textBaseline='middle';g.textAlign='left';g.fillStyle=time<15?'#ff4f8b':'#ffd166';g.fillText(`TEMPO ${Math.ceil(time)}`,8,11);
   g.textAlign='right';g.fillStyle='#fff';g.fillText(`${theme==='riem'?'GIRO '+Math.min(TH.laps,1+Math.floor(dist/(N*SL)))+'/'+TH.laps+' · ':''}urti ${crashes} · ${Math.round(dist/TL*100)}%`,Wd-8,11);
-  const gx=46,gy=Hd-8;g.fillStyle='#000a';g.beginPath();g.arc(gx,gy,38,Math.PI,0);g.fill();g.strokeStyle='#fff8';g.lineWidth=2;g.beginPath();g.arc(gx,gy,34,Math.PI,0);g.stroke();
+  const gx=isTouch?Wd/2:46,gy=isTouch?64:Hd-8;g.fillStyle='#000a';g.beginPath();g.arc(gx,gy,38,Math.PI,0);g.fill();g.strokeStyle='#fff8';g.lineWidth=2;g.beginPath();g.arc(gx,gy,34,Math.PI,0);g.stroke();
   const an=Math.PI+sp*Math.PI;g.strokeStyle='#ff4f8b';g.lineWidth=3;g.beginPath();g.moveTo(gx,gy);g.lineTo(gx+Math.cos(an)*30,gy+Math.sin(an)*30);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.font="11px 'Pixelify Sans',monospace";g.fillText(Math.round(sp*({kafer:115,'600':105,abarth:125,giulietta:155,bmw:135}[my[0]]))+' km/h',gx,gy-12);
   raf=requestAnimationFrame(loop)};
- const end=win=>{if(over)return;over=true;cancelAnimationFrame(raf);engStop();MGMUS=null;handlers.pop();big(win?(crashes?'ARRIVATO!':'PERFETTO!'):'TEMPO SCADUTO');if(win)jingle();setTimeout(()=>{mgClose();res({win,crashes})},1500)};
+ const end=win=>{if(over)return;over=true;cancelAnimationFrame(raf);engStop();MGMUS=null;handlers.pop();big(win?(crashes?'ARRIVATO!':'PERFETTO!'):'TEMPO SCADUTO');if(win)jingle();setTimeout(()=>{$('#mg').classList.remove('race');mgClose();res({win,crashes})},1500)};
  handlers.push(()=>{});MGMUS='corsa';raf=requestAnimationFrame(loop)})}
 async function outrunPremio(theme,r){if(!r.win){await say(theme==='riem'?'Il cronometrista scuote la testa: «Zu langsam.»':'Il sole è già tramontato quando arrivi. Nessuno ti ha visto: per fortuna, o purtroppo.');return}
  const f=r.crashes===0?5:r.crashes<=2?2:0;if(f)addFama(f,r.crashes===0?'Giro pulito, senza un graffio':'Arrivato con qualche botta');else await say('Arrivi, ma la macchina sembra uscita da una guerra. Fama zero.');
