@@ -621,6 +621,11 @@ const MOVES=[['LUSINGA',18],['SCONTO',26],['BLUFF',38],['PUGNO SUL TAVOLO',30]];
 const CHART={vanitosa:{LUSINGA:2,'PUGNO SUL TAVOLO':0.5},tirchio:{SCONTO:2,LUSINGA:0.5},permaloso:{BLUFF:2,'PUGNO SUL TAVOLO':0.5}};
 const FOES={
  krause:{name:'HERR KRAUSE',tipo:'tirchio',hp:85,face:{shirt:'#34495e',hair:'#d6c08a',glasses:1},att:[['ZU TEUER!',14],['CONTA I PFENNIG',10],['«WIR SIND IN DEUTSCHLAND»',13]],base:180},
+ kaufhaus:{name:'KAUFHAUS OBERPOLLINGER',tipo:'vanitosa',hp:65,face:{shirt:'#7d3c98',hair:'#e8d58a',lip:'#c0392b'},att:[['«DAS IST NICHT MODERN»',12],['GUARDA LA CUCITURA',9],['CHIAMA IL DIRETTORE',14]],base:40},
+ hofbrau:{name:'DER WIRT',tipo:'permaloso',hp:70,face:{shirt:'#2e7d32',hair:'#5a3a1e',must:1},att:[['«MIR SAN MIR!»',13],['BATTE IL BOCCALE',10],['PARLA SOLO BAVARESE',12]],base:30},
+ dallmayr:{name:'FRAU VON DALLMAYR',tipo:'vanitosa',hp:60,face:{shirt:'#c0a040',hair:'#ecf0f1',lip:'#a93226'},att:[['SORSEGGIA IL TÈ',8],['«ZU BUNT!»',13],['TI GUARDA LE SCARPE',11]],base:40},
+ bonetti:{name:'IL CONTABILE DI BONETTI',tipo:'tirchio',hp:75,face:{shirt:'#2e4d33',hair:'#333',glasses:1},att:[['RIFÀ I CONTI',12],['«IL CAPO NON C\'È»',10],['TAGLIA IL 5%',14]],base:45},
+ oper:{name:'IL COSTUMISTA',tipo:'permaloso',hp:65,face:{shirt:'#1b1020',hair:'#bbbbbb'},att:[['SVENIMENTO ARTISTICO',11],['«E IL VELLUTO?»',13],['CITA MOZART',9]],base:45},
  ciampoli:{name:'SIG.RA CIAMPOLI',tipo:'vanitosa',hp:70,face:{shirt:'#8e44ad',hair:'#6b4423',lip:'#c0392b'},att:[['DOMANDE SUL PREZZO',10],['RACCONTA DEL NIPOTE',7],['SGUARDO SCETTICO',13]],base:3000},
  lina:{name:'MADAME LINA',tipo:'vanitosa',hp:60,face:{shirt:'#ff4f8b',hair:'#f1c40f',lip:'#d6336c'},att:[['VUOLE IL COLORE NUOVO',11],['SOSPIRO PARIGINO',8],['NASO ARRICCIATO',13]],base:2600},
  diblasio:{name:'DON DI BLASIO',tipo:'permaloso',hp:75,face:{shirt:'#5d4037',hair:'#222',must:1},att:[['SI OFFENDE',14],['TACE E FISSA',9],['RICORDA UN TORTO DEL 1948',11]],base:3200},
@@ -1127,7 +1132,7 @@ function announceDelivery(who){const m=S.mission,n=POI[m.to].n;const L={normale:
  urgente:[`URGENTE! Qui ${n}. Abbiamo i clienti in negozio che aspettano!`,`${fmtL(m.base)} se arrivi entro un minuto e mezzo!`],
  fragile:[`Qui ${n}. Ci servono le camicie di seta, quelle delicate.`,`${fmtL(m.base)}, ma se arrivano sgualcite non le pago. Niente botte con la macchina!`],
  difficile:[`Qui ${n}. Il padrone vuole trattare di persona, e oggi ha la luna storta.`,`Se lo convinci, sono ${fmtL(m.base)}.`]}[m.tipo];return say(L,who)}
-async function deliver(k){const m=S.mission;S.mission=null;
+async function deliver_P1(k){const m=S.mission;S.mission=null;
  if(m.tipo==='fragile'&&m.hits>=(S.espositore?4:3)){await say(['Il cliente apre il pacco: le camicie sono stropicciate come stracci.','«Queste non le pago. Le dia a Ruggeri, se le vuole.»'],POI[k].n);return addFama(-1,'Merce rovinata')}
  const byCar=S.inCar||performance.now()-(S.lastExit||-1e9)<30000;let mod={base:m.base||FOES[k].base};
  if(S.espositore&&byCar){mod.base=Math.round(mod.base*1.25);S.ft=Math.min(ftMax(),S.ft+10);toastMsg('Campionario montato sulla Seicentina: +25% e faccia tosta +10')}
@@ -1621,6 +1626,13 @@ function testItems(){const a2=(k)=>()=>{unlock();S=newState();S.nick='IL BRILLAN
   {t:'MINIGIOCO · BIERDECKEL',s:'Memory dei sottobicchieri',go:mg(()=>bierdeckel('zoll'),'Bierdeckel')},
   {t:'MINIGIOCO · MASSKRUG',s:'Sei boccali in equilibrio',go:mg(()=>masskrug(),'Maßkrug')},
   {t:'MINIGIOCO · ASTA',s:'Rilancia al Viktualienmarkt',go:mg(()=>{S.lire=Math.max(S.lire,1500);return asta()},'Asta')}]}
+async function deliver(k){const m=S.mission;S.mission=null;
+ if(m.tipo==='fragile'&&m.hits>=3){await say(['Il cliente apre il pacco: i maglioni sono pieni di polvere e grasso del Maggiolino.','«Das ist eine Katastrophe!» Non paga.'],POI[k].n);return addFama(-1,'Merce rovinata')}
+ const mod={base:m.base};if(m.left<15){await say('Arrivi col fiatone. Il cliente guarda l\'orologio: «Unpünktlich!» Ti tocca sudare.',POI[k].n);mod.hp=Math.round(FOES[k].hp*1.3)}
+ const ok=await trattativa(k,mod);if(!ok)return;S.done=(S.done||0)+1;
+ const c=await choose('Salvatore ti ha trovato il cliente e aspetta la sua parte. Cosa gli dai?',['La sua parte giusta, il 10%','Niente: «Non mi hanno pagato tutto...» (+10% per te)']);
+ if(c===0){S.lire-=Math.round(mod.base*0.1);S.alleati=(S.alleati||0)+1;toastMsg('Salvatore ringrazia. Al Bar Italia ti vogliono bene')}
+ else{S.squalo=(S.squalo||0)+1;S.sospetto=(S.sospetto||0)+1;if(S.sospetto>=3){S.sospetto=0;S.lire=Math.max(0,S.lire-40);await say(['Paesà, a Monaco gli italiani si parlano tutti. So quanto ti hanno pagato.','Quaranta marchi, e non ne parliamo più.'],'SALVATORE');addFama(-2,'Fregato un paesano')}}}
 
 /* ================= AVVIO ================= */
 function startUI(){$('#title').hidden=true;$('#hud').hidden=false;$('#obj').hidden=false;if(isTouch)$('#pad').hidden=false;
