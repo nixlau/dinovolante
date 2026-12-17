@@ -1660,7 +1660,7 @@ function outrun(theme){return new Promise(res=>{const my=theme==='pescara'?(S&&(
  const end=win=>{if(over)return;over=true;cancelAnimationFrame(raf);engStop();MGMUS=null;handlers.pop();big(win?(crashes?'ARRIVATO!':'PERFETTO!'):'TEMPO SCADUTO');if(win)jingle();setTimeout(()=>{$('#mg').classList.remove('race');mgClose();res({win,crashes})},1500)};
  handlers.push(()=>{});MGMUS='corsa';raf=requestAnimationFrame(loop)})}
 async function outrunPremio(theme,r){if(!r.win){await say(theme==='riem'?'Il cronometrista scuote la testa: «Zu langsam.»':'Il sole è già tramontato quando arrivi. Nessuno ti ha visto: per fortuna, o purtroppo.');return}
- const f=r.crashes===0?5:r.crashes<=2?2:0;if(f)addFama(f,r.crashes===0?'Giro pulito, senza un graffio':'Arrivato con qualche botta');else await say('Arrivi, ma la macchina sembra uscita da una guerra. Fama zero.');
+ const f=r.crashes===0?5:r.crashes<=2?2:1;addFama(f,r.crashes===0?'Giro pulito, senza un graffio':r.crashes<=2?'Arrivato con qualche botta':'Almeno sei tornato tutto intero');
  S.outrunBest=Math.max(S.outrunBest||0,f)}
 
 function target(){if(!S)return null;if(SM&&SM.tg)return SM.tg;if(S.mission)return POI[S.mission.to];const nx=storyNext();if(nx==='schule')return POI.pension;if(nx)return POI.italia;return null}
