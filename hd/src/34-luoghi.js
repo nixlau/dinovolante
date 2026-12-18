@@ -9,7 +9,6 @@
 HDX.safe('luoghi simbolo', () => {
   const hd = HDX, A = hd.cfg.atlas, LMS = {};
   for (const lm of hd.landmarks || []) LMS[lm.b.id] = lm;
-  if (!Object.keys(LMS).length) return;
   const gray = v => { v = Math.round(Math.max(0, Math.min(1, v)) * 255); return `rgb(${v},${v},${v})`; };
   const C = h => hd.col(h);
   const emisMats = [];
@@ -398,5 +397,64 @@ HDX.safe('luoghi simbolo', () => {
     }
     const planter = new THREE.BoxGeometry(0.16, 0.12, 0.5), hedge = new THREE.BoxGeometry(0.14, 0.12, 0.46);
     for (let z = Z0 + 0.3; z < Z1 - 0.2; z += 0.55) { tgeo(planter, hd.mtx(X1 + 1.62, 0.06, z), C('#a0522d')); tgeo(hedge, hd.mtx(X1 + 1.62, 0.17, z), C('#3f7d3a')); }
+  });
+
+  /* ======================= STADIO ADRIATICO ======================= */
+  // 1961: tribuna coperta da un lato e gradinata dall'altro, curve basse.
+  // Anni '80 (atto 3, gli anni di Galeone): spalti su tutti e quattro i lati, curve piene, torri dei fari.
+  hd.safe('Stadio', () => {
+    const b = BUILD.find(x => x.id === 'stadio'); if (!b) return; hd.stadium = b;
+    const X0 = b.x0 + 0.02, X1 = b.x1 + 0.98, Z0 = b.z0 + 0.02, Z1 = b.z1 + 0.98, h0 = b.fl * FL, M = 1.1;
+    const px0 = b.x0 + M, px1 = b.x1 + 1 - M, pz0 = b.z0 + M, pz1 = b.z1 + 1 - M;
+    // via il blocco a strisce; il campo e le bandiere scendono a terra
+    const inside = o => o.position.x > X0 - 0.5 && o.position.x < X1 + 0.5 && o.position.z > Z0 - 0.5 && o.position.z < Z1 + 0.5;
+    const kill = [], lower = [];
+    scene.traverse(o => { if (!o.isMesh || o.userData.hd || !inside(o)) return; const p = o.geometry && o.geometry.parameters; if (o.geometry.type === 'BoxGeometry' && p && p.width > 3 && p.depth > 3) kill.push(o); else lower.push(o); });
+    for (const o of kill) o.parent.remove(o);
+    for (const o of lower) o.position.y = Math.max(0.03, o.position.y - h0 + 0.01);
+    const eighties = ACT === 3, rng = hd.rng(1987);
+    const SEAT = [C('#f2f2f2'), C('#5dade2')], CROWD = ['#c0392b', '#f4f1ea', '#5dade2', '#2c3e50', '#f1c40f', '#ecf0f1', '#1f4e8c', '#e67e22'].map(C);
+    const concrete = C('#bdb7ab'), crowdP = eighties ? 0.72 : 0.45;
+    // una gradinata lungo un lato: da (ax,az) a (bx,bz) sul bordo del campo, verso fuori (ox,oz), fino a profondità D
+    const stand = (ax, az, bx, bz, ox, oz, D, nSteps, rise) => {
+      const len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len, sd = D / nSteps;
+      for (let k = 0; k < nSteps; k++) {
+        const y1 = (k + 1) * rise, d0 = k * sd, d1 = (k + 1) * sd;
+        for (let t = 0; t < len - 1e-3; t += 0.5) {
+          const t1 = Math.min(len, t + 0.5), pts = [[ax + ux * t + ox * d0, az + uz * t + oz * d0], [ax + ux * t1 + ox * d1, az + uz * t1 + oz * d1]];
+          const col = rng() < crowdP ? CROWD[Math.floor(rng() * CROWD.length)] : SEAT[k % 2];
+          tbox(Math.min(pts[0][0], pts[1][0]), 0, Math.min(pts[0][1], pts[1][1]), Math.max(pts[0][0], pts[1][0]), y1, Math.max(pts[0][1], pts[1][1]), col);
+        }
+      }
+      // muro esterno
+      const ex = ox * D, ez = oz * D;
+      tbox(Math.min(ax + ex, bx + ex) - Math.abs(oz) * 0 - (ox < 0 ? 0.06 : 0), 0, Math.min(az + ez, bz + ez) - (oz < 0 ? 0.06 : 0), Math.max(ax + ex, bx + ex) + (ox > 0 ? 0.06 : 0), nSteps * rise + 0.12, Math.max(az + ez, bz + ez) + (oz > 0 ? 0.06 : 0), concrete);
+    };
+    const D = M - 0.04;
+    if (eighties) {
+      stand(px0, pz0, px0, pz1, -1, 0, D, 8, 0.2);      // tribuna ovest
+      stand(px1, pz0, px1, pz1, 1, 0, D, 8, 0.2);       // tribuna est
+      stand(px0 - D, pz0, px1 + D, pz0, 0, -1, D, 8, 0.2); // curva nord
+      stand(px0 - D, pz1, px1 + D, pz1, 0, 1, D, 8, 0.2);  // curva sud
+    } else {
+      stand(px0, pz0, px0, pz1, -1, 0, D, 7, 0.17);     // tribuna
+      stand(px1, pz0 + 0.8, px1, pz1 - 0.8, 1, 0, D, 4, 0.14); // gradinata
+      stand(px0 + 0.6, pz0, px1 - 0.6, pz0, 0, -1, D * 0.6, 2, 0.12);
+      stand(px0 + 0.6, pz1, px1 - 0.6, pz1, 0, 1, D * 0.6, 2, 0.12);
+    }
+    // copertura della tribuna centrale (a ovest), su pilastri
+    const topY = eighties ? 8 * 0.2 : 7 * 0.17, rz0 = pz0 + (pz1 - pz0) * 0.25, rz1 = pz1 - (pz1 - pz0) * 0.25;
+    tbox(X0 - 0.04, topY + 0.75, rz0, px0 + 0.25, topY + 0.8, rz1, C('#d9d4ca'));
+    for (let z = rz0; z <= rz1 + 1e-3; z += (rz1 - rz0) / 4) tbox(X0 + 0.02, 0, z - 0.03, X0 + 0.08, topY + 0.76, z + 0.03, concrete);
+    if (eighties) {
+      // torri dei fari negli angoli
+      const lampG = new THREE.BoxGeometry(0.7, 0.45, 0.08);
+      for (const [x, z] of [[X0 - 0.2, Z0 - 0.2], [X1 + 0.2, Z0 - 0.2], [X0 - 0.2, Z1 + 0.2], [X1 + 0.2, Z1 + 0.2]]) {
+        tbox(x - 0.05, 0, z - 0.05, x + 0.05, 4.6, z + 0.05, C('#8a8f94'));
+        const a = Math.atan2((px0 + px1) / 2 - x, (pz0 + pz1) / 2 - z);
+        hd.chunkGB('metal', x, z).add(lampG, hd.mtx(x, 4.75, z, -0.5, a, 0), C('#5a5f64'));
+        hd.chunkGB('bulb', x, z).add(lampG, hd.mtx(x + Math.sin(a) * 0.05, 4.75, z + Math.cos(a) * 0.05, -0.5, a, 0, 0.92, 0.85, 1), [1, 1, 1]);
+      }
+    }
   });
 });

@@ -76,45 +76,8 @@ jobs:
           files: dist/*.exe
           fail_on_unmatched_files: true
 
-  macos:
-    needs: prepare
-    runs-on: macos-15-intel
-    env:
-      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Unisci main e prepara la versione HD
-        run: |
-          git -c user.name="Dino Volante HD" -c user.email="hd@dinovolante.invalid" merge --no-edit origin/main
-          cp hd/build/icon.ico hd/build/icon.png hd/build/icon-1024.png build/
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Pagine HD
-        run: python tools/make_app.py && python tools/make_hd.py --app
-      - name: App universale (Intel + Apple Silicon)
-        run: npx electron-builder --config hd/electron-builder.hd.js --mac dir --universal --publish never
-      - name: Firma ad-hoc
-        run: |
-          APP="dist/mac-universal/Dino Volante HD.app"
-          codesign --force --deep --sign - "$APP"
-          codesign --verify --deep --strict --verbose=2 "$APP"
-      - name: DMG + zip
-        run: npx electron-builder --config hd/electron-builder.hd.js --mac dmg zip --universal --prepackaged "dist/mac-universal/Dino Volante HD.app" --publish never
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ needs.prepare.outputs.tag }}
-          files: |
-            dist/*.dmg
-            dist/*.zip
-          fail_on_unmatched_files: true
+  # macOS sospeso finché la HD non è finita (costa 10x minuti Actions).
+  # Per riattivarlo: recuperare il job "macos" dalla history git.
 
   android:
     needs: prepare
