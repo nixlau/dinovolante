@@ -97,7 +97,12 @@ HDX.safe('palazzi', () => {
       R(gx + gw / 2 - ft * 0.4, gy, ft * 0.8, ghh, '#efe9dc', 0.5, 0.45, 0.9, 0, '#000');
       R(gx, gy + ghh * (door ? 0.62 : 0.4), gw, ft * 0.7, '#efe9dc', 0.5, 0.45, 0.9, 0, '#000');
       if (door) R(gx, gy + ghh * 0.62, gw, ghh * 0.38, '#cfc6b4', 0.45, 0.55, 0.85, 0, '#000');
-      if (fam === 2) { // tapparelle
+      if (ACT === 2) { // Monaco: finestre a battente senza persiane, cornice in stucco chiaro e cimasa
+        const sf = Math.max(2, ft * 1.4);
+        R(gx - sf, gy - sf, gw + sf * 2, sf, '#efe8d8', 0.7, 0.6, 1, 0); R(gx - sf, gy, sf, ghh, '#efe8d8', 0.66, 0.6, 1, 0); R(gx + gw, gy, sf, ghh, '#efe8d8', 0.66, 0.6, 1, 0);
+        if (!door && (row & 1)) R(gx - sf * 2, gy - sf * 2.6, gw + sf * 4, sf * 1.1, '#f2ecdf', 0.78, 0.6, 1, 0);
+        R(gx + gw * 0.25 - ft * 0.3, gy, ft * 0.6, ghh, '#f4efe4', 0.5, 0.45, 0.9, 0, '#000'); R(gx + gw * 0.75 - ft * 0.3, gy, ft * 0.6, ghh, '#f4efe4', 0.5, 0.45, 0.9, 0, '#000');
+      } else if (fam === 2) { // tapparelle
         R(gx - ft, gy - ft * 2.2, gw + ft * 2, ft * 1.6, '#cfc5ad', 0.7, 0.6, 1, 0);
         const down = row === 1 ? 0.97 : row === 2 ? 0.6 : 0.06;
         slats(gx, gy, gw, ghh * down, '#dad0b8', '#bdb398', false, row === 1);
@@ -224,18 +229,20 @@ HDX.safe('palazzi', () => {
     return { map: hd.texture(c), normal: hd.texture(hd.normalCanvas(hd.heightOf(hc2), S, S, 2, true), { linear: true }) };
   })();
   const roofMat = new THREE.MeshStandardMaterial({ map: tileTex.map, normalMap: tileTex.normal, roughness: 0.78, metalness: 0, vertexColors: true });
+  if (ACT === 2) roofMat.color.setRGB(0.78, 0.6, 0.56);
   const terrMat = new THREE.MeshStandardMaterial({ map: terrTex.map, normalMap: terrTex.normal, roughness: 0.88, metalness: 0, vertexColors: true });
   const trimMat = new THREE.MeshStandardMaterial({ roughness: 0.82, metalness: 0, vertexColors: true });
 
   /* ---------- geometria ---------- */
-  const PALL = PAL.map(([w]) => new THREE.Color(w).convertSRGBToLinear());
+  const PAL_M = ['#e6cf96', '#d4a95e', '#a9b597', '#e9c97a', '#d49b82', '#b9bfc2']; // Monaco: crema, ocra, grigio salvia, giallo Schönbrunn, salmone spento, grigio
+  const PALL = (ACT === 2 ? PAL_M.map(c => [c]) : PAL).map(([w]) => new THREE.Color(w).convertSRGBToLinear());
   const gbs = (x, z) => ({ fac: hd.chunkGB('fac', x, z), trim: hd.chunkGB('trim', x, z), roof: hd.chunkGB('roof', x, z), terr: hd.chunkGB('terr', x, z) });
   let fac, trim, roof, terr; // blocco corrente
   const inset = 1 / AW * 2, insetV = 1 / AH * 2;
   const cellUV = (col, row) => [col / NC + inset, 1 - (row + 1) / NR + insetV, (col + 1) / NC - inset, 1 - row / NR - insetV];
   const BAL = [], AWN = [], DET = { tank: [], chim: [], ant: [], cloth: [], pot: [], torr: [] };
   const labeled = [];
-  const LM = new Set(['cetteo', 'pomponi', 'orum']);
+  const LM = new Set(ACT === 2 ? ['frauenkirche', 'hofbrau', 'oper'] : ['cetteo', 'pomponi', 'orum']);
   hd.landmarks = [];
   const lin = (r, gg, b) => new THREE.Color(r, gg, b);
   const tintOf = (b, i) => { const c = PALL[b.col % PALL.length].clone(), r = hd.rng(i * 31 + 7); const k = 0.9 + r() * 0.16; c.multiplyScalar(k); c.r *= 0.97 + r() * 0.06; c.b *= 0.96 + r() * 0.06; return c; };
@@ -255,7 +262,7 @@ HDX.safe('palazzi', () => {
 
   BUILD.forEach((b, i) => {
     if (b.id === 'stadio') return;
-    if (b.id && LM.has(b.id) && ACT !== 2) { hd.landmarks.push({ b, i, tc: (() => { const t = tintOf(b, i); return [t.r, t.g, t.b]; })() }); return; }
+    if (b.id && LM.has(b.id)) { hd.landmarks.push({ b, i, tc: (() => { const t = tintOf(b, i); return [t.r, t.g, t.b]; })() }); return; }
     ({ fac, trim, roof, terr } = gbs((b.x0 + b.x1 + 1) / 2, (b.z0 + b.z1 + 1) / 2));
     const r = hd.rng(i * 7919 + 13), w = b.x1 - b.x0 + 1, d = b.z1 - b.z0 + 1, h = b.fl * FL, tint = tintOf(b, i), tc = [tint.r, tint.g, tint.b];
     const fam = Math.floor(r() * 4), vv = r() < 0.5 ? 1 : 0, col = fam * 2 + vv;
@@ -295,7 +302,7 @@ HDX.safe('palazzi', () => {
   });
 
   function hipRoof(X0, Z0, X1, Z1, y, r, i) {
-    const Wd = X1 - X0, Dd = Z1 - Z0, rh = Math.min(Wd, Dd) * (0.26 + r() * 0.08), yr = y + rh, Zm = (Z0 + Z1) / 2, Xm = (X0 + X1) / 2;
+    const Wd = X1 - X0, Dd = Z1 - Z0, rh = Math.min(ACT === 2 ? 2.1 : 99, Math.min(Wd, Dd) * (0.26 + r() * 0.08) * (ACT === 2 ? 1.9 : 1)), yr = y + rh, Zm = (Z0 + Z1) / 2, Xm = (X0 + X1) / 2;
     const tv = 0.9 + r() * 0.2, tc = [tv, tv * (0.94 + r() * 0.08), tv * (0.9 + r() * 0.12)];
     const face = (pts) => { // poligono convesso su un piano inclinato: uv = (lungo la gronda, su per la falda)
       const a = pts[0], b = pts[1], ex = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], el = Math.hypot(ex[0], ex[2]) || 1, e = [ex[0] / el, 0, ex[2] / el];
@@ -336,10 +343,10 @@ HDX.safe('palazzi', () => {
     const W2 = ix1 - ix0, D2 = iz1 - iz0, area = W2 * D2, used = [];
     const place = (rad) => { for (let k = 0; k < 8; k++) { const px = ix0 + rad + r() * Math.max(0.01, W2 - 2 * rad), pz = iz0 + rad + r() * Math.max(0.01, D2 - 2 * rad); if (used.every(([ux, uz, ur]) => Math.hypot(ux - px, uz - pz) > ur + rad)) { used.push([px, pz, rad]); return [px, pz]; } } return null; };
     if (area > 1.2 && r() < 0.7) { const p = place(0.32); if (p) DET.torr.push([p[0], h, p[1], Math.floor(r() * 4) * Math.PI / 2, tc]); }
-    const nt2 = Math.min(3, Math.floor(area / 1.5) + (r() < 0.6 ? 1 : 0)); for (let k = 0; k < nt2; k++) { const p = place(0.16); if (p) DET.tank.push([p[0], h, p[1], r()]); }
+    const nt2 = Math.min(3, Math.floor(area / 1.5) + (r() < 0.6 ? 1 : 0)); for (let k = 0; k < (ACT === 2 ? 0 : nt2); k++) { const p = place(0.16); if (p) DET.tank.push([p[0], h, p[1], r()]); }
     const nc = 1 + Math.floor(r() * 3); for (let k = 0; k < nc; k++) { const p = place(0.08); if (p) DET.chim.push([p[0], h, p[1], r() * 0.4]); }
     if (r() < 0.75) { const p = place(0.1); if (p) DET.ant.push([p[0], h, p[1], r() * 6.28]); }
-    if (area > 0.8 && r() < 0.6) { const p = place(0.3); if (p) { const ang = r() < 0.5 ? 0 : Math.PI / 2, n = 4 + Math.floor(r() * 4); DET.cloth.push([p[0], h, p[1], ang, n, Math.floor(r() * 1e6)]); } }
+    if (ACT !== 2 && area > 0.8 && r() < 0.6) { const p = place(0.3); if (p) { const ang = r() < 0.5 ? 0 : Math.PI / 2, n = 4 + Math.floor(r() * 4); DET.cloth.push([p[0], h, p[1], ang, n, Math.floor(r() * 1e6)]); } }
     const np = Math.floor(r() * 4); for (let k = 0; k < np; k++) { const p = place(0.07); if (p) DET.pot.push([p[0], h, p[1], r()]); }
   }
 

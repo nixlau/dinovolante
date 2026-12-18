@@ -6,7 +6,7 @@ const HDX = (() => {
   const PRESETS = {
     ultra: { pr: 2, shadow: 4096, msaa: 4, bloom: 1, lamps: 8, detail: 1, blobs: 1, tilt: 1, grain: 1, atlas: 1 },
     alta: { pr: 1.5, shadow: 2048, msaa: 4, bloom: 1, lamps: 4, detail: 1, blobs: 0.75, tilt: 0, grain: 1, atlas: 1 },
-    media: { pr: 1, shadow: 1024, msaa: 0, bloom: 0.5, lamps: 0, detail: 0, blobs: 0.5, tilt: 0, grain: 0, atlas: 0.5 }
+    media: { pr: 1, shadow: 2048, msaa: 0, bloom: 0.5, lamps: 0, detail: 0, blobs: 0.5, tilt: 0, grain: 0, atlas: 0.5 }
   };
   const H = {
     D, PRESETS, q: D.q, cfg: Object.assign({}, PRESETS[D.q] || PRESETS.ultra),

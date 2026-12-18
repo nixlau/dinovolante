@@ -87,6 +87,7 @@ HDX.safe('luoghi simbolo', () => {
     return mesh(roofGB(faces, fx0, fz0, fx1, fz1), m);
   };
   const killNear = (x0, z0, x1, z1, test) => { const k = []; scene.traverse(o => { if (o.isMesh && !o.userData.hd && o.position.x > x0 && o.position.x < x1 && o.position.z > z0 && o.position.z < z1 && test(o)) k.push(o); }); for (const o of k) o.parent.remove(o); };
+  hd.lmk = { LMS, C, gray, painter, wall, mesh, tbox, tgeo, roofGB, hipFaces, labelRoof, killNear, tilesBG };
 
   /* ======================= CATTEDRALE DI SAN CETTEO ======================= */
   hd.safe('San Cetteo', () => {

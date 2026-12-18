@@ -41,7 +41,7 @@ HDX.safe('resa', () => {
     sunDay: C('#fff4e6'), sunGold: C('#ffb066'), sunLow: C('#ff7a3a'), moon: C('#9db4ff'), hemiDay: C('#cfe2ff'), hemiGold: C('#ffd2b0'), hemiNight: C('#3a4a80'), grDay: C('#8a7a62'), grNight: C('#151520') };
   const lerpC = (a, b, k, out) => out.copy(a).lerp(b, Math.max(0, Math.min(1, k)));
   const tmp = new THREE.Color(), tmp2 = new THREE.Color();
-  const sunDir = V3(0, 1, 0), lightDir = V3(0, 1, 0);
+  const sunDir = V3(0, 1, 0), lightDir = V3(0, 1, 0), ldC = V3(0, 1, 0); let ldInit = false;
   const RISE = 5.6, SET = 20.75, DEG = Math.PI / 180;
   hd.time = h => {
     const t = (h - RISE) / (SET - RISE), el = (t >= -0.15 && t <= 1.15) ? Math.sin(Math.PI * t) * 69 * DEG : -0.6, az = (58 + 244 * Math.max(-0.1, Math.min(1.1, t))) * DEG;
@@ -57,11 +57,13 @@ HDX.safe('resa', () => {
     scene.fog.color.copy(skyU.uHor.value);
     // sole o luna
     if (night < 0.98) {
-      lightDir.copy(sunDir); if (lightDir.y < 0.06) { lightDir.y = 0.06; lightDir.normalize(); }
+      // la luce delle ombre si sposta a scatti di mezzo grado: se seguisse il sole fotogramma per fotogramma i bordi delle ombre tremolerebbero
+      ldC.copy(sunDir); if (ldC.y < 0.06) { ldC.y = 0.06; ldC.normalize(); }
+      if (ldC.dot(lightDir) < 0.99996 || !ldInit) { lightDir.copy(ldC); ldInit = true; }
       lerpC(K.sunDay, K.sunGold, hd.smooth(0.3, 1, gold), sun.color); sun.color.lerp(K.sunLow, hd.smooth(0.75, 1, gold));
       sun.intensity = 2.5 * day * (1 - 0.3 * gold) + 0.25 * night;
       if (night > 0.5) { sun.color.lerp(K.moon, (night - 0.5) * 2); }
-    } else { lightDir.set(0.35, 0.8, 0.45).normalize(); sun.color.copy(K.moon); sun.intensity = 0.32; }
+    } else { lightDir.set(0.35, 0.8, 0.45).normalize(); ldInit = false; sun.color.copy(K.moon); sun.intensity = 0.32; }
     lerpC(K.hemiDay, K.hemiGold, gold, hemi.color); hemi.color.lerp(K.hemiNight, night);
     lerpC(K.grDay, K.grNight, night, hemi.groundColor);
     hemi.intensity = 0.16 + 0.08 * day + 0.12 * night; amb.intensity = 0;
@@ -109,7 +111,26 @@ HDX.safe('resa', () => {
         gl_FragColor = vec4( col, 1.0 );
       }`
   };
-  let composer = null, bloom = null, finalPass = null;
+  let composer = null, bloom = null, finalPass = null, fxaa = null;
+  const FXAA = {
+    uniforms: { tDiffuse: { value: null }, uPx: { value: new THREE.Vector2(1, 1) } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 uPx; varying vec2 vUv;
+      float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
+      void main(){
+        vec3 m = texture2D(tDiffuse, vUv).rgb;
+        float lM = lum(m), lNW = lum(texture2D(tDiffuse, vUv + vec2(-1.0, -1.0) * uPx).rgb), lNE = lum(texture2D(tDiffuse, vUv + vec2(1.0, -1.0) * uPx).rgb),
+              lSW = lum(texture2D(tDiffuse, vUv + vec2(-1.0, 1.0) * uPx).rgb), lSE = lum(texture2D(tDiffuse, vUv + vec2(1.0, 1.0) * uPx).rgb);
+        float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE))), lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+        if (lMax - lMin < max(0.0312, lMax * 0.125)) { gl_FragColor = vec4(m, 1.0); return; }
+        vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));
+        float red = max((lNW + lNE + lSW + lSE) * 0.03125, 1.0 / 128.0), rcp = 1.0 / (min(abs(dir.x), abs(dir.y)) + red);
+        dir = clamp(dir * rcp, vec2(-8.0), vec2(8.0)) * uPx;
+        vec3 a = 0.5 * (texture2D(tDiffuse, vUv + dir * (1.0 / 3.0 - 0.5)).rgb + texture2D(tDiffuse, vUv + dir * (2.0 / 3.0 - 0.5)).rgb);
+        vec3 b = a * 0.5 + 0.25 * (texture2D(tDiffuse, vUv - dir * 0.5).rgb + texture2D(tDiffuse, vUv + dir * 0.5).rgb);
+        float lB = lum(b); gl_FragColor = vec4((lB < lMin || lB > lMax) ? a : b, 1.0);
+      }`
+  };
   const size = () => [window.innerWidth, window.innerHeight];
   const buildComposer = () => {
     if (!THREE.EffectComposer || !hd.gl2) { composer = null; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputEncoding = THREE.sRGBEncoding; return; }
@@ -130,11 +151,13 @@ HDX.safe('resa', () => {
       composer.addPass(bloom);
     } else bloom = null;
     finalPass = new THREE.ShaderPass(FinalShader); finalPass.renderToScreen = true; composer.addPass(finalPass);
+    // senza MSAA i bordi sottili (cornici, ringhiere, finestre) sfarfallano: FXAA sull'immagine finale
+    if (!cfg.msaa || !THREE.WebGLMultisampleRenderTarget) { finalPass.renderToScreen = false; fxaa = new THREE.ShaderPass(FXAA); fxaa.uniforms.uPx.value.set(1 / (w * pr), 1 / (h * pr)); fxaa.renderToScreen = true; composer.addPass(fxaa); } else fxaa = null;
     renderer.toneMapping = hdr ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
     hd.composer = composer;
   };
   buildComposer();
-  addEventListener('resize', () => { if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(...size()); } });
+  addEventListener('resize', () => { if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(...size()); if (fxaa) { const [w, h] = size(), pr = renderer.getPixelRatio(); fxaa.uniforms.uPx.value.set(1 / (w * pr), 1 / (h * pr)); } } });
 
   /* ---------- quale parte di mondo si vede: centro delle ombre ---------- */
   const ray = V3(0, 0, 0), focus = V3(0, 0, 0);
