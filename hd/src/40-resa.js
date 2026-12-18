@@ -252,7 +252,7 @@ HDX.safe('resa', () => {
     pf++; pT += hd.dt; pMin = Math.min(pMin, 1 / Math.max(1e-3, hd.dt));
     if (pT >= 0.5) {
       const pr = renderer.getPixelRatio(), cv = renderer.domElement;
-      perfEl.textContent = `FPS ${Math.round(pf / pT)}  (min ${Math.round(pMin)})\ndraw ${lastInfo.calls}  tri ${(lastInfo.triangles / 1e6).toFixed(2)}M\n${hd.q.toUpperCase()}  ${cv.width}x${cv.height} @${pr}\n${(hd.D.gpu || '').replace(/^ANGLE \(|\)$/g, '').slice(0, 60)}`;
+      perfEl.textContent = `FPS ${Math.round(pf / pT)}  (min ${Math.round(pMin)})\ndraw ${lastInfo.calls}  tri ${(lastInfo.triangles / 1e6).toFixed(2)}M\n${hd.q.toUpperCase()}  ${cv.width}x${cv.height} @${pr.toFixed(2)}${hd.resScale < 1 ? '  (dinamica ' + Math.round(hd.resScale * 100) + '%)' : ''}\n${(hd.D.gpu || '').replace(/^ANGLE \(|\)$/g, '').slice(0, 60)}`;
       pf = 0; pT = 0; pMin = 999;
     }
   };
@@ -381,7 +381,7 @@ HDX.safe('resa', () => {
   const NAMES = { ultra: 'ULTRA', alta: 'ALTA', media: 'MEDIA' }, ORDER = ['ultra', 'alta', 'media'];
   const say = t => { try { toastMsg(t); } catch (e) {} };
   const applyQ = (q, save) => {
-    hd.q = q; Object.assign(cfg, hd.PRESETS[q]);
+    hd.q = q; Object.assign(cfg, hd.PRESETS[q]); hd.resScale = 1;
     if (save) { try { localStorage.setItem(hd.D.KEY, q); } catch (e) {} hd.D.manual = true; }
     renderer.setPixelRatio(hd.pixelRatio());
     renderer.setSize(window.innerWidth, window.innerHeight, false);
@@ -404,11 +404,24 @@ HDX.safe('resa', () => {
     t.appendChild(btn); updateBtn();
   });
   let pt = 0, pn = 0, ps = 0, downs = 0;
+  // risoluzione dinamica, per qualsiasi PC: prima di toccare la qualità si abbassa (o rialza) la risoluzione
+  // per restare sopra i 30 fps. Funziona anche se la qualità l'ha scelta il giocatore.
+  let rt0 = 0, rn = 0;
+  const setScale = k => { hd.resScale = k; renderer.setPixelRatio(hd.pixelRatio()); renderer.setSize(window.innerWidth, window.innerHeight, false); dispatchEvent(new Event('resize')); };
+  function dynRes() {
+    const dt = hd.dt; if (document.hidden || dt <= 0 || dt >= 0.2) return; rt0 += dt; rn++;
+    if (rt0 < 3) return;
+    const fps = rn / rt0; rt0 = 0; rn = 0;
+    if (fps < 30 && hd.resScale > 0.56) setScale(Math.max(0.55, hd.resScale * (fps < 20 ? 0.8 : 0.88)));
+    else if (fps > 52 && hd.resScale < 1) setScale(Math.min(1, hd.resScale * 1.1));
+  }
   function perf() {
+    dynRes();
     if (hd.D.manual || downs >= 2 || document.hidden) return;
     const dt = hd.dt; if (dt <= 0 || dt >= 0.099) return; pt += dt; pn++;
     if (pt < 6) return;
     const fps = pn / pt; pt = 0; pn = 0; ps++;
+    if (hd.resScale > 0.6) return; // c'è ancora margine con la risoluzione
     if (ps >= 2 && fps < 27 && hd.q !== 'media') { downs++; const q = ORDER[ORDER.indexOf(hd.q) + 1]; applyQ(q, false); say('Grafica ' + NAMES[q] + ' per andare più fluido · F9 per cambiare'); }
   }
   hd.ready = true;

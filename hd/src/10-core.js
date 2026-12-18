@@ -19,7 +19,8 @@ const HDX = (() => {
   /* --- renderer --- */
   // risoluzione: al massimo cfg.pr volte lo schermo, e comunque non più di cfg.px pixel
   // (su un portatile con schermo ad alta densità "ultra" arrivava a 3072x1588: troppi per una GTX 1050)
-  H.pixelRatio = () => { const d = window.devicePixelRatio || 1, a = window.innerWidth * window.innerHeight || 1; return Math.max(0.6, Math.min(d, H.cfg.pr, Math.sqrt((H.cfg.px || 9e9) / a))); };
+  H.pixelRatio = () => { const d = window.devicePixelRatio || 1, a = window.innerWidth * window.innerHeight || 1; return Math.max(0.6, Math.min(d, H.cfg.pr, Math.sqrt((H.cfg.px || 9e9) / a)) * (H.resScale || 1)); };
+  H.resScale = 1; // risoluzione dinamica: scende se il PC non ce la fa, risale quando c'è margine
   renderer.setPixelRatio(H.pixelRatio());
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
