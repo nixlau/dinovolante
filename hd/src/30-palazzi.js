@@ -235,6 +235,8 @@ HDX.safe('palazzi', () => {
   const cellUV = (col, row) => [col / NC + inset, 1 - (row + 1) / NR + insetV, (col + 1) / NC - inset, 1 - row / NR - insetV];
   const BAL = [], AWN = [], DET = { tank: [], chim: [], ant: [], cloth: [], pot: [], torr: [] };
   const labeled = [];
+  const LM = new Set(['cetteo', 'pomponi', 'orum']);
+  hd.landmarks = [];
   const lin = (r, gg, b) => new THREE.Color(r, gg, b);
   const tintOf = (b, i) => { const c = PALL[b.col % PALL.length].clone(), r = hd.rng(i * 31 + 7); const k = 0.9 + r() * 0.16; c.multiplyScalar(k); c.r *= 0.97 + r() * 0.06; c.b *= 0.96 + r() * 0.06; return c; };
 
@@ -253,6 +255,7 @@ HDX.safe('palazzi', () => {
 
   BUILD.forEach((b, i) => {
     if (b.id === 'stadio') return;
+    if (b.id && LM.has(b.id) && ACT !== 2) { hd.landmarks.push({ b, i, tc: (() => { const t = tintOf(b, i); return [t.r, t.g, t.b]; })() }); return; }
     ({ fac, trim, roof, terr } = gbs((b.x0 + b.x1 + 1) / 2, (b.z0 + b.z1 + 1) / 2));
     const r = hd.rng(i * 7919 + 13), w = b.x1 - b.x0 + 1, d = b.z1 - b.z0 + 1, h = b.fl * FL, tint = tintOf(b, i), tc = [tint.r, tint.g, tint.b];
     const fam = Math.floor(r() * 4), vv = r() < 0.5 ? 1 : 0, col = fam * 2 + vv;
@@ -417,32 +420,45 @@ HDX.safe('palazzi', () => {
   /* ---------- tetti con il nome (luoghi del gioco): terrazzo con la scritta, che di notte si accende ---------- */
   const NEON = ['#ff4f8b', '#1fc7bf', '#ffb347'];
   hd.labelMats = [];
-  labeled.forEach(({ b, i, x0, z0, x1, z1, y }, k) => {
-    const w = x1 - x0, d = z1 - z0, ppu = Math.round(112 * A), cw = Math.min(2048, Math.max(64, Math.round(w * ppu))), ch = Math.min(2048, Math.max(64, Math.round(d * ppu)));
-    const c = hd.canvas(cw, ch), e = hd.canvas(cw, ch);
+  // materiale con la scritta del luogo (di notte si accende come un'insegna al neon).
+  // bg(ctx, larghezza, altezza) dipinge il fondo; area = [u0, v0, u1, v1] è la parte del tetto dove va la scritta
+  let nLab = 0;
+  hd.labelMaterial = (label, w, d, o) => {
+    o = o || {};
+    const ppu = Math.round(112 * A), cw = Math.min(2048, Math.max(64, Math.round(w * ppu))), ch = Math.min(2048, Math.max(64, Math.round(d * ppu)));
+    const c = hd.canvas(cw, ch), e = hd.canvas(cw, ch), [u0, v0, u1, v1] = o.area || [0, 0, 1, 1];
     const draw = () => {
       const x = c.getContext('2d'), xe = e.getContext('2d');
-      x.drawImage(terrTex.map.image, 0, 0, cw, ch);
-      x.fillStyle = 'rgba(110,40,28,0.78)'; x.fillRect(0, 0, cw, ch);
-      x.fillStyle = 'rgba(128,52,38,0.9)'; x.fillRect(cw * 0.04, ch * 0.04, cw * 0.92, ch * 0.92);
+      if (o.bg) o.bg(x, cw, ch); else {
+        x.drawImage(terrTex.map.image, 0, 0, cw, ch);
+        x.fillStyle = 'rgba(110,40,28,0.78)'; x.fillRect(0, 0, cw, ch);
+        x.fillStyle = 'rgba(128,52,38,0.9)'; x.fillRect(cw * 0.04, ch * 0.04, cw * 0.92, ch * 0.92);
+      }
       xe.fillStyle = '#000'; xe.fillRect(0, 0, cw, ch);
-      const words = b.label.split(' '), cand = [[b.label]]; if (words.length > 1) { const hh = Math.ceil(words.length / 2); cand.push([words.slice(0, hh).join(' '), words.slice(hh).join(' ')]); }
-      let best = null; for (const lines of cand) { x.font = '100px Bungee, sans-serif'; const mw = Math.max(...lines.map(l => x.measureText(l).width)); const fs = Math.min(ch * 0.8 / lines.length / 1.15, 100 * cw * 0.84 / mw); if (!best || fs > best.fs) best = { lines, fs }; }
+      const aw = cw * (u1 - u0), ah = ch * (v1 - v0), ax = cw * (u0 + u1) / 2, ay = ch * (v0 + v1) / 2;
+      const words = label.split(' '), cand = [[label]]; if (words.length > 1) { const hh = Math.ceil(words.length / 2); cand.push([words.slice(0, hh).join(' '), words.slice(hh).join(' ')]); }
+      let best = null; for (const lines of cand) { x.font = '100px Bungee, sans-serif'; const mw = Math.max(...lines.map(l => x.measureText(l).width)); const fs = Math.min(ah * 0.8 / lines.length / 1.15, 100 * aw * 0.84 / mw); if (!best || fs > best.fs) best = { lines, fs }; }
       for (const ctx of [x, xe]) { ctx.font = `${best.fs}px Bungee, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; }
-      const lh = best.fs * 1.1, y0 = ch / 2 - (best.lines.length - 1) * lh / 2;
+      const lh = best.fs * 1.1, y0 = ay - (best.lines.length - 1) * lh / 2;
       best.lines.forEach((l, j) => {
-        x.fillStyle = 'rgba(40,12,6,0.55)'; x.fillText(l, cw / 2 + best.fs * 0.05, y0 + j * lh + best.fs * 0.06);
-        x.fillStyle = '#fff3c9'; x.fillText(l, cw / 2, y0 + j * lh);
-        xe.shadowColor = '#fff'; xe.shadowBlur = best.fs * 0.25; xe.fillStyle = '#fff'; xe.fillText(l, cw / 2, y0 + j * lh); xe.shadowBlur = 0;
+        x.fillStyle = 'rgba(40,12,6,0.55)'; x.fillText(l, ax + best.fs * 0.05, y0 + j * lh + best.fs * 0.06);
+        x.fillStyle = o.ink || '#fff3c9'; x.fillText(l, ax, y0 + j * lh);
+        xe.shadowColor = '#fff'; xe.shadowBlur = best.fs * 0.25; xe.fillStyle = '#fff'; xe.fillText(l, ax, y0 + j * lh); xe.shadowBlur = 0;
       });
     };
     draw();
     const tm = hd.texture(c, { repeat: false }), te = hd.texture(e, { repeat: false });
-    const m = new THREE.MeshStandardMaterial({ map: tm, emissiveMap: te, emissive: hd.col(NEON[k % 3]), emissiveIntensity: 0, roughness: 0.8, normalMap: terrTex.normal });
+    const m = new THREE.MeshStandardMaterial({ map: tm, emissiveMap: te, emissive: hd.col(NEON[nLab++ % 3]), emissiveIntensity: 0, roughness: o.rough || 0.8, normalMap: o.normal === undefined ? terrTex.normal : o.normal, side: o.side || THREE.FrontSide });
     hd.labelMats.push(m);
+    document.fonts && document.fonts.ready.then(() => { draw(); tm.needsUpdate = true; te.needsUpdate = true; });
+    return m;
+  };
+  hd.tileTex = tileTex; hd.terrTex = terrTex; hd.trimMat = trimMat; hd.roofMat = roofMat;
+  hd.facade = { mat: facMat, cellUV, NC, NR };
+  labeled.forEach(({ b, x0, z0, x1, z1, y }) => {
+    const w = x1 - x0, d = z1 - z0, m = hd.labelMaterial(b.label, w, d);
     const geo = new THREE.PlaneGeometry(w, d); geo.rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(geo, m); mesh.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); mesh.receiveShadow = true; mesh.userData.hd = 1; scene.add(mesh);
-    document.fonts && document.fonts.ready.then(() => { draw(); tm.needsUpdate = true; te.needsUpdate = true; });
   });
 
   /* ---------- via i palazzi a scatola del gioco ---------- */
