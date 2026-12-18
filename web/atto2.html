@@ -477,7 +477,18 @@ let S=null;
 function newState_P1(){return{day:0,min:8*60,lire:2000,en:100,fama:0,ft:60,nick:'',corretti:0,hang:false,step:0,ruggeri:-1,
  p:{x:MX(22),z:MZ(35),dir:'L'},car:{x:MX(17.5),z:MZ(56),ang:0},story:0,inCar:false,mission:null,done:0}}
 const SAVE=()=>{try{S._sm=SM&&SM.id==='zimmer'?{id:'zimmer',tg:POI.pension,txt:SM.txt}:null;localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}};
-const LOAD=()=>{try{return JSON.parse(localStorage.getItem(SKEY))}catch(e){return null}};
+const LOAD=()=>{try{return migrateSave(JSON.parse(localStorage.getItem(SKEY)))}catch(e){return null}};
+/* versione dei salvataggi: i salvataggi vecchi si aggiornano da soli al caricamento */
+const SAVE_VERSION=2;
+function migrateSave(s){if(!s||typeof s!=='object')return null;const v=+s.saveVersion||1;if(v>SAVE_VERSION)return s;const base=newState();
+ for(const k in base){const b=base[k],c=s[k];
+  if(c===undefined)s[k]=b;
+  else if(typeof b==='number'&&!(typeof c==='number'&&isFinite(c)))s[k]=b;
+  else if(b&&typeof b==='object'&&!Array.isArray(b))s[k]=Object.assign({},b,(c&&typeof c==='object')?c:{})}
+ // v1 → v2: nessun campo rinominato, i campi nuovi prendono i valori di partenza; controllo che Dino e l'auto non siano finiti dentro un palazzo
+ try{if(!walkable(Math.floor(s.p.x),Math.floor(s.p.z)))s.p=Object.assign({},base.p)}catch(e){s.p=Object.assign({},base.p)}
+ try{if(!drivable(Math.floor(s.car.x),Math.floor(s.car.z))){s.car=Object.assign({},base.car);s.inCar=false}}catch(e){s.car=Object.assign({},base.car);s.inCar=false}
+ s.saveVersion=SAVE_VERSION;return s}
 
 /* personaggi */
 let dino=flat(personC({shirt:'#f4f1ea',hair:'#141414'}),0.9,0.9);dino.position.y=0.06;scene.add(dino);
@@ -1812,7 +1823,7 @@ async function sleep(passed){if(sleeping)return;sleeping=true;handlers.push(()=>
  sleeping=false;await say(['Una nuova mattina a Monaco. Fuori, il tram suona la campanella.',S.hang?'La testa gira. Troppe Maß ieri sera.':'«Frühstück um sieben, Herr Volante!» Frau Huber bussa alla porta. Sono le sette e un minuto.'])}
 
 /* ================= AVVIO ================= */
-function startUI(){$('#title').hidden=true;$('#hud').hidden=false;$('#obj').hidden=false;if(isTouch)$('#pad').hidden=false;
+function startUI(){if(S)S.saveVersion=SAVE_VERSION;$('#title').hidden=true;$('#hud').hidden=false;$('#obj').hidden=false;if(isTouch)$('#pad').hidden=false;
  P.fx=S.p.x+.5;P.fz=S.p.z+.5;P.moving=false}
 $('#bCont').hidden=!LOAD();
 $('#bNew').onclick=async()=>{unlock();S=newState();let a1=null;try{a1=JSON.parse(localStorage.getItem(SKEY1))}catch(e){}
