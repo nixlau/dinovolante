@@ -7,8 +7,10 @@ module.exports = {
   ...base,
   appId: 'it.nicola.dinovolante.hd',
   productName: 'Dino Volante HD',
+  extraMetadata: { main: 'main-hd.js' },
   files: [
     'main.js',
+    { from: 'hd', to: '.', filter: ['main-hd.js'] },
     { from: 'hd/build', to: 'build', filter: ['icon.png'] },
     { from: 'hd/out/app', to: 'app', filter: ['**/*'] }
   ],

@@ -252,7 +252,7 @@ HDX.safe('resa', () => {
     pf++; pT += hd.dt; pMin = Math.min(pMin, 1 / Math.max(1e-3, hd.dt));
     if (pT >= 0.5) {
       const pr = renderer.getPixelRatio(), cv = renderer.domElement;
-      perfEl.textContent = `FPS ${Math.round(pf / pT)}  (min ${Math.round(pMin)})\ndraw ${lastInfo.calls}  tri ${(lastInfo.triangles / 1e6).toFixed(2)}M\n${hd.q.toUpperCase()}  ${cv.width}x${cv.height} @${pr}`;
+      perfEl.textContent = `FPS ${Math.round(pf / pT)}  (min ${Math.round(pMin)})\ndraw ${lastInfo.calls}  tri ${(lastInfo.triangles / 1e6).toFixed(2)}M\n${hd.q.toUpperCase()}  ${cv.width}x${cv.height} @${pr}\n${(hd.D.gpu || '').replace(/^ANGLE \(|\)$/g, '').slice(0, 60)}`;
       pf = 0; pT = 0; pMin = 999;
     }
   };
@@ -409,7 +409,7 @@ HDX.safe('resa', () => {
     const dt = hd.dt; if (dt <= 0 || dt >= 0.099) return; pt += dt; pn++;
     if (pt < 6) return;
     const fps = pn / pt; pt = 0; pn = 0; ps++;
-    if (ps >= 2 && fps < 24 && hd.q !== 'media') { downs++; const q = ORDER[ORDER.indexOf(hd.q) + 1]; applyQ(q, false); say('Grafica ' + NAMES[q] + ' per andare più fluido · F9 per cambiare'); }
+    if (ps >= 2 && fps < 27 && hd.q !== 'media') { downs++; const q = ORDER[ORDER.indexOf(hd.q) + 1]; applyQ(q, false); say('Grafica ' + NAMES[q] + ' per andare più fluido · F9 per cambiare'); }
   }
   hd.ready = true;
   window.__hd = { HDX: hd, stats: () => ({ q: hd.q, errors: hd.errors.slice(), build: hd.buildStats, calls: hd.lastInfo && hd.lastInfo.calls, tris: hd.lastInfo && hd.lastInfo.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, lamps: (hd.lampPos || []).length, hdr, gl2: hd.gl2 }) };
