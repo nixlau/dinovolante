@@ -157,7 +157,7 @@ HDX.safe('resa', () => {
     hd.composer = composer;
   };
   buildComposer();
-  addEventListener('resize', () => { if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(...size()); if (fxaa) { const [w, h] = size(), pr = renderer.getPixelRatio(); fxaa.uniforms.uPx.value.set(1 / (w * pr), 1 / (h * pr)); } } });
+  addEventListener('resize', () => { renderer.setPixelRatio(hd.pixelRatio()); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(...size()); if (fxaa) { const [w, h] = size(), pr = renderer.getPixelRatio(); fxaa.uniforms.uPx.value.set(1 / (w * pr), 1 / (h * pr)); } } });
 
   /* ---------- quale parte di mondo si vede: centro delle ombre ---------- */
   const ray = V3(0, 0, 0), focus = V3(0, 0, 0);
@@ -383,7 +383,7 @@ HDX.safe('resa', () => {
   const applyQ = (q, save) => {
     hd.q = q; Object.assign(cfg, hd.PRESETS[q]);
     if (save) { try { localStorage.setItem(hd.D.KEY, q); } catch (e) {} hd.D.manual = true; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cfg.pr));
+    renderer.setPixelRatio(hd.pixelRatio());
     renderer.setSize(window.innerWidth, window.innerHeight, false);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
     sun.shadow.mapSize.set(cfg.shadow, cfg.shadow);

@@ -4,9 +4,9 @@
 const HDX = (() => {
   const D = window.DVHD || { q: 'ultra', touch: false };
   const PRESETS = {
-    ultra: { pr: 2, shadow: 4096, msaa: 4, bloom: 1, lamps: 8, detail: 1, blobs: 1, tilt: 1, grain: 1, atlas: 1 },
-    alta: { pr: 1.5, shadow: 2048, msaa: 4, bloom: 1, lamps: 4, detail: 1, blobs: 0.75, tilt: 0, grain: 1, atlas: 1 },
-    media: { pr: 1, shadow: 2048, msaa: 0, bloom: 0.5, lamps: 0, detail: 0, blobs: 0.5, tilt: 0, grain: 0, atlas: 0.5 }
+    ultra: { px: 3.7e6, pr: 2, shadow: 4096, msaa: 4, bloom: 1, lamps: 8, detail: 1, blobs: 1, tilt: 1, grain: 1, atlas: 1 },
+    alta: { px: 2.2e6, pr: 1.5, shadow: 2048, msaa: 4, bloom: 1, lamps: 4, detail: 1, blobs: 0.75, tilt: 0, grain: 1, atlas: 1 },
+    media: { px: 1.3e6, pr: 1, shadow: 2048, msaa: 0, bloom: 0.5, lamps: 0, detail: 0, blobs: 0.5, tilt: 0, grain: 0, atlas: 0.5 }
   };
   const H = {
     D, PRESETS, q: D.q, cfg: Object.assign({}, PRESETS[D.q] || PRESETS.ultra),
@@ -17,7 +17,10 @@ const HDX = (() => {
   H.safe = (what, fn) => { try { return fn(); } catch (e) { H.errors.push(what + ': ' + (e && e.message)); console.warn('[HD] ' + what, e); return null; } };
 
   /* --- renderer --- */
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, H.cfg.pr));
+  // risoluzione: al massimo cfg.pr volte lo schermo, e comunque non più di cfg.px pixel
+  // (su un portatile con schermo ad alta densità "ultra" arrivava a 3072x1588: troppi per una GTX 1050)
+  H.pixelRatio = () => { const d = window.devicePixelRatio || 1, a = window.innerWidth * window.innerHeight || 1; return Math.max(0.6, Math.min(d, H.cfg.pr, Math.sqrt((H.cfg.px || 9e9) / a))); };
+  renderer.setPixelRatio(H.pixelRatio());
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = true;
