@@ -589,7 +589,24 @@ function mStep(tr,i,t,sd){const b=i%tr.spb,bar=Math.floor(i/tr.spb)%tr.ch.length
 setInterval(()=>{if(!audioCtx||!mus.cur)return;musInit();const now=audioCtx.currentTime;if(mus.next<now-0.2)mus.next=now+0.05;
  const tr=TRK[mus.cur],sd=60/tr.spm;while(mus.next<now+0.2){if(musicOn)mStep(tr,mus.step,mus.next,sd);const sw=tr.swing?(mus.step%2===0?1+tr.swing:1-tr.swing):1;mus.next+=sd*sw;mus.step=(mus.step+1)%(tr.ch.length*tr.spb)}},40);
 function setMusic(n){if(mus.cur===n)return;mus.cur=n;mus.step=0;if(audioCtx)mus.next=audioCtx.currentTime+0.1}
-function toggleMusic(){musicOn=!musicOn;try{localStorage.setItem(MKEY,musicOn?'si':'no')}catch(e){}if(musGain)musGain.gain.value=musicOn?0.7:0}
+function toggleMusic(){musicOn=!musicOn;try{localStorage.setItem(MKEY,musicOn?'si':'no')}catch(e){}if(musGain)musGain.gain.value=musicOn?0.7:0;if(AMB)AMB.g.gain.value=musicOn?1:0}
+/* ================= SUONI AMBIENTALI (Web Audio, sotto lo stesso interruttore della musica) ================= */
+let AMB=null;
+function ambInit(){if(AMB||!audioCtx)return;const g=audioCtx.createGain();g.gain.value=musicOn?1:0;g.connect(audioCtx.destination);
+ const n=audioCtx.sampleRate*2,buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=buf.getChannelData(0);let b=0;for(let i=0;i<n;i++){b=0.985*b+0.015*(Math.random()*2-1);d[i]=b*4}
+ const src=audioCtx.createBufferSource();src.buffer=buf;src.loop=true;const filt=audioCtx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=600;const wg=audioCtx.createGain();wg.gain.value=0;src.connect(filt);filt.connect(wg);wg.connect(g);src.start();
+ AMB={g,wg,filt,seaT:0,seaP:0,bellT:0,hornT:0}}
+function ambTone(f,d,type,v,when=0){const o=audioCtx.createOscillator(),gg=audioCtx.createGain();o.type=type;o.frequency.value=f;const t=audioCtx.currentTime+when;gg.gain.setValueAtTime(v,t);gg.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(gg);gg.connect(AMB.g);o.start(t);o.stop(t+d+0.02)}
+function ambTick(dt){if(!audioCtx||!S||CINE){if(AMB)AMB.wg.gain.value=0;return}ambInit();if(!AMB)return;const now=audioCtx.currentTime;
+ const px=S.inCar?S.car.x:P.fx,pz=S.inCar?S.car.z:P.fz;
+ // onde: più vicino al mare e alla spiaggia, più forti
+ AMB.seaT-=dt;if(AMB.seaT<=0){AMB.seaT=0.25;let best=99;const ix=Math.floor(px),iz=Math.floor(pz);for(let dz=-9;dz<=9;dz+=2)for(let dx=-9;dx<=9;dx+=2){const t=T(ix+dx,iz+dz);if(t==='S'||t==='B'){const dd=Math.hypot(dx,dz);if(dd<best)best=dd}}AMB.seaP=best<99?Math.max(0,1-best/10):0}
+ const swell=0.55+0.45*Math.sin(now*0.7)*Math.sin(now*0.23+1);AMB.wg.gain.setTargetAtTime(AMB.seaP*swell*(S.inCar?0.035:0.055),now,0.3);AMB.filt.frequency.setTargetAtTime(350+swell*650,now,0.3);
+ // din-din del passaggio a livello finché le sbarre sono giù
+ AMB.bellT-=dt;if(AMB.bellT<=0){AMB.bellT=0.5;for(const[a,b]of CROSS){const zc=(a+b+1)/2;if(!crossClosed(a))continue;const dd=Math.hypot(px-(RAILX+1),pz-zc);if(dd<32){const v=0.028*Math.pow(1-dd/32,1.5);ambTone(1480,0.18,'triangle',v);ambTone(1180,0.18,'triangle',v,0.22)}}}
+ // clacson se tagli o tamponi un'auto del traffico (al massimo uno ogni 4 secondi)
+ AMB.hornT-=dt;if(S.inCar&&AMB.hornT<=0&&Math.abs(car.spd||0)>1.5){for(const c of TRAF){if(Math.hypot(c.x-S.car.x,c.z-S.car.z)<1.4){AMB.hornT=4;const f=c.horn||(c.horn=330+Math.random()*120);ambTone(f,0.32,'square',0.022);ambTone(f*1.26,0.32,'square',0.016);if(Math.random()<0.5){ambTone(f,0.2,'square',0.02,0.42);ambTone(f*1.26,0.2,'square',0.014,0.42)}break}}}}
+
 function press(b){unlock();if(handlers.length)handlers[handlers.length-1](b);else worldPress(b)}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k.startsWith('arrow')||k===' ')e.preventDefault();if(keys[k])return;keys[k]=true;
  if(!$('#mapov').hidden){if(k==='escape'||k==='x'||k==='m'||k==='tab'||k==='z'||k==='enter'){e.preventDefault();closeMap()}else if(DIRK[k])mapPan(DIRK[k]);return}
@@ -1014,7 +1031,7 @@ function render(dt){{const tt=performance.now()/300;for(const[m,n]of HEARTS){con
    beacon.position.set(tg.x+.5,4,tg.z+.5);beacon.material.opacity=0.25+0.15*Math.sin(performance.now()/250)}}
  renderer.render(scene,cam)}
 let last=performance.now();
-function frame(t){if(audioCtx)setMusic(CINE?'sigla':!$('#scopa').hidden||!$('#battle').hidden?'bar':S&&(SM||S.mission||S.hitch)?'missione':S&&S.inCar?'twist':'lungomare');const dt=Math.min(0.1,(t-last)/1000);last=t;try{update(dt);render(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
+function frame(t){if(audioCtx)setMusic(CINE?'sigla':!$('#scopa').hidden||!$('#battle').hidden?'bar':S&&(SM||S.mission||S.hitch)?'missione':S&&S.inCar?'twist':'lungomare');const dt=Math.min(0.1,(t-last)/1000);last=t;try{ambTick(dt)}catch(e){}try{update(dt);render(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
 
@@ -1373,7 +1390,7 @@ $('#bNew').onclick=async()=>{unlock();S=newState();startUI();await startCine();a
 $('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;S.hitch=null;startUI();dressDino();carSprite();say('Bentornato a Pescara, DINO.')};
 document.fonts&&document.fonts.ready.then(()=>{});
 try{const j=localStorage.getItem('dv-jump');if(j){localStorage.removeItem('dv-jump');setTimeout(()=>testRun(j),400)}}catch(_){}
-window.__dv={choose,say,get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5}};
+window.__dv={choose,say,get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5},get AMB(){return AMB}};
 }
 </script>
 </body>
