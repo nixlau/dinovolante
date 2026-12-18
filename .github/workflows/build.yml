@@ -100,6 +100,13 @@ jobs:
           # solo orizzontale, schermo intero, niente barra del titolo
           sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/android:theme="@style\/AppTheme.NoActionBarLaunch"/android:theme="@style\/AppTheme.NoActionBarLaunch"/' android/app/src/main/AndroidManifest.xml
+          # schermo intero anche nel foro della fotocamera, sfondo scuro
+          cp build/android/MainActivity.java android/app/src/main/java/it/nicola/dinovolante/MainActivity.java
+          for f in android/app/src/main/res/values/styles.xml; do
+            sed -i 's#<item name="windowNoTitle">true</item>#<item name="windowNoTitle">true</item>\n        <item name="android:windowBackground">@android:color/black</item>\n        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="28">shortEdges</item>#' $f
+            grep -q 'xmlns:tools' $f || sed -i 's#<resources>#<resources xmlns:tools="http://schemas.android.com/tools">#' $f
+          done
+          cat android/app/src/main/res/values/styles.xml
           # icona
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             n=${d%%:*}; px=${d##*:}
