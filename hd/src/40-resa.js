@@ -216,7 +216,9 @@ HDX.safe('resa', () => {
     let lx = 0, lz = 0;
     if (S && S.inCar) { const l = Math.max(-2, Math.min(5.5, car.spd * 0.28)); lx = -Math.sin(S.car.ang) * l; lz = -Math.cos(S.car.ang) * l; }
     const k = Math.min(1, dt * 2.6); lead.x += (lx - lead.x) * k; lead.z += (lz - lead.z) * k;
-    const tx = cam.position.x + lead.x, tz = cam.position.z + lead.z, hgt = cam.position.y;
+    // su telefono e tablet la camera scende un po': omino e macchina più grandi, meno città (schermo piccolo)
+    const small = Math.min(innerWidth, innerHeight), zoom = hd.D.touch ? (small < 600 ? 0.8 : small < 900 ? 0.88 : 0.94) : 1;
+    const tx = cam.position.x + lead.x, tz = cam.position.z + lead.z, hgt = cam.position.y * zoom;
     cam.position.set(tx, hgt, tz + hgt * hd.tilt); cam.lookAt(tx, 0, tz);
   }
 

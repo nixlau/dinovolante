@@ -24,7 +24,18 @@ HDX.safe('suolo', () => {
     for (let z = H - 1; z >= 0; z--) for (let x = W - 1; x >= 0; x--) { const i = z * W + x; if (!dist[i]) continue; let v = dist[i]; if (x < W - 1) v = Math.min(v, dist[i + 1] + 1); if (z < H - 1) { v = Math.min(v, dist[i + W] + 1); if (x < W - 1) v = Math.min(v, dist[i + W + 1] + D2); if (x > 0) v = Math.min(v, dist[i + W - 1] + D2); } dist[i] = v; }
   }
   const dd = new Uint8Array(W * H * 4);
-  for (let i = 0; i < W * H; i++) { const v = Math.min(dist[i], 12) / 12 * 255; dd[i * 4] = v; dd[i * 4 + 1] = v; dd[i * 4 + 2] = v; dd[i * 4 + 3] = 255; }
+  // fiume → mare: maschera del fiume sfumata (solo sull'acqua), così alla foce il colore passa gradualmente
+  // dall'acqua verde e torbida del Pescara al blu del mare, con un pennacchio che entra un po' in mare
+  const riv = new Float32Array(W * H), wat = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) { const t = G[Math.floor(i / W)][i % W]; wat[i] = isWater(t) ? 1 : 0; riv[i] = t === 'V' ? 1 : 0; }
+  const blur = (src, R) => { // sfocatura separabile pesata solo sulle caselle d'acqua
+    const a = new Float32Array(W * H), wa = new Float32Array(W * H), o = new Float32Array(W * H), wo = new Float32Array(W * H);
+    for (let z = 0; z < H; z++) { let s = 0, w = 0; for (let x = -R; x < W + R; x++) { const xi = x + R, xo = x - R - 1; if (xi >= 0 && xi < W) { s += src[z * W + xi] * wat[z * W + xi]; w += wat[z * W + xi]; } if (xo >= 0 && xo < W) { s -= src[z * W + xo] * wat[z * W + xo]; w -= wat[z * W + xo]; } if (x >= 0 && x < W) { a[z * W + x] = s; wa[z * W + x] = w; } } }
+    for (let x = 0; x < W; x++) { let s = 0, w = 0; for (let z = -R; z < H + R; z++) { const zi = z + R, zo = z - R - 1; if (zi >= 0 && zi < H) { s += a[zi * W + x]; w += wa[zi * W + x]; } if (zo >= 0 && zo < H) { s -= a[zo * W + x]; w -= wa[zo * W + x]; } if (z >= 0 && z < H) { o[z * W + x] = s; wo[z * W + x] = w; } } }
+    for (let i = 0; i < W * H; i++) o[i] = wo[i] > 0 ? o[i] / wo[i] : 0; return o;
+  };
+  let rb = blur(riv, 4); rb = blur(rb, 4); rb = blur(rb, 3);
+  for (let i = 0; i < W * H; i++) { const v = Math.min(dist[i], 12) / 12 * 255; dd[i * 4] = v; dd[i * 4 + 1] = Math.round(Math.min(1, rb[i] * 1.15) * 255); dd[i * 4 + 2] = v; dd[i * 4 + 3] = 255; }
   const tDist = new THREE.DataTexture(dd, W, H, THREE.RGBAFormat);
   tDist.magFilter = tDist.minFilter = THREE.LinearFilter; tDist.needsUpdate = true;
   hd.world = hd.world || {}; hd.world.tType = tType; hd.world.tDist = tDist;
@@ -202,8 +213,9 @@ HDX.safe('suolo', () => {
           vec2 hdTc = ( floor( vec2( clamp( vHdXZ.x, 0.0, uMap.x - 1.0 ), clamp( vHdXZ.y, 0.0, uMap.y - 1.0 ) ) ) + 0.5 ) / uMap;
           vec4 hdT = texture2D( tType, hdTc );
           if ( hdT.g < 0.5 || vHdXZ.x < 0.0 ) discard;
-          hdRiver = hdT.b;
-          hdD = texture2D( tDist, vec2( hdM.x, clamp( hdM.y, 0.0, 1.0 ) ) ).r * 12.0;
+          vec4 hdDT = texture2D( tDist, vec2( hdM.x, clamp( hdM.y, 0.0, 1.0 ) ) );
+          hdRiver = smoothstep( 0.0, 1.0, hdDT.g );
+          hdD = hdDT.r * 12.0;
         }
         float hdS = max( hdD - 0.5, 0.0 );
         vec2 hdG = vec2( 0.0 );
