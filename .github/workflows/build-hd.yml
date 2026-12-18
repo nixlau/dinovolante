@@ -116,6 +116,8 @@ jobs:
             done
           done
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
+          # schermo intero anche nella zona del foro della fotocamera (niente fascia bianca)
+          cp hd/android/MainActivity.java "$(find android/app/src/main/java -name MainActivity.java | head -1)"
       - name: APK
         working-directory: android
         run: |
