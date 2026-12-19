@@ -242,7 +242,7 @@ HDX.safe('resa', () => {
 
   /* ---------- contatore FPS e chiamate di disegno (tasto P, o dal menu FREGHETE) ---------- */
   const perfEl = document.createElement('div');
-  perfEl.style.cssText = 'position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 56px);z-index:60;background:#14112be0;color:#1fc7bf;border:1px solid #1fc7bf;font:12px/1.35 monospace;padding:5px 8px;border-radius:6px;pointer-events:none;display:none;white-space:pre';
+  perfEl.style.cssText = 'pointer-events:none;position:fixed;left:calc(env(safe-area-inset-left) + 8px);top:calc(env(safe-area-inset-top) + 56px);z-index:60;background:#14112be0;color:#1fc7bf;border:1px solid #1fc7bf;font:12px/1.35 monospace;padding:5px 8px;border-radius:6px;pointer-events:none;display:none;white-space:pre';
   document.body.appendChild(perfEl);
   let perfOn = false, pf = 0, pT = 0, pMin = 999, lastInfo = { calls: 0, triangles: 0 };
   try { perfOn = localStorage.getItem('dv-hd-perf') === '1'; } catch (e) {}
