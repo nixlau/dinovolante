@@ -416,6 +416,7 @@ HDX.safe('resa', () => {
   const setScale = k => { pendingScale = k; };
   const applyScale = () => { if (!pendingScale) return; hd.resScale = pendingScale; pendingScale = 0; renderer.setPixelRatio(hd.pixelRatio()); renderer.setSize(window.innerWidth, window.innerHeight, false); dispatchEvent(new Event('resize')); };
   function dynRes() {
+    if (!hd.dynRes) return;
     const dt = hd.dt; if (document.hidden || dt <= 0 || dt >= 0.2) return; rt0 += dt; rn++;
     if (rt0 < 3) return;
     const fps = rn / rt0; rt0 = 0; rn = 0;
@@ -432,5 +433,12 @@ HDX.safe('resa', () => {
     if (ps >= 2 && fps < 27 && hd.q !== 'media') { downs++; const q = ORDER[ORDER.indexOf(hd.q) + 1]; applyQ(q, false); say('Grafica ' + NAMES[q] + ' per andare più fluido · F9 per cambiare'); }
   }
   hd.ready = true;
-  window.__hd = { HDX: hd, stats: () => ({ q: hd.q, errors: hd.errors.slice(), build: hd.buildStats, calls: hd.lastInfo && hd.lastInfo.calls, tris: hd.lastInfo && hd.lastInfo.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, lamps: (hd.lampPos || []).length, hdr, gl2: hd.gl2 }) };
+  // impostazioni per il menu del gioco base: il pannello Impostazioni mostra queste voci se window.__hd.settings esiste
+  hd.dynRes = true; try { hd.dynRes = localStorage.getItem('dv-hd-dyn') !== '0'; } catch (e) {}
+  const QN = { ultra: 'Ultra', alta: 'Alta', media: 'Media' };
+  const settings = [
+    { id: 'grafica', label: 'Grafica', options: ['Ultra', 'Alta', 'Media'], get: () => QN[hd.q], set: v => { const q = Object.keys(QN).find(k => QN[k] === v); if (q) hd.setQuality(q, true); } },
+    { id: 'risdin', label: 'Risoluzione automatica', options: ['Sì', 'No'], get: () => (hd.dynRes ? 'Sì' : 'No'), set: v => { hd.dynRes = v === 'Sì'; try { localStorage.setItem('dv-hd-dyn', hd.dynRes ? '1' : '0'); } catch (e) {} if (!hd.dynRes) setScale(1); } }
+  ];
+  window.__hd = { settings, HDX: hd, stats: () => ({ q: hd.q, errors: hd.errors.slice(), build: hd.buildStats, calls: hd.lastInfo && hd.lastInfo.calls, tris: hd.lastInfo && hd.lastInfo.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, lamps: (hd.lampPos || []).length, hdr, gl2: hd.gl2 }) };
 });
