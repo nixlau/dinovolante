@@ -202,6 +202,7 @@ HDX.safe('resa', () => {
   const _render = render;
   render = function (dt) {
     hd.dt = dt || 0.016; hd.t += hd.dt; hd.frame++;
+    applyScale();
     mute = true; try { _render(dt); } finally { mute = false; }
     if (!CINE && !hd.dbgCam) hd.safe('telecamera', () => camHD(hd.dt));
     let upSave = null;
@@ -409,7 +410,11 @@ HDX.safe('resa', () => {
   // risoluzione dinamica, per qualsiasi PC: prima di toccare la qualità si abbassa (o rialza) la risoluzione
   // per restare sopra i 30 fps. Funziona anche se la qualità l'ha scelta il giocatore.
   let rt0 = 0, rn = 0;
-  const setScale = k => { hd.resScale = k; renderer.setPixelRatio(hd.pixelRatio()); renderer.setSize(window.innerWidth, window.innerHeight, false); dispatchEvent(new Event('resize')); };
+  // il cambio di risoluzione si applica all'inizio del fotogramma dopo, prima di disegnare:
+  // ridimensionare la tela svuota l'immagine, e farlo dopo il disegno mostrerebbe un fotogramma nero
+  let pendingScale = 0;
+  const setScale = k => { pendingScale = k; };
+  const applyScale = () => { if (!pendingScale) return; hd.resScale = pendingScale; pendingScale = 0; renderer.setPixelRatio(hd.pixelRatio()); renderer.setSize(window.innerWidth, window.innerHeight, false); dispatchEvent(new Event('resize')); };
   function dynRes() {
     const dt = hd.dt; if (document.hidden || dt <= 0 || dt >= 0.2) return; rt0 += dt; rn++;
     if (rt0 < 3) return;
