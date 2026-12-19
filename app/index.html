@@ -191,7 +191,7 @@ body.cine #hud,body.cine #obj,body.cine #arrow,body.cine #pad,body.cine #timer,b
 <tr><td><kbd>M</kbd></td><td>menu (obiettivo, mappa, guida, musica)</td></tr>
 <tr><td><kbd>Tab</kbd> o <kbd>Esc</kbd></td><td>mappa di Pescara</td></tr></table></div>
 <div class="col" id="cMob"><h3>Telefono (in orizzontale)</h3><table>
-<tr><td>Croce a sinistra</td><td>muoviti</td></tr>
+<tr><td>Stick a sinistra</td><td>appoggia il pollice dove vuoi nella metà sinistra e trascina (la croce si può scegliere in Impostazioni)</td></tr>
 <tr><td>Tasto <b>A</b> rosa</td><td>parla, entra, conferma · in macchina accelera</td></tr>
 <tr><td>Tasto <b>B</b> azzurro</td><td>sali in macchina, indietro, freno</td></tr>
 <tr><td>In macchina</td><td>volante e pedali, joystick o frecce: lo scegli tu</td></tr>
@@ -725,7 +725,7 @@ function trattativa(key,mod){return new Promise(async res=>{const o=Object.assig
  await say([`${o.name} vuole trattare!`]);
  let ricUsed=false;while(true){const MV=MOVES.concat((S.soffiate||0)>0&&!ricUsed?[['RICATTO VELATO (B)',55]]:[]);const mi=await new Promise(r=>{const mv=$('#moves');let s=0;const draw=()=>{mv.innerHTML=MV.map((m,i)=>`<div class="${i===s?'sel':''}" data-i="${i}">${m[0]}</div>`).join('')};draw();mv.hidden=false;
    const done=i=>{mv.hidden=true;handlers.pop();mv.onpointerdown=null;r(i)};mv.onpointerdown=e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();done(+d.dataset.i)}};
-   handlers.push(b=>{if(b==='L'||b==='R'){s^=1;draw();blip()}else if(b==='U'||b==='D'){s^=2;draw();blip()}else if(b==='A')done(s);else if(b==='B'&&MV.length>4)done(4)})});
+   handlers.push(b=>{const five=MV.length>4;if(s===4){if(b==='U'){s=2;draw();blip()}else if(b==='A'||b==='B')done(4);return}if(b==='L'||b==='R'){s^=1;draw();blip()}else if(b==='D'&&five&&s>=2){s=4;draw();blip()}else if(b==='U'||b==='D'){s^=2;draw();blip()}else if(b==='A')done(s);else if(b==='B'&&five)done(4)})});
   const[mn,pw]=MV[mi];const eff=(CHART[o.tipo]||{})[mn]||1;let dmg=pw*eff,lines=[`DINO usa ${mn}!`];
   if(mi===4){ricUsed=true;S.soffiate=Math.max(0,(S.soffiate||0)-1);S.squalo=(S.squalo||0)+1;lines=['DINO si avvicina e sussurra: «Certe cose, a Pescara, si sanno... una certa signorina alla stazione, certe cambiali...»','La faccia dell\'avversario diventa grigia. È superefficace!']}
   else if(mn==='BLUFF'&&Math.random()<0.4){dmg=0;me-=14;lines.push('Il bluff è scoperto! DINO diventa rosso.')}
@@ -1129,6 +1129,8 @@ function mkVeh(col,w,d){const g=flat(carC(col),w,d);g.position.y=0.07;scene.add(
 function moveVeh(v,path,dt,loop){const[tx,tz]=path[v.i];const dx=tx-v.x,dz=tz-v.z,d=Math.hypot(dx,dz);if(d<0.15){if(v.i<path.length-1||loop)v.i=(v.i+1)%path.length;return d}
  const st=Math.min(d,v.sp*dt);v.x+=dx/d*st;v.z+=dz/d*st;v.ang=Math.atan2(-dx,-dz);v.g.position.set(v.x,0.07,v.z);v.g.rotation.y=v.ang;return d}
 let MENU_EXTRA=()=>[];
+// dopo Continua la storia salvata ha un tg copiato: lo ricollego al POI vero, così cono, mappa e confronti funzionano
+function relinkSM(sm){if(sm&&sm.tg){const ks=Object.keys(POI),k=ks.find(k=>POI[k].x===sm.tg.x&&POI[k].z===sm.tg.z)||ks.find(k=>POI[k].n===sm.tg.n);if(k)sm.tg=POI[k]}return sm||null}
 const ppos=()=>S.inCar?[S.car.x,S.car.z]:[P.fx,P.fz];
 const carName=()=>({giuliettina:'Giuliettina',ferrari:'Ferrari',cinquecento:'500 rossa'})[S&&S.auto]||'Seicentina';
 function parkNear(q){const x0=Math.floor(q.x),z0=Math.floor(q.z);let best=null,bd=1e9;for(let dz=-6;dz<=6;dz++)for(let dx=-6;dx<=6;dx++){const x=x0+dx,z=z0+dz;if((dx===0&&dz===0)||!drivable(x,z))continue;const d=dx*dx+dz*dz;if(d<bd){bd=d;best=[x,z]}}if(best){S.car.x=best[0]+.5;S.car.z=best[1]+.5}}

@@ -213,7 +213,7 @@ body.cine #hud,body.cine #obj,body.cine #arrow,body.cine #pad,body.cine #timer,b
 <tr><td><kbd>M</kbd></td><td>menu (obiettivo, mappa, guida, musica)</td></tr>
 <tr><td><kbd>Tab</kbd> o <kbd>Esc</kbd></td><td>mappa di Monaco</td></tr></table></div>
 <div class="col" id="cMob"><h3>Telefono (in orizzontale)</h3><table>
-<tr><td>Croce a sinistra</td><td>muoviti</td></tr>
+<tr><td>Stick a sinistra</td><td>appoggia il pollice dove vuoi nella metà sinistra e trascina (la croce si può scegliere in Impostazioni)</td></tr>
 <tr><td>Tasto <b>A</b> rosa</td><td>parla, entra, conferma · in macchina accelera</td></tr>
 <tr><td>Tasto <b>B</b> azzurro</td><td>sali in macchina, indietro, freno</td></tr>
 <tr><td>In macchina</td><td>volante e pedali, joystick o frecce: lo scegli tu</td></tr>
@@ -303,7 +303,7 @@ const STREETS=[["RESIDENZSTRASSE", 95.0, 58.1, "h"], ["THEATINERSTRASSE", 82.1, 
 for(const sp of SPECIAL){const[a,b,c,e]=sp.r;sp.r=[MX(a),MZ(b),MXE(c),MZE(e)]}
 for(const k in POI){POI[k].x=MX(POI[k].x);POI[k].z=MZ(POI[k].z)}
 for(const st of STREETS){st[1]=MX(st[1]);st[2]=MZ(st[2])}
-fill(19,26,21,34,'P'); // Piazza Sacro Cuore, davanti alla chiesa (verso la stazione)
+
 const BUILD=[];
 {const as=new Set();
 for(const s of SPECIAL){const[x0,z0,x1,z1]=s.r;for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){G[z][x]='K';as.add(z*W+x)}BUILD.push({x0,z0,x1,z1,fl:s.fl,col:s.col,label:s.n,id:s.id})}
@@ -730,7 +730,7 @@ function trattativa(key,mod){return new Promise(async res=>{const o=Object.assig
  await say([`${o.name} vuole trattare!`]);
  let ricUsed=false;while(true){const MV=MOVES.concat((S.soffiate||0)>0&&!ricUsed?[['RICATTO VELATO (B)',55]]:[]);const mi=await new Promise(r=>{const mv=$('#moves');let s=0;const draw=()=>{mv.innerHTML=MV.map((m,i)=>`<div class="${i===s?'sel':''}" data-i="${i}">${m[0]}</div>`).join('')};draw();mv.hidden=false;
    const done=i=>{mv.hidden=true;handlers.pop();mv.onpointerdown=null;r(i)};mv.onpointerdown=e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();done(+d.dataset.i)}};
-   handlers.push(b=>{if(b==='L'||b==='R'){s^=1;draw();blip()}else if(b==='U'||b==='D'){s^=2;draw();blip()}else if(b==='A')done(s);else if(b==='B'&&MV.length>4)done(4)})});
+   handlers.push(b=>{const five=MV.length>4;if(s===4){if(b==='U'){s=2;draw();blip()}else if(b==='A'||b==='B')done(4);return}if(b==='L'||b==='R'){s^=1;draw();blip()}else if(b==='D'&&five&&s>=2){s=4;draw();blip()}else if(b==='U'||b==='D'){s^=2;draw();blip()}else if(b==='A')done(s);else if(b==='B'&&five)done(4)})});
   const[mn,pw]=MV[mi];const eff=(CHART[o.tipo]||{})[mn]||1;let dmg=pw*eff,lines=[`DINO usa ${mn}!`];
   if(mi===4){ricUsed=true;S.soffiate=Math.max(0,(S.soffiate||0)-1);S.squalo=(S.squalo||0)+1;lines=['DINO si avvicina e sussurra: «Certe cose, a Pescara, si sanno... una certa signorina alla stazione, certe cambiali...»','La faccia dell\'avversario diventa grigia. È superefficace!']}
   else if(mn==='BLUFF'&&Math.random()<0.4){dmg=0;me-=14;lines.push('Il bluff è scoperto! DINO diventa rosso.')}
@@ -850,14 +850,14 @@ async function worldPress(b){if(busy()||!S)return;
   if(n){n.dir=0;if(n===rugg)return ruggeriEvent(true);if(n.tedesco&&SM&&SM.id==='tedeschi')return talkTedesco(n);
    if(n.kind==='moglie'){await say('A dì, senti un po\'... mi hanno detto che tu sei uno sveglio. Ma è lu vere che mariteme se ne va \'nc\' le puttane? Giusto a capì.',n.name);await say('Mah, io mo\' queste cose non le so. Quesse so\' le malelingue.','DINO');
     if(!S.boccaCucita){S.boccaCucita=true;await say('La signora ti fissa a lungo, poi stringe la borsetta e se ne va.');addFama(1,'Bocca cucita')}return}if(n.follow)return say(pick(['Also, wohin gehen wir? All\'HOFBRÄUHAUS? Al CHINESISCHER TURM? Al CAFÉ DALLMAYR? O all\'opera, al NATIONALTHEATER?','Cammina piano, che ho i tacchi.','Se ci vede mio fratello, siamo morti tutti e due.']),n.name);
-   let lines=(n.speciale&&L[n.speciale])||L[n.kind]||['…'];if(n.kind==='passante'&&S.fama>=15)lines=['Signor VOLANTE! Mi fa lo sconto sui maglioni?','Dino, mi dai un consiglio? Mio figlio vuole fare il commesso.','Ti ho visto sul giornale! O era un altro con la brillantina?','Volante, se ti serve un magazzino, mio cognato ne ha uno.'].concat(S.squalo>=3?['Attento a quello, è uno squalo. Ti compra pure la camicia che hai addosso.']:[]);
+   let lines=(n.speciale&&L[n.speciale])||L[n.kind]||['…'];if(n.kind==='passante'&&S.fama>=15)lines=['Herr VOLANTE! {Sie sind doch der Italiener aus der Zeitung|Lei è l\'italiano del giornale}, ja?','Mia moglie ha comprato un maglione da lei. {Wunderbar}! Però pizzica.','Volante, alla BMW parlano tutti di lei. Pure il capo reparto.','{Grüß Gott}, Herr Volante! Un caffè all\'italiana un giorno me lo offre?'].concat(S.squalo>=3?['{Vorsicht}, quello è uno squalo: ti vende pure la Lederhose che hai addosso.']:[]);
    await say(lines[n.line++%lines.length],n.name);
    if(n.kind==='ragazza'&&!dateGirl()){if(S.dateDone===S.day)return;if(n.speciale==='eleonora'&&S.eleoCaught===S.day)return say('Oggi no, Dino. Mamma mi ha visto e mi ha chiusa in casa fino a stasera. Sono scappata solo per il pane.',n.name);if(n.no===S.day)return say('Ti ho già detto di no. Riprova domani, se hai coraggio.',n.name);
     const i=await choose('Le chiedi di uscire con te?',['Ci provo','Lascia stare']);if(i!==0)return;
     if(S.ft<25)return say('DINO apre bocca, ma la faccia tosta è finita. Gli esce solo un colpo di tosse.');
     const pr=Math.min(0.92,0.25+S.fama/80+S.ft/220+(S.abito?0.15:0)+(S.vassoio?0.2:0)+(S.corretti>=3?-0.2:0));S.vassoio=false;
     if(Math.random()<pr){n.follow=true;await say(['«Va bene, DINO. Ma solo un\'oretta.»','Lei ti segue. Portala all\'HOFBRÄUHAUS, al CHINESISCHER TURM, al CAFÉ DALLMAYR o all\'opera al NATIONALTHEATER.'],n.name)}
-    else{n.no=S.day;S.ft=Math.max(0,S.ft-15);await say(pick([['«Con te? Neanche se mi paghi il viaggio a Roma.»','Faccia tosta -15.'],['«Mi dispiace, sono fidanzata. Con uno che ha la Giulietta.»','Faccia tosta -15.'],['«Torna quando avrai un vestito decente.»','Faccia tosta -15.']]),n.name)}}
+    else{n.no=S.day;S.ft=Math.max(0,S.ft-15);await say(pick([['«{Nein, danke}. Mia madre non vuole italiani in casa.»','Faccia tosta -15.'],['«{Ich habe schon einen Freund}. Ha una Isetta e non parla mai.»','Faccia tosta -15.'],['«Torna quando parlerai tedesco come si deve. {Auf Wiedersehen}!»','Faccia tosta -15.']]),n.name)}}
    return}
   for(const k in POI)if(POI[k].x===S.p.x&&POI[k].z===S.p.z)return enter(k)}}
 
@@ -1105,7 +1105,7 @@ function render(dt){{const tt=performance.now()/300;for(const[m,n]of HEARTS){con
    beacon.position.set(tg.x+.5,4,tg.z+.5);beacon.material.opacity=0.25+0.15*Math.sin(performance.now()/250)}}
  renderer.render(scene,cam)}
 let last=performance.now();
-function frame(t){if(audioCtx)setMusic(CINE?'sigla':MGMUS?MGMUS:!$('#scopa').hidden||!$('#battle').hidden?'bar':S&&(SM||S.mission||S.hitch)?'missione':S&&S.inCar?'twist':(/Sera|Notte/.test(fascia(S.min))?'monacoNacht':'monaco'));const dt=Math.min(0.1,(t-last)/1000);last=t;try{ambTick(dt)}catch(e){}try{update(dt);render(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
+function frame(t){if(audioCtx)setMusic(CINE?'sigla':MGMUS?MGMUS:!$('#scopa').hidden||!$('#battle').hidden?'bar':S&&(SM||S.mission||S.hitch)?'missione':S&&S.inCar?'twist':(S&&/Sera|Notte/.test(fascia(S.min))?'monacoNacht':'monaco'));const dt=Math.min(0.1,(t-last)/1000);last=t;try{ambTick(dt)}catch(e){}try{update(dt);render(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
 
@@ -1134,8 +1134,10 @@ function mkVeh(col,w,d){const g=flat(carC(col),w,d);g.position.y=0.07;scene.add(
 function moveVeh(v,path,dt,loop){const[tx,tz]=path[v.i];const dx=tx-v.x,dz=tz-v.z,d=Math.hypot(dx,dz);if(d<0.15){if(v.i<path.length-1||loop)v.i=(v.i+1)%path.length;return d}
  const st=Math.min(d,v.sp*dt);v.x+=dx/d*st;v.z+=dz/d*st;v.ang=Math.atan2(-dx,-dz);v.g.position.set(v.x,0.07,v.z);v.g.rotation.y=v.ang;return d}
 let MENU_EXTRA=()=>[];
+// dopo Continua la storia salvata ha un tg copiato: lo ricollego al POI vero, così cono, mappa e confronti funzionano
+function relinkSM(sm){if(sm&&sm.tg){const ks=Object.keys(POI),k=ks.find(k=>POI[k].x===sm.tg.x&&POI[k].z===sm.tg.z)||ks.find(k=>POI[k].n===sm.tg.n);if(k)sm.tg=POI[k]}return sm||null}
 const ppos=()=>S.inCar?[S.car.x,S.car.z]:[P.fx,P.fz];
-const carName=()=>({giuliettina:'Giuliettina',ferrari:'Ferrari',cinquecento:'500 rossa'})[S&&S.auto]||'Seicentina';
+const carName=()=>({bmw:'BMW 700 Coupé',giuliettina:'Giuliettina'})[S&&S.auto]||'Maggiolino';
 function parkNear(q){const x0=Math.floor(q.x),z0=Math.floor(q.z);let best=null,bd=1e9;for(let dz=-6;dz<=6;dz++)for(let dx=-6;dx<=6;dx++){const x=x0+dx,z=z0+dz;if((dx===0&&dz===0)||!drivable(x,z))continue;const d=dx*dx+dz*dz;if(d<bd){bd=d;best=[x,z]}}if(best){S.car.x=best[0]+.5;S.car.z=best[1]+.5}}
 const near=(x,z,r)=>{const[a,b]=ppos();return Math.hypot(a-x,b-z)<r};
 const pb=(v,m)=>`<i class="pb"><i style="width:${Math.max(0,Math.min(100,v/m*100))}%"></i></i>`;
@@ -1936,7 +1938,7 @@ $('#bNew').onclick=async()=>{unlock();S=newState();let a1=null;try{a1=JSON.parse
  if(!S.nick){const n=await choose('A Pescara ti chiamavano...',['il Brillantina','il Fanfarone','il Vitellone']);S.nick=['il Brillantina','il Fanfarone','il Vitellone'][n].toUpperCase()}
  await say(['{Guten Tag}! {Fahrkarte}, bitte! ...Ach, Italiener. Weiter, weiter.','DINO non ha capito niente. Ma ha capito che deve andare avanti.','Il biglietto di Greta dice: «PENSION HUBER, Schwabing. A nord, oltre l\'Altstadtring. Segui la freccia!»']);
  SM={id:'zimmer',tg:POI.pension,txt:'Trova la PENSION HUBER a Schwabing, a nord della città vecchia'};SAVE()};
-$('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;SM=s._sm||null;S.hitch=null;startUI();dressDino();carSprite();say('Bentornato a Monaco, DINO.')};
+$('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;SM=relinkSM(s._sm);S.hitch=null;startUI();dressDino();carSprite();say('Bentornato a Monaco, DINO.')};
 document.fonts&&document.fonts.ready.then(()=>{});
 try{if(localStorage.getItem('dv-go2')){localStorage.removeItem('dv-go2');setTimeout(()=>$('#bNew').onclick(),300)}}catch(_){}
 try{applySettings()}catch(_){}
@@ -1944,7 +1946,7 @@ try{const SK={1:'dinovolante-proto-1',2:'dinovolante-atto2',3:'dinovolante-atto3
  const co=localStorage.getItem('dv-cont');if(co){localStorage.removeItem('dv-cont');if(+co===ACT&&LOAD())setTimeout(()=>$('#bCont').onclick(),300)}
  const box=$('#contOther');if(box)for(const n of[1,2,3]){if(n===ACT||!localStorage.getItem(SK[n]))continue;const bt=document.createElement('button');bt.textContent='Continua Atto '+n+' · '+NM[n];bt.onclick=()=>{try{localStorage.setItem('dv-cont',String(n))}catch(_){}location.href=FN[n]};box.appendChild(bt)}}catch(_){}
 try{const j=localStorage.getItem('dv-jump');if(j){localStorage.removeItem('dv-jump');setTimeout(()=>testRun(j),400)}}catch(_){}
-window.__dv={get mus(){return mus.cur},choose,say,sprachduell,spaziergang,bierdeckel,masskrug,asta,outrun,dogana,enter,get L(){return S.lire},get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5},get AMB(){return AMB},get mus(){return mus.cur},setMusic,walk:(x,z)=>walkable(x,z),joy:()=>({joyV,sd:stickDir(),hd:heldDir(),busy:busy(),moving:P.moving})};
+window.__dv={choose,say,sprachduell,spaziergang,bierdeckel,masskrug,asta,outrun,dogana,enter,get L(){return S.lire},get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5},get AMB(){return AMB},get mus(){return mus.cur},setMusic,walk:(x,z)=>walkable(x,z),joy:()=>({joyV,sd:stickDir(),hd:heldDir(),busy:busy(),moving:P.moving})};
 }
 </script>
 </body>
