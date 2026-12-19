@@ -98,7 +98,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle   # meno download da Maven Central (che a volte risponde 429)
       - run: npm ci --ignore-scripts
       - name: Pagine HD
         run: python3 tools/make_app.py && python3 tools/make_hd.py --app
@@ -119,6 +118,13 @@ jobs:
           rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher*.xml
           # schermo intero anche nella zona del foro della fotocamera (niente fascia bianca)
           cp hd/android/MainActivity.java "$(find android/app/src/main/java -name MainActivity.java | head -1)"
+      - name: Cache di Gradle (meno download da Maven Central, che a volte risponde 429)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-hd-${{ runner.os }}-v1
       - name: APK
         working-directory: android
         run: |
