@@ -91,6 +91,69 @@ HDX.safe('Pescara anni 80', () => {
     for (const b of hd.asseLotti || []) { const G = g((b.x0 + b.x1 + 1) / 2, (b.z0 + b.z1 + 1) / 2); G.quad([b.x0 + 0.05, 0.02, b.z0 + 0.05], [b.x0 + 0.05, 0.02, b.z1 + 0.95], [b.x1 + 0.95, 0.02, b.z1 + 0.95], [b.x1 + 0.95, 0.02, b.z0 + 0.05], [0, 1, 0], [0, 0, 1, 1], rgb(C('#8f8a80'))); }
   });
 
+  /* ============================ PORTO CANALE E MARINA DI PESCARA ============================ */
+  hd.safe('Porto canale', () => {
+    if (typeof PORTO_BARCHE === 'undefined' && typeof MARINA_BARCHE === 'undefined') return;
+    { const k = []; scene.traverse(o => { if (o.userData && o.userData.porto) k.push(o); }); for (const o of k) if (o.parent) o.parent.remove(o); } // via le barchette semplici del gioco base
+    const rng = hd.rng(1988), up = [0, 1, 0];
+    // banchine: bitte sul bordo dell'acqua, cassette del pesce, reti
+    const bitta = new THREE.CylinderGeometry(0.045, 0.06, 0.16, 8), cassa = new THREE.BoxGeometry(0.2, 0.08, 0.14), rete = new THREE.SphereGeometry(0.2, 8, 5);
+    const isW = (x, z) => typeof T === 'function' && 'VS'.includes(T(Math.floor(x), Math.floor(z)));
+    for (const [x0, z0, x1, z1] of (typeof PORTO_BANCHINE !== 'undefined' ? PORTO_BANCHINE : [])) {
+      for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) {
+        const G = g(x + 0.5, z + 0.5);
+        for (const [dx, dz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) if (isW(x + dx, z + dz)) {
+          const bx = x + 0.5 + dx * 0.42, bz = z + 0.5 + dz * 0.42;
+          if ((x + z) % 2 === 0) G.add(bitta, hd.mtx(bx, 0.1, bz), C('#2d2f33'));
+          G.quad([x + (dx > 0 ? 0.92 : dx < 0 ? 0 : 0), 0.035, z + (dz > 0 ? 0.92 : 0)], [x + (dx > 0 ? 0.92 : dx < 0 ? 0 : 0), 0.035, z + (dz > 0 ? 1 : dz < 0 ? 0.08 : 1)], [x + (dx < 0 ? 0.08 : 1), 0.035, z + (dz > 0 ? 1 : dz < 0 ? 0.08 : 1)], [x + (dx < 0 ? 0.08 : 1), 0.035, z + (dz > 0 ? 0.92 : 0)], up, [0, 0, 1, 1], rgb(C('#e6c84a'))); // bordo giallo
+        }
+        if (rng() < 0.35) { const cx = x + 0.3 + rng() * 0.4, cz = z + 0.3 + rng() * 0.4; for (let k = 0; k < 2 + Math.floor(rng() * 3); k++) G.add(cassa, hd.mtx(cx, 0.06 + k * 0.08, cz, 0, rng() * 0.3, 0), C(['#3a7cc0', '#e9e4d6', '#d9443a'][k % 3])); }
+        if (rng() < 0.25) G.add(rete, hd.mtx(x + 0.3 + rng() * 0.4, 0.05, z + 0.3 + rng() * 0.4, 0, 0, 0, 1, 0.35, 1), C(rng() < 0.5 ? '#2f7d6b' : '#c0503a'));
+      }
+    }
+    // pontili della marina: tavolato di legno e pali
+    const palo = new THREE.CylinderGeometry(0.035, 0.035, 0.4, 6);
+    for (const [x0, z0, x1, z1] of (typeof MARINA_PONTILI !== 'undefined' ? MARINA_PONTILI : [])) {
+      const G = g((x0 + x1 + 1) / 2, (z0 + z1 + 1) / 2), X0 = x0 + 0.18, X1 = x1 + 0.82, Z0 = z0, Z1 = z1 + 1;
+      for (let z = Z0; z < Z1 - 0.01; z += 0.12) G.quad([X0, 0.07, z], [X0, 0.07, z + 0.1], [X1, 0.07, z + 0.1], [X1, 0.07, z], up, [0, 0, 1, 1], rgb(C((Math.round(z * 8) % 2) ? '#a77a4c' : '#9a6e42')));
+      for (let z = Z0 + 0.2; z < Z1; z += 0.6) for (const x of [X0, X1]) G.add(palo, hd.mtx(x, 0.02, z), C('#6b4a2c'));
+    }
+    // barche: ogni barca è un gruppo a sé, così ondeggia
+    const boats = [], boatMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, side: THREE.DoubleSide });
+    const mk = (x, z, a, tipo) => {
+      const gb = new hd.GB({ color: true }), r = hd.rng(Math.round(x * 31 + z * 17));
+      const L = tipo === 'pesca' ? 1.05 : tipo === 'vela' ? 0.95 : 0.8, B = tipo === 'pesca' ? 0.36 : 0.3, Hh = 0.16;
+      const hull = tipo === 'pesca' ? (r() < 0.5 ? '#2e5f9e' : '#f0ece2') : '#f4f2ee', stripe = tipo === 'pesca' ? '#c0392b' : tipo === 'vela' ? '#1e4f8a' : '#2a8fb0';
+      // scafo: fondo stretto, prua a punta
+      const P = [[-L / 2, -B / 2], [L * 0.22, -B / 2], [L / 2, 0], [L * 0.22, B / 2], [-L / 2, B / 2]];
+      const top = P.map(([u, v]) => [u, Hh, v]), bot = P.map(([u, v]) => [u * 0.9, 0, v * 0.55]);
+      for (let i = 0; i < P.length; i++) { const j = (i + 1) % P.length, n = [P[i][1] + P[j][1], 0, -(P[i][0] + P[j][0])]; gb.quad(bot[i], bot[j], top[j], top[i], (() => { const ex = top[j][0] - top[i][0], ez = top[j][2] - top[i][2]; const l = Math.hypot(ex, ez) || 1; return [ez / l, 0, -ex / l]; })(), [0, 0, 1, 1], rgb(C(hull))); void n; }
+      gb.tri(top[0], top[1], top[4], up, [0, 0], [1, 0], [0, 1], rgb(C(tipo === 'pesca' ? '#8a6a46' : '#d8cbb0'))); gb.tri(top[1], top[3], top[4], up, [0, 0], [1, 0], [0, 1], rgb(C(tipo === 'pesca' ? '#8a6a46' : '#d8cbb0'))); gb.tri(top[1], top[2], top[3], up, [0, 0], [1, 0], [0, 1], rgb(C(tipo === 'pesca' ? '#8a6a46' : '#d8cbb0')));
+      gb.box(-L / 2 + 0.02, Hh - 0.04, -B / 2 - 0.005, L * 0.22, Hh - 0.01, B / 2 + 0.005, rgb(C(stripe)));
+      if (tipo === 'pesca') {
+        gb.box(-L * 0.32, Hh, -B * 0.32, -L * 0.05, Hh + 0.2, B * 0.32, rgb(C('#f2efe6')));      // timoniera
+        gb.box(-L * 0.33, Hh + 0.2, -B * 0.35, -L * 0.04, Hh + 0.23, B * 0.35, rgb(C('#c0392b')));
+        gb.box(-L * 0.3, Hh + 0.1, -B * 0.33, -L * 0.07, Hh + 0.16, -B * 0.31, rgb(C('#2b3440')));
+        gb.add(new THREE.CylinderGeometry(0.012, 0.015, 0.7, 5), hd.mtx(L * 0.12, Hh + 0.35, 0), rgb(C('#5a4a3a')));   // albero
+        gb.add(new THREE.CylinderGeometry(0.008, 0.008, 0.6, 4), hd.mtx(L * 0.12, Hh + 0.45, 0, 0, 0, 1.1), rgb(C('#5a4a3a'))); // picco
+        gb.add(new THREE.SphereGeometry(0.12, 6, 4), hd.mtx(L * 0.25, Hh + 0.03, 0, 0, 0, 0, 1.2, 0.4, 1), rgb(C('#2f7d6b'))); // reti
+      } else if (tipo === 'vela') {
+        gb.box(-L * 0.3, Hh, -B * 0.25, L * 0.05, Hh + 0.08, B * 0.25, rgb(C('#f4f2ee')));
+        gb.add(new THREE.CylinderGeometry(0.01, 0.012, 1.7, 5), hd.mtx(L * 0.05, Hh + 0.85, 0), rgb(C('#cfd3d6')));     // albero
+        gb.add(new THREE.CylinderGeometry(0.035, 0.035, L * 0.6, 6), hd.mtx(-L * 0.2, Hh + 0.2, 0, 0, 0, Math.PI / 2), rgb(C(r() < 0.5 ? '#1e4f8a' : '#f2efe6'))); // vela avvolta sul boma
+      } else {
+        gb.box(-L * 0.2, Hh, -B * 0.32, L * 0.12, Hh + 0.09, B * 0.32, rgb(C('#f4f2ee')));
+        gb.box(L * 0.05, Hh + 0.04, -B * 0.3, L * 0.14, Hh + 0.12, B * 0.3, rgb(C('#2b3440')));       // parabrezza
+      }
+      const m = new THREE.Mesh(gb.geometry(), boatMat);
+      m.castShadow = true; m.receiveShadow = true; m.userData.hd = 1; m.position.set(x, 0.0, z); m.rotation.y = -a; scene.add(m);
+      boats.push({ m, ph: r() * 6.28, y0: 0.0 });
+    };
+    for (const b of (typeof PORTO_BARCHE !== 'undefined' ? PORTO_BARCHE : [])) mk(b[0], b[1], b[2], 'pesca');
+    for (const b of (typeof MARINA_BARCHE !== 'undefined' ? MARINA_BARCHE : [])) mk(b[0], b[1], b[2], b[3] ? 'vela' : 'motoscafo');
+    hd.onTick(() => { const t = hd.t; for (const b of boats) { b.m.position.y = b.y0 + Math.sin(t * 1.3 + b.ph) * 0.02; b.m.rotation.x = Math.sin(t * 1.1 + b.ph) * 0.03; b.m.rotation.z = Math.cos(t * 0.9 + b.ph) * 0.025; } });
+  });
+
   /* ============================ USCITA PER FRANCAVILLA ============================ */
   hd.safe('Francavilla', () => {
     if (typeof POI === 'undefined' || !POI.villa) return;
