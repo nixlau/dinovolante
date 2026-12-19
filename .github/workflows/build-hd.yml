@@ -29,21 +29,33 @@ jobs:
       - name: Unisci l'ultima versione di main
         run: git -c user.name="Dino Volante HD" -c user.email="hd@dinovolante.invalid" merge --no-edit origin/main
       - id: v
-        run: echo "tag=hd-v$(node -p "require('./package.json').version")-b${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "tag=hd-v$(node -p "require('./package.json').version")-b${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "ver=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      # le release HD sono quelle da dare ai betatester: titolo ben visibile e segnate come "Latest"
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.v.outputs.tag }}
-          name: Dino Volante HD ${{ steps.v.outputs.tag }}
+          name: "⭐ DINO VOLANTE HD ${{ steps.v.outputs.ver }} · build ${{ github.run_number }} — QUESTA È DA SCARICARE"
           target_commitish: ${{ github.sha }}
-          prerelease: true
-          make_latest: false
+          prerelease: false
+          make_latest: true
           body: |
-            Dino Volante HD — la versione con la grafica pesante (ramo hd, aggiornata con l'ultima versione del gioco base).
-            - Windows: DinoVolante-HD-Setup (installer) o DinoVolante-HD-Portable (senza installazione)
-            - macOS: DinoVolante-HD-…-universal.dmg (Intel e Apple Silicon)
-            - Android: DinoVolante-HD-….apk (solo orizzontale)
-            Qualità grafica: F9 (o il bottone sulla schermata del titolo, o il menu FREGHETE). Contatore FPS: tasto P.
-            Si installa accanto al gioco normale: i salvataggi delle due app sono separati.
+            ## ⭐ Versione HD per i betatester — scarica questa
+
+            | Dove | File |
+            |---|---|
+            | **Android** | [DinoVolante-${{ steps.v.outputs.tag }}.apk](https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}/DinoVolante-${{ steps.v.outputs.tag }}.apk) |
+            | **Windows (da installare)** | [DinoVolante-HD-Setup-${{ steps.v.outputs.ver }}.exe](https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}/DinoVolante-HD-Setup-${{ steps.v.outputs.ver }}.exe) |
+            | **Windows (senza installare)** | [DinoVolante-HD-Portable-${{ steps.v.outputs.ver }}.exe](https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}/DinoVolante-HD-Portable-${{ steps.v.outputs.ver }}.exe) |
+
+            I file compaiono qui sotto in **Assets** pochi minuti dopo la pubblicazione (Windows e Android si costruiscono in parallelo).
+
+            - Grafica: Impostazioni → Grafica (Ultra / Alta / Media), oppure F9. Contatore FPS: tasto P.
+            - Windows può mostrare "PC protetto da Windows": *Ulteriori informazioni* → *Esegui comunque*.
+            - Si installa accanto al gioco normale: i salvataggi delle due app sono separati.
+
+            _Versione HD del gioco base ${{ steps.v.outputs.ver }} (ramo hd, build ${{ github.run_number }})._
 
   windows:
     needs: prepare
