@@ -242,7 +242,7 @@ HDX.safe('palazzi', () => {
   const cellUV = (col, row) => [col / NC + inset, 1 - (row + 1) / NR + insetV, (col + 1) / NC - inset, 1 - row / NR - insetV];
   const BAL = [], AWN = [], DET = { tank: [], chim: [], ant: [], cloth: [], pot: [], torr: [] };
   const labeled = [];
-  const LM = new Set(ACT === 2 ? ['frauenkirche', 'hofbrau', 'oper'] : ['cetteo', 'pomponi', 'orum', 'chiesa', 'comune', 'provincia']);
+  const LM = new Set(ACT === 2 ? ['frauenkirche', 'hofbrau', 'oper'] : ['cetteo', 'pomponi', 'orum', 'chiesa', 'comune', 'provincia', 'baretto']);
   hd.landmarks = [];
   const lin = (r, gg, b) => new THREE.Color(r, gg, b);
   const tintOf = (b, i) => { const c = PALL[b.col % PALL.length].clone(), r = hd.rng(i * 31 + 7); const k = 0.9 + r() * 0.16; c.multiplyScalar(k); c.r *= 0.97 + r() * 0.06; c.b *= 0.96 + r() * 0.06; return c; };

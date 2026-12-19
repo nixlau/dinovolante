@@ -208,6 +208,7 @@ HDX.safe('suolo', () => {
         float hdRiver = 0.0, hdD = 0.0;
         vec2 hdM = vHdXZ / uMap;
         if ( vHdXZ.x >= uMap.x ) {
+          ${ACT === 2 ? 'discard; // Monaco non ha il mare: oltre il bordo est solo prati' : ''}
           hdD = texture2D( tDist, vec2( ( uMap.x - 0.5 ) / uMap.x, clamp( hdM.y, 0.0, 1.0 ) ) ).r * 12.0 + ( vHdXZ.x - uMap.x );
         } else {
           vec2 hdTc = ( floor( vec2( clamp( vHdXZ.x, 0.0, uMap.x - 1.0 ), clamp( vHdXZ.y, 0.0, uMap.y - 1.0 ) ) ) + 0.5 ) / uMap;
