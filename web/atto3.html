@@ -281,7 +281,7 @@ const SPECIAL=[
  {id:'officina',n:'OFFICINA',r:[10,39,13,43],fl:2,col:3},
  {id:'falegnameria',n:'FALEGNAMERIA',r:[0,59,1,63],fl:2,col:5}];
 const POI={
- bar:{n:'BAR CORSO',x:20,z:35},shop:{n:'CONFEZIONI DI CENSO',x:17,z:52},chiesa:{n:'CHIESA DEL SACRO CUORE',x:18.5,z:24.5},
+ bar:{n:'BAR CORSO',x:20,z:35},shop:{n:'CONFEZIONI DI CENSO',x:17,z:52},chiesa:{n:'CHIESA DEL SACRO CUORE',x:18,z:24},
  casa:{n:'CASA DI DINO',x:43,z:45},stazione:{n:'STAZIONE',x:11,z:32},ciampoli:{n:'MERCERIA CIAMPOLI',x:17,z:95},
  lina:{n:'BOUTIQUE LINA',x:37,z:7},diblasio:{n:'CALZATURE DI BLASIO',x:14,z:111},
  pomponi:{n:'TEATRO POMPONI',x:41,z:35},cetteo:{n:'DUOMO DI SAN CETTEO',x:17,z:104},astoria:{n:'AMERICAN GRAN BAR ASTORIA',x:14,z:118},
@@ -312,6 +312,12 @@ for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(G[z][x]!=='K'||as.has(z*W+x))continu
   sz=ez+1}}
 }}
 {const q=POI.orum,seen=new Map(),Q=[[q.x,q.z]];seen.set(q.z*W+q.x,-1);let end=null;
+ while(Q.length){const[x,z]=Q.shift();const t=T(x,z);if((t==='R'||t==='W')&&!(x===q.x&&z===q.z)){end=[x,z];break}
+  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,nz=z+b,k=nz*W+nx;if(seen.has(k))continue;const tt=T(nx,nz);if(tt==='G'||tt==='F'||tt==='R'||tt==='W'||tt==='P'){seen.set(k,z*W+x);Q.push([nx,nz])}}}
+ if(end){let k=end[1]*W+end[0];while(k!==-1&&k!=null){const x=k%W,z=Math.floor(k/W);if(G[z][x]==='G'||G[z][x]==='F'){G[z][x]='P';for(const[a,b]of[[1,0],[0,1]])if(G[z+b]&&G[z+b][x+a]==='G')G[z+b][x+a]='P'}k=seen.get(k)}}
+ for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++)if(G[q.z+dz]&&G[q.z+dz][q.x+dx]==='G')G[q.z+dz][q.x+dx]='P'}
+// ogni luogo deve essere raggiungibile a piedi: da ogni POI si traccia un vialetto (P) fino alla strada più vicina attraverso prati e parchi, dove poi non crescono alberi
+for(const q of Object.values(POI)){const seen=new Map(),Q=[[q.x,q.z]];seen.set(q.z*W+q.x,-1);let end=null;
  while(Q.length){const[x,z]=Q.shift();const t=T(x,z);if((t==='R'||t==='W')&&!(x===q.x&&z===q.z)){end=[x,z];break}
   for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+a,nz=z+b,k=nz*W+nx;if(seen.has(k))continue;const tt=T(nx,nz);if(tt==='G'||tt==='F'||tt==='R'||tt==='W'||tt==='P'){seen.set(k,z*W+x);Q.push([nx,nz])}}}
  if(end){let k=end[1]*W+end[0];while(k!==-1&&k!=null){const x=k%W,z=Math.floor(k/W);if(G[z][x]==='G'||G[z][x]==='F'){G[z][x]='P';for(const[a,b]of[[1,0],[0,1]])if(G[z+b]&&G[z+b][x+a]==='G')G[z+b][x+a]='P'}k=seen.get(k)}}
