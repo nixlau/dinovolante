@@ -671,7 +671,7 @@ function stickArrows(){return SET.pad==='stick'&&!(S&&S.inCar&&(driveMode||'clas
 let wheelRot=0,wheelTouch=false,joyV={x:0,y:0,m:0},revT=0;
 const DKEY='dinovolante-guida';
 /* impostazioni: qualità, volumi, suggerimenti (salvate a parte, valgono per tutti gli atti) */
-const SETKEY='dinovolante-impostazioni';const SET={mv:1,sv:1,hints:'auto',pad:'croce',float:1};try{Object.assign(SET,JSON.parse(localStorage.getItem(SETKEY))||{})}catch(e){}
+const SETKEY='dinovolante-impostazioni';const SET={mv:1,sv:1,hints:'auto',pad:'stick',float:1,v:2};try{const sv=JSON.parse(localStorage.getItem(SETKEY))||{};if(!(sv.v>=2)){sv.pad='stick';sv.float=1;sv.v=2}Object.assign(SET,sv)}catch(e){} // dalla v0.8.17 lo stick è il comando predefinito su telefono, anche a piedi
 let SFXBUS=null;function sfxOut(){if(!SFXBUS){SFXBUS=audioCtx.createGain();SFXBUS.gain.value=SET.sv;SFXBUS.connect(audioCtx.destination)}return SFXBUS}
 function applySettings(){try{localStorage.setItem(SETKEY,JSON.stringify(SET))}catch(e){}if(musGain)musGain.gain.value=musicOn?0.7*SET.mv:0;if(SFXBUS)SFXBUS.gain.value=SET.sv}let driveMode=null;try{driveMode=localStorage.getItem(DKEY)}catch(e){}
 const heldBtn=b=>b==='A'?(keys.z||keys.enter||keys[' ']||touchBtn.A):(keys.x||touchBtn.B);
