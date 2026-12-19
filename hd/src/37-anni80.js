@@ -18,8 +18,7 @@ HDX.safe('Pescara anni 80', () => {
     if (typeof ASSE_VIADOTTO === 'undefined' || !Array.isArray(ASSE_VIADOTTO) || ASSE_VIADOTTO.length < 2) return;
     { const k = []; scene.traverse(o => { if (o.userData && (o.userData.asse || o.userData.asseBase)) k.push(o); }); for (const o of k) o.parent.remove(o); }
     const P = ASSE_VIADOTTO.map(([x, z]) => [x + 0.5, z + 0.5]);
-    // la rampa parte dall'inizio della stradina dell'imbocco (se c'è) e sale verso il punto d'ingresso
-    { const [sx, sz] = ASSE_VIADOTTO[0]; let e = sx; while (e - sx < 4 && typeof T === 'function' && T(e + 1, sz) === 'R' && T(e + 2, sz) === 'R') e++; if (e > sx) P.unshift([e + 0.5, sz + 0.5]); }
+    // la rampa parte dall'imbocco e sale verso ovest: la stradina resta libera, la macchina si ferma ai piedi della rampa
     const HD_ = 1.75, RAMP = 2.4, WD = 0.85, TH = 0.28;          // altezza dell'impalcato, lunghezza della rampa, mezza larghezza, spessore
     const CONC = rgb(C('#b9b4aa')), CONC2 = rgb(C('#a39e94')), ASPH = rgb(C('#3b3d41')), LINE = rgb(C('#e9e6dc')), RAIL = rgb(C('#9aa3a8'));
     // campiona il percorso ogni 0.5

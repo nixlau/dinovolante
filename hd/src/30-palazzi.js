@@ -274,10 +274,14 @@ HDX.safe('palazzi', () => {
     }
     return false;
   };
-  hd.asseLotti = [];
+  // i lotti liberi si decidono prima: così i palazzi accanto disegnano la parete che dà sul lotto, e la sagoma
+  // di Dino (o della macchina) non scatta per palazzi che non ci sono più
+  hd.asseLotti = BUILD.filter(b => !b.id && nearAsse(b));
+  const lotti = new Set(hd.asseLotti);
+  for (const b of hd.asseLotti) for (let z = b.z0; z <= b.z1; z++) for (let x = b.x0; x <= b.x1; x++) if (x >= 0 && z >= 0 && x < W && z < H) { bid[z * W + x] = -1; bht[z * W + x] = 0; }
   BUILD.forEach((b, i) => {
     if (b.id === 'stadio') return;
-    if (!b.id && nearAsse(b)) { hd.asseLotti.push(b); return; }
+    if (lotti.has(b)) return;
     if (b.id && LM.has(b.id)) { hd.landmarks.push({ b, i, tc: (() => { const t = tintOf(b, i); return [t.r, t.g, t.b]; })() }); return; }
     ({ fac, trim, roof, terr } = gbs((b.x0 + b.x1 + 1) / 2, (b.z0 + b.z1 + 1) / 2));
     const r = hd.rng(i * 7919 + 13), w = b.x1 - b.x0 + 1, d = b.z1 - b.z0 + 1, h = b.fl * FL, tint = tintOf(b, i), tc = [tint.r, tint.g, tint.b];
