@@ -154,6 +154,50 @@ HDX.safe('Pescara anni 80', () => {
     hd.onTick(() => { const t = hd.t; for (const b of boats) { b.m.position.y = b.y0 + Math.sin(t * 1.3 + b.ph) * 0.02; b.m.rotation.x = Math.sin(t * 1.1 + b.ph) * 0.03; b.m.rotation.z = Math.cos(t * 0.9 + b.ph) * 0.025; } });
   });
 
+  /* ============================ 1988: FERROVIA SUL VIADOTTO E PESCARA CENTRALE NUOVA ============================ */
+  // il gioco base accende VIADOTTO_FS e NUOVA_STAZIONE (userData.fs=1) da gennaio 1988 e manda l'evento 'dv-1988':
+  // la HD aggiunge la linea aerea, i lampioni sul piazzale, le vetrate a montanti e le luci della sera
+  hd.safe('Stazione 1988', () => {
+    if (typeof VIADOTTO_FS === 'undefined' || typeof NUOVA_STAZIONE === 'undefined') return;
+    const extra = new THREE.Group(); extra.visible = false; extra.userData.hd = 1; scene.add(extra);
+    const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.6 }, o || {}));
+    const ferro = M(0x5b6066, { metalness: 0.6, roughness: 0.4 }), filo = M(0x222222), cem = M(0xc9c3b8);
+    const xv = VIADOTTO_FS.position.x, zc = (typeof FS_Z !== 'undefined' ? FS_Z : 38) + 0.5;
+    // pali della linea aerea a portale, ogni 3 unità, e i fili
+    const L0 = -60, L1 = H + 60;
+    const palo = new THREE.BoxGeometry(0.08, 1.3, 0.08), trave = new THREE.BoxGeometry(2.3, 0.07, 0.07);
+    for (let z = L0 + 1.5; z < L1; z += 3) {
+      for (const dx of [-1.05, 1.05]) { const m = new THREE.Mesh(palo, ferro); m.position.set(xv + dx, 3.15, z); extra.add(m); }
+      const t = new THREE.Mesh(trave, ferro); t.position.set(xv, 3.78, z); extra.add(t);
+    }
+    for (const dx of [-0.42, 0.42]) { const w = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.015, L1 - L0), filo); w.position.set(xv + dx, 3.62, (L0 + L1) / 2); extra.add(w); }
+    // vetrate dell'atrio: montanti e traversi scuri sul vetro, luce calda dentro la sera
+    const mont = new THREE.BoxGeometry(0.05, 3, 0.05), trav = new THREE.BoxGeometry(0.05, 0.05, 12);
+    for (let dz = -5.8; dz <= 5.8; dz += 0.8) { const m = new THREE.Mesh(mont, ferro); m.position.set(-5.4 + 2.62, 1.5, zc + dz); extra.add(m); }
+    for (const y of [0.9, 1.9, 2.8]) { const m = new THREE.Mesh(trav, ferro); m.position.set(-5.4 + 2.62, y, zc); extra.add(m); }
+    const glow = new THREE.Mesh(new THREE.BoxGeometry(4.9, 2.7, 11.6), new THREE.MeshBasicMaterial({ color: 0xffd9a0, transparent: true, opacity: 0 })); glow.position.set(-5.4, 1.4, zc); extra.add(glow);
+    // piazzale davanti alla stazione: lampioni alti
+    const pl = new THREE.CylinderGeometry(0.04, 0.05, 2.2, 6), lamp = new THREE.SphereGeometry(0.12, 8, 6), lmat = new THREE.MeshStandardMaterial({ color: 0xfff1d0, emissive: 0xffc070, emissiveIntensity: 0 });
+    for (let dz = -6; dz <= 6; dz += 4) { const p = new THREE.Mesh(pl, ferro); p.position.set(1.2, 1.1, zc + dz); extra.add(p); const l = new THREE.Mesh(lamp, lmat); l.position.set(1.2, 2.25, zc + dz); extra.add(l); }
+    // la scritta sul tetto: nella base è un materiale che brilla di notte e taglia le lettere ai lati
+    NUOVA_STAZIONE.traverse(o => {
+      if (!o.isMesh || !o.material || !o.material.isMeshBasicMaterial || !o.material.map) return;
+      const c = hd.canvas(1024, 256), q = c.getContext('2d');
+      q.fillStyle = '#d9d4ca'; q.fillRect(0, 0, 1024, 256);
+      q.fillStyle = '#1d3f8a'; q.textAlign = 'center'; q.textBaseline = 'middle';
+      let f = 120; do { q.font = `bold ${f}px sans-serif`; f -= 4; } while (q.measureText('PESCARA CENTRALE').width > 940 && f > 40);
+      q.fillText('PESCARA CENTRALE', 512, 132);
+      o.material = new THREE.MeshStandardMaterial({ map: hd.texture(c), roughness: 0.85 });
+    });
+    extra.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    hd.onTick(() => {
+      extra.visible = VIADOTTO_FS.visible;
+      if (!extra.visible) return;
+      lmat.emissiveIntensity = hd.night * 3; glow.material.opacity = hd.night * 0.35;
+    });
+    addEventListener('dv-1988', () => { extra.visible = true; });
+  });
+
   /* ============================ USCITA PER FRANCAVILLA ============================ */
   hd.safe('Francavilla', () => {
     if (typeof POI === 'undefined' || !POI.villa) return;
