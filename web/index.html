@@ -236,7 +236,9 @@ const SPECIAL=[
  {id:'stazione',n:'STAZIONE',r:[9,25,13,30],fl:2,col:3},
  {id:'bar',n:'BAR CORSO',r:[19,32,21,34],fl:3,col:0},
  {id:'shop',n:'DI CENSO',r:[18,51,20,53],fl:3,col:1},
- {id:'chiesa',n:'CHIESA',r:[26,23,30,26],fl:6,col:2},
+ {id:'chiesa',n:'SACRO CUORE',r:[19,23,22,26],fl:5,col:2},
+ {id:'comune',n:'COMUNE',r:[17,79,22,84],fl:4,col:3},
+ {id:'provincia',n:'PROVINCIA',r:[12,79,14,83],fl:4,col:4},
  {id:'casa',n:'CASA DINO',r:[40,44,42,47],fl:4,col:4},
  {id:'ciampoli',n:'CIAMPOLI',r:[18,94,20,96],fl:2,col:5},
  {id:'lina',n:'LINA',r:[35,5,36,9],fl:3,col:0},
@@ -255,17 +257,18 @@ const SPECIAL=[
  {id:'officina',n:'OFFICINA',r:[10,39,13,43],fl:2,col:3},
  {id:'falegnameria',n:'FALEGNAMERIA',r:[0,59,1,63],fl:2,col:5}];
 const POI={
- bar:{n:'BAR CORSO',x:20,z:35},shop:{n:'CONFEZIONI DI CENSO',x:17,z:52},chiesa:{n:'CHIESA',x:28,z:27},
+ bar:{n:'BAR CORSO',x:20,z:35},shop:{n:'CONFEZIONI DI CENSO',x:17,z:52},chiesa:{n:'CHIESA DEL SACRO CUORE',x:18.5,z:24.5},
  casa:{n:'CASA DI DINO',x:43,z:45},stazione:{n:'STAZIONE',x:11,z:32},ciampoli:{n:'MERCERIA CIAMPOLI',x:17,z:95},
  lina:{n:'BOUTIQUE LINA',x:37,z:7},diblasio:{n:'CALZATURE DI BLASIO',x:14,z:111},
  pomponi:{n:'TEATRO POMPONI',x:41,z:35},cetteo:{n:'DUOMO DI SAN CETTEO',x:17,z:104},astoria:{n:'AMERICAN GRAN BAR ASTORIA',x:14,z:118},
  trabocco:{n:'TRABOCCO',x:53,z:89},magazzino:{n:'MAGAZZINO SUL LUNGOFIUME',x:41,z:89},
  superior:{n:'CINEMA E CAFFÈ SUPERIOR',x:28,z:35},campione:{n:'PASTICCERIA CAMPIONE',x:27,z:38},albatro:{n:'BAGNI ALBATRO',x:47,z:29},
  florida:{n:'PARCO FLORIDA',x:35,z:24},deriseis:{n:'VILLA DE RISEIS',x:28,z:74},locanda:{n:'LOCANDA DELLA STAZIONE',x:14,z:16,lock:()=>!S||!S.ruggUmil},officina:{n:'OFFICINA MECCANICA',x:14,z:41},falegnameria:{n:'FALEGNAMERIA DI VINCENZO',x:2,z:61,lock:()=>!S||S.story<1},stadio:{n:'STADIO ADRIATICO',x:26,z:151},orum:{n:'DISTILLERIA ORUM',x:39,z:144},vate:{n:'CASA NATALE DEL VATE',x:14,z:95}};
-const STREETS=[['CORSO UMBERTO I',30,36.5,'h'],['CORSO UMBERTO I',40,36.5,'h'],['CORSO V. EMANUELE',15.5,8,'v'],['CORSO V. EMANUELE',15.5,64,'v'],['VIA D\'ANNUNZIO',15.5,118,'v'],['VIALE MARCONI',32.5,112,'v'],['PIAZZA I MAGGIO',41,39.5,'h'],['VIA TERAMO',26,56.5,'h'],['VIA N. FABRIZI',32.5,30,'v'],['VIA N. FABRIZI',32.5,62,'v'],['LUNGOMARE',44.5,20,'v'],['LUNGOMARE',44.5,62,'v'],['VIALE BOVIO',30,11.5,'h'],['PIAZZA SALOTTO',20.5,43,'h'],['VIALE V. PEPE',27,136.5,'h'],['VIA VESPUCCI',36,112,'d'],['VIA CHIETI',24,71,'h'],['VIA TRENTO',35,42,'h'],['VIA FIRENZE',24,16,'v'],['VIA CARDUCCI',38,60,'v'],['LUNGOMARE C. COLOMBO',49.5,120,'v'],['VIA PAOLUCCI',22,84,'h'],['MOLO NORD',55,91.5,'h'],['PARCO FLORIDA',35.5,21.4,'h'],['VILLA DE RISEIS',28,72.5,'h'],['PINETA',45,147,'h']];
+const STREETS=[['CORSO UMBERTO I',30,36.5,'h'],['CORSO UMBERTO I',40,36.5,'h'],['CORSO V. EMANUELE',15.5,8,'v'],['CORSO V. EMANUELE',15.5,64,'v'],['VIA D\'ANNUNZIO',15.5,118,'v'],['VIALE MARCONI',32.5,112,'v'],['PIAZZA I MAGGIO',41,39.5,'h'],['VIA TERAMO',26,56.5,'h'],['VIA N. FABRIZI',32.5,30,'v'],['VIA N. FABRIZI',32.5,62,'v'],['LUNGOMARE',44.5,20,'v'],['LUNGOMARE',44.5,62,'v'],['VIALE BOVIO',30,11.5,'h'],['PIAZZA SALOTTO',20.5,43,'h'],['VIALE V. PEPE',27,136.5,'h'],['VIA VESPUCCI',36,112,'d'],['VIA CHIETI',24,71,'h'],['VIA TRENTO',35,42,'h'],['VIA FIRENZE',24,16,'v'],['VIA CARDUCCI',38,60,'v'],['LUNGOMARE C. COLOMBO',49.5,120,'v'],['VIA PAOLUCCI',22,84,'h'],['MOLO NORD',55,91.5,'h'],['PARCO FLORIDA',35.5,21.4,'h'],['VILLA DE RISEIS',28,72.5,'h'],['PINETA',45,147,'h'],['P.ZA SACRO CUORE',18.4,24.5,'v'],['PIAZZA ITALIA',15.5,81.5,'v']];
 for(const sp of SPECIAL){const[a,b,c,e]=sp.r;sp.r=[MX(a),MZ(b),MXE(c),MZE(e)]}
 for(const k in POI){POI[k].x=MX(POI[k].x);POI[k].z=MZ(POI[k].z)}
 for(const st of STREETS){st[1]=MX(st[1]);st[2]=MZ(st[2])}
+fill(19,26,21,34,'P'); // Piazza Sacro Cuore, davanti alla chiesa (verso la stazione)
 const BUILD=[];
 {const as=new Set();
 for(const s of SPECIAL){const[x0,z0,x1,z1]=s.r;for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){G[z][x]='K';as.add(z*W+x)}BUILD.push({x0,z0,x1,z1,fl:s.fl,col:s.col,label:s.n,id:s.id})}
@@ -1358,7 +1361,7 @@ function showControls(){return new Promise(r=>{const el=$('#ctrl');el.hidden=fal
 /* ================= MAPPA DELLA CITTÀ ================= */
 const MPX=10;let mapBase=null,mapS=6,mapCX=0,mapCZ=0,mapRAF=0;
 const PCAT={bar:'bar',superior:'bar',astoria:'bar',campione:'bar',pomponi:'svago',florida:'svago',deriseis:'svago',locanda:'svago',officina:'lavoro',falegnameria:'lavoro',stadio:'svago',albatro:'svago',trabocco:'svago',orum:'svago',chiesa:'chiesa',cetteo:'chiesa',vate:'svago',shop:'lavoro',ciampoli:'lavoro',lina:'lavoro',diblasio:'lavoro',casa:'casa',stazione:'svago',magazzino:'nulla'};
-const MAPN={bar:'Bar Corso',superior:'Cinema Superior',astoria:'Bar Astoria',campione:'Pasticceria Campione',pomponi:'Teatro Pomponi',florida:'Parco Florida',deriseis:'Villa De Riseis',locanda:'Locanda della Stazione',officina:'Officina',falegnameria:'Falegnameria di Vincenzo',stadio:'Stadio Adriatico',albatro:'Bagni Albatro',trabocco:'Trabocchi',orum:'Distilleria Orum',chiesa:'Chiesa',cetteo:'San Cetteo',vate:'Casa del Vate',shop:'Di Censo',ciampoli:'Merceria Ciampoli',lina:'Boutique Lina',diblasio:'Calzature Di Blasio',casa:'Casa di Dino',stazione:'Stazione',magazzino:'Magazzino'};
+const MAPN={bar:'Bar Corso',superior:'Cinema Superior',astoria:'Bar Astoria',campione:'Pasticceria Campione',pomponi:'Teatro Pomponi',florida:'Parco Florida',deriseis:'Villa De Riseis',locanda:'Locanda della Stazione',officina:'Officina',falegnameria:'Falegnameria di Vincenzo',stadio:'Stadio Adriatico',albatro:'Bagni Albatro',trabocco:'Trabocchi',orum:'Distilleria Orum',chiesa:'Sacro Cuore',cetteo:'San Cetteo',vate:'Casa del Vate',shop:'Di Censo',ciampoli:'Merceria Ciampoli',lina:'Boutique Lina',diblasio:'Calzature Di Blasio',casa:'Casa di Dino',stazione:'Stazione',magazzino:'Magazzino'};
 const PCOL={bar:'#8e4b1f',svago:'#c0392b',chiesa:'#2c5aa0',lavoro:'#2e7d32',casa:'#7b3fa0',nulla:'#777'};
 function buildMapBase(){const c=mkCanvas(W*MPX,H*MPX),g=c.getContext('2d');const col={R:'#fffaf0',X:'#fffaf0',P:'#f6ecd2',W:'#e8d8b0',K:'#dcc79c',B:'#f2dc9c',S:'#7fa9bf',V:'#8fb8c9',G:'#9fbf83',F:'#9fbf83',T:'#dcc79c',Q:'#8a5a32'};
  g.fillStyle='#efe3c2';g.fillRect(0,0,c.width,c.height);
@@ -1439,7 +1442,7 @@ $('#bCont').hidden=!LOAD();
 $('#bNew').onclick=async()=>{unlock();S=newState();startUI();await startCine();await showControls();if(!isTouch)$('#keys').hidden=false;
  await say(['Uè, giovanotto! Benvenuto a PESCARA. Estate 1961.','Questa città è divisa in due: chi vende maglioni e chi li compra.','Io sono TONINO. Al BAR CORSO mi chiamano il professore, perché a scopa ho perso con tutti.'],'TONINO');
  const n=await choose('E tu, come ti chiamano al bar?',['il Brillantina','il Fanfarone','il Vitellone'],'TONINO');S.nick=['il Brillantina','il Fanfarone','il Vitellone'][n].toUpperCase();
- await say(['Bene, DINO detto '+S.nick+'!','Fai il commesso da DI CENSO, qui sul Corso. Ma tu sei nato per i soldi: si vede dalla brillantina.','Vai in negozio, ti aspetta. Segui la freccia in alto.','Ah, un\'ultima cosa: a Pescara la partita si SALVA solo in CHIESA, lasciando cento lire di offerta. La chiesa sta qui dietro, a nord del Corso Umberto. E la MAPPA della città la trovi nel MENU.'],'TONINO')};
+ await say(['Bene, DINO detto '+S.nick+'!','Fai il commesso da DI CENSO, qui sul Corso. Ma tu sei nato per i soldi: si vede dalla brillantina.','Vai in negozio, ti aspetta. Segui la freccia in alto.','Ah, un\'ultima cosa: a Pescara la partita si SALVA solo in CHIESA, lasciando cento lire di offerta. La chiesa è il Sacro Cuore, qui dietro, sulla piazza verso la stazione. E la MAPPA della città la trovi nel MENU.'],'TONINO')};
 $('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;S.hitch=null;startUI();dressDino();carSprite();say('Bentornato a Pescara, DINO.')};
 document.fonts&&document.fonts.ready.then(()=>{});
 try{const SK={1:'dinovolante-proto-1',2:'dinovolante-atto2',3:'dinovolante-atto3'},FN={1:'index.html',2:'atto2.html',3:'atto3.html'},NM={1:'Pescara 1961',2:'München 1964',3:'Pescara 1985'};
