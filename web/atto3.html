@@ -28,7 +28,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #obj{position:fixed;top:calc(env(safe-area-inset-top) + 52px);left:50%;transform:translateX(-50%);color:#fff;font-size:14px;text-shadow:0 2px 0 #000;text-align:center;pointer-events:none;max-width:70vw}
 #arrow{position:fixed;top:calc(env(safe-area-inset-top) + 112px);left:50%;width:46px;height:46px;margin-left:-23px;pointer-events:none;filter:drop-shadow(0 2px 0 #000)}
 #timer{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);font-family:Bungee,sans-serif;font-size:24px;color:var(--sun);text-shadow:0 3px 0 #000;pointer-events:none}
-#hint{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);background:#000a;color:#fff;padding:6px 12px;border-radius:6px;font-size:15px;pointer-events:none;white-space:nowrap}
+#hint.fading{opacity:0}
+#hint{transition:opacity .8s;position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);left:50%;transform:translateX(-50%);background:#000a;color:#fff;padding:6px 12px;border-radius:6px;font-size:15px;pointer-events:none;white-space:nowrap}
 #mapov{position:fixed;inset:0;z-index:45;background:#2a2418;touch-action:none}
 #mapc{position:absolute;inset:0;width:100%;height:100%}
 #mapt{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);font:16px Bungee,sans-serif;color:#5a3a1e;background:#f3e6c4;border:3px solid #5a3a1e;padding:4px 14px;border-radius:4px;white-space:nowrap;box-shadow:0 3px 0 #0006}
@@ -137,6 +138,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <h2>Atto 3 · Vice City Adriatica</h2>
   <p>Atto 3 · Pescara 1985-1991 · prototipo</p>
   <div class="btns"><button id="bNew">Nuova partita</button><button id="bCont" hidden>Continua</button></div>
+  <div class="btns" id="contOther"></div>
   <p class="disc">Fatti e personaggi sono di pura fantasia. Ogni riferimento a persone, fatti e casinò realmente esistiti è puramente casuale. (Sì, come no. Sono ispiratissimi a storie vere, ma se lo diciamo ci fanno un mazzo così in tribunale.)</p>
   <div id="cheat"><input id="cheatIn" placeholder="codice segreto" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="cheatOk">OK</button></div>
   <p class="help">Frecce o WASD per muoverti · Z o Invio = A (parla, entra, conferma) · X = B (sali in macchina, freno, scendi da fermo). In macchina A accelera · M = menu. Sul telefono gioca in orizzontale. Si salva in CHIESA lasciando un'offerta.</p>
@@ -258,7 +260,9 @@ const SPECIAL=[
  {id:'stazione',n:'STAZIONE',r:[9,25,13,30],fl:2,col:3},
  {id:'bar',n:'BAR CORSO',r:[19,32,21,34],fl:3,col:0},
  {id:'shop',n:'DI CENSO',r:[18,51,20,53],fl:3,col:1},
- {id:'chiesa',n:'CHIESA',r:[26,23,30,26],fl:6,col:2},
+ {id:'chiesa',n:'SACRO CUORE',r:[19,23,22,26],fl:5,col:2},
+ {id:'comune',n:'COMUNE',r:[17,79,22,84],fl:4,col:3},
+ {id:'provincia',n:'PROVINCIA',r:[12,79,14,83],fl:4,col:4},
  {id:'casa',n:'CASA DINO',r:[40,44,42,47],fl:4,col:4},
  {id:'ciampoli',n:'CIAMPOLI',r:[18,94,20,96],fl:2,col:5},
  {id:'lina',n:'LINA',r:[35,5,36,9],fl:3,col:0},
@@ -277,17 +281,18 @@ const SPECIAL=[
  {id:'officina',n:'OFFICINA',r:[10,39,13,43],fl:2,col:3},
  {id:'falegnameria',n:'FALEGNAMERIA',r:[0,59,1,63],fl:2,col:5}];
 const POI={
- bar:{n:'BAR CORSO',x:20,z:35},shop:{n:'CONFEZIONI DI CENSO',x:17,z:52},chiesa:{n:'CHIESA',x:28,z:27},
+ bar:{n:'BAR CORSO',x:20,z:35},shop:{n:'CONFEZIONI DI CENSO',x:17,z:52},chiesa:{n:'CHIESA DEL SACRO CUORE',x:18.5,z:24.5},
  casa:{n:'CASA DI DINO',x:43,z:45},stazione:{n:'STAZIONE',x:11,z:32},ciampoli:{n:'MERCERIA CIAMPOLI',x:17,z:95},
  lina:{n:'BOUTIQUE LINA',x:37,z:7},diblasio:{n:'CALZATURE DI BLASIO',x:14,z:111},
  pomponi:{n:'TEATRO POMPONI',x:41,z:35},cetteo:{n:'DUOMO DI SAN CETTEO',x:17,z:104},astoria:{n:'AMERICAN GRAN BAR ASTORIA',x:14,z:118},
  trabocco:{n:'TRABOCCO',x:53,z:89},magazzino:{n:'MAGAZZINO SUL LUNGOFIUME',x:41,z:89},
  superior:{n:'CINEMA E CAFFÈ SUPERIOR',x:28,z:35},campione:{n:'PASTICCERIA CAMPIONE',x:27,z:38},albatro:{n:'BAGNI ALBATRO',x:47,z:29},
  florida:{n:'PARCO FLORIDA',x:35,z:24},deriseis:{n:'VILLA DE RISEIS',x:28,z:74},locanda:{n:'LOCANDA DELLA STAZIONE',x:14,z:16,lock:()=>!S||!S.ruggUmil},officina:{n:'OFFICINA MECCANICA',x:14,z:41},falegnameria:{n:'FALEGNAMERIA DI VINCENZO',x:2,z:61,lock:()=>!S||S.story<1},stadio:{n:'STADIO ADRIATICO',x:26,z:151},orum:{n:'DISTILLERIA ORUM',x:39,z:144},vate:{n:'CASA NATALE DEL VATE',x:14,z:95}};
-const STREETS=[['CORSO UMBERTO I',30,36.5,'h'],['CORSO UMBERTO I',40,36.5,'h'],['CORSO V. EMANUELE',15.5,8,'v'],['CORSO V. EMANUELE',15.5,64,'v'],['VIA D\'ANNUNZIO',15.5,118,'v'],['VIALE MARCONI',32.5,112,'v'],['PIAZZA I MAGGIO',41,39.5,'h'],['VIA TERAMO',26,56.5,'h'],['VIA N. FABRIZI',32.5,30,'v'],['VIA N. FABRIZI',32.5,62,'v'],['LUNGOMARE',44.5,20,'v'],['LUNGOMARE',44.5,62,'v'],['VIALE BOVIO',30,11.5,'h'],['PIAZZA SALOTTO',20.5,43,'h'],['VIALE V. PEPE',27,136.5,'h'],['VIA VESPUCCI',36,112,'d'],['VIA CHIETI',24,71,'h'],['VIA TRENTO',35,42,'h'],['VIA FIRENZE',24,16,'v'],['VIA CARDUCCI',38,60,'v'],['LUNGOMARE C. COLOMBO',49.5,120,'v'],['VIA PAOLUCCI',22,84,'h'],['MOLO NORD',55,91.5,'h'],['PARCO FLORIDA',35.5,21.4,'h'],['VILLA DE RISEIS',28,72.5,'h'],['PINETA',45,147,'h']];
+const STREETS=[['CORSO UMBERTO I',30,36.5,'h'],['CORSO UMBERTO I',40,36.5,'h'],['CORSO V. EMANUELE',15.5,8,'v'],['CORSO V. EMANUELE',15.5,64,'v'],['VIA D\'ANNUNZIO',15.5,118,'v'],['VIALE MARCONI',32.5,112,'v'],['PIAZZA I MAGGIO',41,39.5,'h'],['VIA TERAMO',26,56.5,'h'],['VIA N. FABRIZI',32.5,30,'v'],['VIA N. FABRIZI',32.5,62,'v'],['LUNGOMARE',44.5,20,'v'],['LUNGOMARE',44.5,62,'v'],['VIALE BOVIO',30,11.5,'h'],['PIAZZA SALOTTO',20.5,43,'h'],['VIALE V. PEPE',27,136.5,'h'],['VIA VESPUCCI',36,112,'d'],['VIA CHIETI',24,71,'h'],['VIA TRENTO',35,42,'h'],['VIA FIRENZE',24,16,'v'],['VIA CARDUCCI',38,60,'v'],['LUNGOMARE C. COLOMBO',49.5,120,'v'],['VIA PAOLUCCI',22,84,'h'],['MOLO NORD',55,91.5,'h'],['PARCO FLORIDA',35.5,21.4,'h'],['VILLA DE RISEIS',28,72.5,'h'],['PINETA',45,147,'h'],['P.ZA SACRO CUORE',18.4,24.5,'v'],['PIAZZA ITALIA',15.5,81.5,'v']];
 for(const sp of SPECIAL){const[a,b,c,e]=sp.r;sp.r=[MX(a),MZ(b),MXE(c),MZE(e)]}
 for(const k in POI){POI[k].x=MX(POI[k].x);POI[k].z=MZ(POI[k].z)}
 for(const st of STREETS){st[1]=MX(st[1]);st[2]=MZ(st[2])}
+fill(19,26,21,34,'P'); // Piazza Sacro Cuore, davanti alla chiesa (verso la stazione)
 const BUILD=[];
 {const as=new Set();
 for(const s of SPECIAL){const[x0,z0,x1,z1]=s.r;for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){G[z][x]='K';as.add(z*W+x)}BUILD.push({x0,z0,x1,z1,fl:s.fl,col:s.col,label:s.n,id:s.id})}
@@ -811,10 +816,11 @@ function hud(){touchUI();$('#date').textContent=dataStr();const m=Math.floor(S.m
  $('#lire').textContent=fmtL(S.lire);$('#enb').style.width=Math.max(0,S.en)+'%';$('#fama').textContent='Fama '+S.fama;$('#ftx').textContent='Faccia tosta '+Math.round(S.ft)+'/'+ftMax();
  const oh=objHTML();if(oh!==hudObj){hudObj=oh;$('#obj').innerHTML=oh}
  const tl=S.mission?S.mission.left:SM&&SM.left!=null?SM.left:S.hitch?S.hitch.left:null;$('#timer').hidden=tl==null;if(tl!=null){const t=Math.max(0,Math.ceil(tl));$('#timer').textContent=`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`}}
+const HINTS={key:null,t:0,car:false,walk:false};
 function setHint(t){const h=$('#hint');if(t&&!isTouch)t=t.replace(/\bA: /g,'Z: ').replace(/\bB: /g,'X: ').replace(/\bB in /g,'X in ');if(t){h.textContent=t;h.hidden=false}else h.hidden=true}
 
 async function worldPress(b){if(busy()||!S)return;
- if(b==='M'){const i=await choose(`${S.nick?'DINO detto '+S.nick:'DINO'} · ${fmtL(S.lire)} · Fama ${S.fama} · Faccia tosta ${Math.round(S.ft)}`,['Mappa di Pescara','Obiettivo','Comandi','Guida della macchina','Musica: '+(musicOn?'accesa':'spenta'),'Chiudi']);if(i===0)return openMap();i--;if(i===2)return askDrive();if(i===3){toggleMusic();return say(musicOn?'Musica accesa.':'Musica spenta.')}
+ if(b==='M'){let i=await choose(`${S.nick?'DINO detto '+S.nick:'DINO'} · ${fmtL(S.lire)} · Fama ${S.fama} · Faccia tosta ${Math.round(S.ft)}`,['Mappa di Pescara','Obiettivo','Comandi','Guida della macchina','Musica: '+(musicOn?'accesa':'spenta'),'Torna al menu iniziale','Chiudi']);if(i===0)return openMap();i--;if(i===2)return askDrive();if(i===4){const c=await choose('Tornare al menu iniziale? La partita è salvata.',['Sì, torna al menu','No, continua a giocare']);if(c!==0)return;SAVE();try{localStorage.removeItem('dv-jump');localStorage.removeItem('dv-go2');localStorage.removeItem('dv-go3')}catch(_){}location.href='index.html';return}if(i===5)return;if(i===3){toggleMusic();return say(musicOn?'Musica accesa.':'Musica spenta.')}
   if(i===0)await say(S.mission?`Consegna a ${POI[S.mission.to].n} prima che scada il tempo.`:OBJ[Math.min(S.step,3)]);if(i===1)await say(['A: parla, entra, conferma. B: sali e scendi dalla macchina.','In macchina: A (o su) accelera, B frena, giù fa retromarcia, destra e sinistra sterzano. Freno in curva a tutta velocità (da tastiera: C o Maiusc, freno a mano) per la derapata. Da fermo B per scendere. Dal MENU scegli tra volante, direzione alla GTA o frecce classiche.','Lo SCOPO del capitolo è in alto: soldi, Fama e le STORIE che arrivano dal telefono del BAR CORSO.','La MAPPA di Pescara è nel MENU (da tastiera anche Tab o Esc).','Si salva solo in CHIESA o a SAN CETTEO, lasciando un\'offerta. Come in GTA.','La FAMA sale: consegne vinte, il Commendatore battuto, la uagliona portata al bar, al cinema, al teatro o al Florida, il gran gala e il tennis al PARCO FLORIDA, la visita alla casa del Vate, la vasca serale sul Corso (da piazza Salotto al mare), il giro in Seicentina sul lungomare la sera, un giro offerto al bar, l\'abito di LINA, le vittorie a carte e i traguardi da 10.000, 50.000 e 100.000 lire.','La FACCIA TOSTA serve nelle trattative. Si ricarica col caffè corretto al BAR CORSO, col gelato all\'ASTORIA, allo spettacolo serale del TEATRO POMPONI e dormendo a casa.']);return}
  if(S.inCar){if(b==='B'&&Math.abs(car.spd)<0.8&&driveMode!=='volante')exitCar();return}
  if(b==='B'){if(Math.hypot(S.car.x-P.fx,S.car.z-P.fz)<1.8){if(!driveMode||(!isTouch&&driveMode==='volante'))await askDrive();S.inCar=true;car.spd=0;car.lat=0;setHint(null);engineStart();if(S.step<2)await say('La SEICENTINA di Di Censo. Profuma di naftalina e di maglioni.');}return}
@@ -1049,6 +1055,13 @@ function update(dt){
     if(S.step>=3&&S.ruggeri!==S.day&&!S.ruggFinito&&S.story<5&&S.p.z>=MZ(34)&&S.p.z<=MZE(39)&&S.p.x>=MX(29)&&S.p.x<=MXE(37))ruggeriEvent(false)}}}
  // suggerimenti
  let h=null;if(S.inCar){const md=driveMode||'classico';h=md==='direzione'?(isTouch?'Spingi il joystick dove vuoi andare · B in curva = derapata':'Frecce: la macchina va dove punti · C o Maiusc = freno a mano (derapata)'):md==='volante'?'Gira il volante · GAS e FRENO · FRENO in curva veloce = derapata':(Math.abs(car.spd)<0.8?'A: gas · B: scendi':(isTouch?'A: gas · B in curva veloce = derapata · giù: retro':'A: gas · C o Maiusc = freno a mano · giù: retro'))}else{for(const k in POI)if(POI[k].x===S.p.x&&POI[k].z===S.p.z)h='A: entra · '+POI[k].n;if(!h&&Math.hypot(S.car.x-P.fx,S.car.z-P.fz)<1.8)h='B: sali in macchina'}
+ {const ctl=S.inCar||/^B: sali/.test(h||''),key=S.inCar?'car:'+(driveMode||'classico'):'walk';
+  if(key!==HINTS.key){const prev=HINTS.key;HINTS.key=key;let show;
+   if(S.inCar&&prev&&prev.startsWith('car:'))show=true;
+   else if(S.inCar){S.guide=(S.guide||0)+1;show=S.guide<=3||!HINTS.car;HINTS.car=true}
+   else if(prev){show=(S.guide||0)<=3||!HINTS.walk;HINTS.walk=true}else show=false;
+   HINTS.t=show?7:0}
+  HINTS.t-=dt;if(ctl){if(HINTS.t<=0)h=null;$('#hint').classList.toggle('fading',HINTS.t>0&&HINTS.t<0.8)}else $('#hint').classList.remove('fading')}
  if(h!==lastHint){setHint(h);lastHint=h}
  hud()}
 
@@ -1377,7 +1390,7 @@ function showControls(){return new Promise(r=>{const el=$('#ctrl');el.hidden=fal
 /* ================= MAPPA DELLA CITTÀ ================= */
 const MPX=10;let mapBase=null,mapS=6,mapCX=0,mapCZ=0,mapRAF=0;
 const PCAT={bar:'bar',superior:'bar',astoria:'bar',campione:'bar',pomponi:'svago',florida:'svago',deriseis:'svago',locanda:'svago',officina:'lavoro',falegnameria:'lavoro',stadio:'svago',albatro:'svago',trabocco:'svago',orum:'svago',chiesa:'chiesa',cetteo:'chiesa',vate:'svago',shop:'lavoro',ciampoli:'lavoro',lina:'lavoro',diblasio:'lavoro',casa:'casa',stazione:'svago',magazzino:'nulla'};
-const MAPN={bar:'Bar Corso',superior:'Cinema Superior',astoria:'Bar Astoria',campione:'Pasticceria Campione',pomponi:'Teatro Pomponi',florida:'Parco Florida',deriseis:'Villa De Riseis',locanda:'Locanda della Stazione',officina:'Officina',falegnameria:'Falegnameria di Vincenzo',stadio:'Stadio Adriatico',albatro:'Bagni Albatro',trabocco:'Trabocchi',orum:'Distilleria Orum',chiesa:'Chiesa',cetteo:'San Cetteo',vate:'Casa del Vate',shop:'Di Censo',ciampoli:'Merceria Ciampoli',lina:'Boutique Lina',diblasio:'Calzature Di Blasio',casa:'Casa di Dino',stazione:'Stazione',magazzino:'Magazzino'};
+const MAPN={bar:'Bar Corso',superior:'Cinema Superior',astoria:'Bar Astoria',campione:'Pasticceria Campione',pomponi:'Teatro Pomponi',florida:'Parco Florida',deriseis:'Villa De Riseis',locanda:'Locanda della Stazione',officina:'Officina',falegnameria:'Falegnameria di Vincenzo',stadio:'Stadio Adriatico',albatro:'Bagni Albatro',trabocco:'Trabocchi',orum:'Distilleria Orum',chiesa:'Sacro Cuore',cetteo:'San Cetteo',vate:'Casa del Vate',shop:'Di Censo',ciampoli:'Merceria Ciampoli',lina:'Boutique Lina',diblasio:'Calzature Di Blasio',casa:'Casa di Dino',stazione:'Stazione',magazzino:'Magazzino'};
 const PCOL={bar:'#8e4b1f',svago:'#c0392b',chiesa:'#2c5aa0',lavoro:'#2e7d32',casa:'#7b3fa0',nulla:'#777'};
 function buildMapBase(){const c=mkCanvas(W*MPX,H*MPX),g=c.getContext('2d');const col={R:'#fffaf0',X:'#fffaf0',P:'#f6ecd2',W:'#e8d8b0',K:'#dcc79c',B:'#f2dc9c',S:'#7fa9bf',V:'#8fb8c9',G:'#9fbf83',F:'#9fbf83',T:'#dcc79c',Q:'#8a5a32'};
  g.fillStyle='#efe3c2';g.fillRect(0,0,c.width,c.height);
@@ -1855,6 +1868,9 @@ $('#bNew').onclick=async()=>{unlock();S=newState();let a1=null,a2=null;try{a1=JS
 $('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;SM=s._sm||null;S.hitch=null;startUI();dressDino();carSprite();say('Bentornato nella Pescara degli anni Ottanta, DINO.')};
 document.fonts&&document.fonts.ready.then(()=>{});
 try{if(localStorage.getItem('dv-go3')){localStorage.removeItem('dv-go3');setTimeout(()=>$('#bNew').onclick(),300)}}catch(_){}
+try{const SK={1:'dinovolante-proto-1',2:'dinovolante-atto2',3:'dinovolante-atto3'},FN={1:'index.html',2:'atto2.html',3:'atto3.html'},NM={1:'Pescara 1961',2:'München 1964',3:'Pescara 1985'};
+ const co=localStorage.getItem('dv-cont');if(co){localStorage.removeItem('dv-cont');if(+co===ACT&&LOAD())setTimeout(()=>$('#bCont').onclick(),300)}
+ const box=$('#contOther');if(box)for(const n of[1,2,3]){if(n===ACT||!localStorage.getItem(SK[n]))continue;const bt=document.createElement('button');bt.textContent='Continua Atto '+n+' · '+NM[n];bt.onclick=()=>{try{localStorage.setItem('dv-cont',String(n))}catch(_){}location.href=FN[n]};box.appendChild(bt)}}catch(_){}
 try{const j=localStorage.getItem('dv-jump');if(j){localStorage.removeItem('dv-jump');setTimeout(()=>testRun(j),400)}}catch(_){}
 window.__dv={outrun,get SMid(){return SM&&SM.id},puntoBanco,roulette,rigori,choose,say,get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5},get AMB(){return AMB}};
 }
