@@ -215,7 +215,7 @@ body.cine #hud,body.cine #obj,body.cine #arrow,body.cine #pad,body.cine #timer,b
 <tr><td><kbd>M</kbd></td><td>menu (obiettivo, mappa, guida, musica)</td></tr>
 <tr><td><kbd>Tab</kbd> o <kbd>Esc</kbd></td><td>mappa di Pescara</td></tr></table></div>
 <div class="col" id="cMob"><h3>Telefono (in orizzontale)</h3><table>
-<tr><td>Croce a sinistra</td><td>muoviti</td></tr>
+<tr><td>Stick a sinistra</td><td>appoggia il pollice dove vuoi nella metà sinistra e trascina (la croce si può scegliere in Impostazioni)</td></tr>
 <tr><td>Tasto <b>A</b> rosa</td><td>parla, entra, conferma · in macchina accelera</td></tr>
 <tr><td>Tasto <b>B</b> azzurro</td><td>sali in macchina, indietro, freno</td></tr>
 <tr><td>In macchina</td><td>volante e pedali, joystick o frecce: lo scegli tu</td></tr>
@@ -400,6 +400,7 @@ function paintGround(){const c=mkCanvas(W*TS,H*TS),g=c.getContext('2d');
  g.fillStyle='#e9e4d6';
  for(const[x0,z0,x1,z1,o]of ROADS){if(o==='h'){const y=(z0+1)*TS;for(let x=x0;x<=x1;x++){if(T(x,z0-1)==='R'||T(x,z1+1)==='R'||T(x,z0)!=='R')continue;g.fillRect(x*TS+4,y-1,14,2)}}
   else{const xx=(x0+1)*TS;for(let z=z0;z<=z1;z++){if(T(x0-1,z)==='R'||T(x1+1,z)==='R'||T(x0,z)!=='R')continue;g.fillRect(xx-1,z*TS+4,2,14)}}}
+ if(window.__groundExtra)window.__groundExtra(g,TS); // aggancio per i cambi della città durante il gioco (atto 3: Area di Risulta)
  g.save();g.font=`bold ${Math.round(TS*.42)}px 'Pixelify Sans',monospace`;g.fillStyle='rgba(233,228,214,.55)';g.textAlign='center';g.textBaseline='middle';
  for(const[n,x,z,o]of STREETS){g.save();g.translate(x*TS,z*TS);if(o==='v')g.rotate(-Math.PI/2);else if(o==='d')g.rotate(Math.atan2(21,31));g.fillText(n,0,0);g.restore()}g.restore();
  return c}
@@ -566,7 +567,7 @@ function npc(o){const g=flat(personC(o),0.9,0.9);g.position.set(o.x+.5,0.06,o.z+
 const L={
  vitellone:['Uè, DINO! Stasera si va in riviera?','Le turiste tedesche sono arrivate. Mo\' si ragiona.','Ho visto una Giulietta rossa sul Corso. Me la sogno di notte.','Alla quarta vasca ti viene la fame.'],
  signora:['Questi giovani d\'oggi: tutto brillantina e niente sostanza.','Il vetrino al Superior lo prendo solo io, sa.','Mia figlia è fidanzata. Con un ingegnere. Non ci provi.'],
- ragazza:['Ti ho visto alla Selvaggella. Ballavi come un tram.','Il gelato lo offri tu, vero?','Se mi porti al cinema Superior, forse.','Mia madre dice che quelli con la brillantina non sono seri.','Stasera al Florida suona l\'orchestra. Così, lo dico per dire.','Hai una bella macchina. Peccato che sia di Di Censo.'],
+ ragazza:['Ma tu sei DINO VOLANTE? Quello della Ferrari rossa sul lungomare!','Stasera al Florida c\'è la discoteca all\'aperto. Tu sei un po\' troppo grande, però. Scherzo!','Mia madre dice che nel \'61 eri il più bello del Corso. Con la brillantina, pure.','Hai sentito l\'ultima italo disco? La passano sempre su Radio Pescara International.','Mi fai fare un giro sulla Ferrari? Solo fino alla Pineta, giuro.','Al Baretto stasera c\'è Natasha al bancone. Quella sa tutto di tutti.'],
  eleonora:['Mamma dice che sono fidanzata con un ingegnere di Chieti. Io l\'ingegnere l\'ho visto due volte.','Se mia madre ci vede insieme, mi chiude in convento. Lo sai, vero?','Al Corso passeggia sempre lei, la mamma. Col cappellino. Occhio.'],
  greta:['Guten Abend, Dino! Io parlo poco italiano... ma il mare di Pescara è wunderschön.','A München fa freddo, qui sole tutti giorni. Io resto ancora una settimana. Forse due.','Tu vendi Maglionen? In Germania nessuno ha questi colori. Verrückt!'],
  donna:['Giovanotto, mi tiene la borsa della spesa? Grazie, troppo gentile.','Al mercato i pomodori costano un occhio della testa.','Mio marito è al bar da stamattina. Lei lo ha visto?','Le tende nuove le ho prese da Lina. Care, ma che stoffa!','Ai miei tempi i ragazzi si toglievano il cappello.'],
@@ -778,7 +779,7 @@ function trattativa(key,mod){return new Promise(async res=>{const o=Object.assig
  await say([`${o.name} vuole trattare!`]);
  let ricUsed=false;while(true){const MV=MOVES.concat((S.soffiate||0)>0&&!ricUsed?[['RICATTO VELATO (B)',55]]:[]);const mi=await new Promise(r=>{const mv=$('#moves');let s=0;const draw=()=>{mv.innerHTML=MV.map((m,i)=>`<div class="${i===s?'sel':''}" data-i="${i}">${m[0]}</div>`).join('')};draw();mv.hidden=false;
    const done=i=>{mv.hidden=true;handlers.pop();mv.onpointerdown=null;r(i)};mv.onpointerdown=e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();done(+d.dataset.i)}};
-   handlers.push(b=>{if(b==='L'||b==='R'){s^=1;draw();blip()}else if(b==='U'||b==='D'){s^=2;draw();blip()}else if(b==='A')done(s);else if(b==='B'&&MV.length>4)done(4)})});
+   handlers.push(b=>{const five=MV.length>4;if(s===4){if(b==='U'){s=2;draw();blip()}else if(b==='A'||b==='B')done(4);return}if(b==='L'||b==='R'){s^=1;draw();blip()}else if(b==='D'&&five&&s>=2){s=4;draw();blip()}else if(b==='U'||b==='D'){s^=2;draw();blip()}else if(b==='A')done(s);else if(b==='B'&&five)done(4)})});
   const[mn,pw]=MV[mi];const eff=(CHART[o.tipo]||{})[mn]||1;let dmg=pw*eff,lines=[`DINO usa ${mn}!`];
   if(mi===4){ricUsed=true;S.soffiate=Math.max(0,(S.soffiate||0)-1);S.squalo=(S.squalo||0)+1;lines=['DINO si avvicina e sussurra: «Certe cose, a Pescara, si sanno... una certa signorina alla stazione, certe cambiali...»','La faccia dell\'avversario diventa grigia. È superefficace!']}
   else if(mn==='BLUFF'&&Math.random()<0.4){dmg=0;me-=14;lines.push('Il bluff è scoperto! DINO diventa rosso.')}
@@ -891,16 +892,16 @@ function setHint(t){const h=$('#hint');if(t&&!isTouch)t=t.replace(/\bA: /g,'Z: '
 
 async function worldPress(b){if(busy()||!S)return;
  if(b==='M'){let i=await choose(`${S.nick?'DINO detto '+S.nick:'DINO'} · ${fmtL(S.lire)} · Fama ${S.fama} · Faccia tosta ${Math.round(S.ft)}`,['Mappa di Pescara','Obiettivo','Comandi','Guida della macchina','Musica: '+(musicOn?'accesa':'spenta'),'Impostazioni','Torna al menu iniziale',...MENU_EXTRA().map(e=>e.t),'Chiudi']);if(i===0)return openMap();i--;{const ex=MENU_EXTRA();if(i>=6&&i<6+ex.length)return ex[i-6].go();if(i===6+ex.length)return}if(i===2)return askDrive();if(i===4){handlers.push(()=>{});handlers.pop();return openSettings(true)}if(i===5){const c=await choose('Tornare al menu iniziale? La partita è salvata.',['Sì, torna al menu','No, continua a giocare']);if(c!==0)return;SAVE();try{localStorage.removeItem('dv-jump');localStorage.removeItem('dv-go2');localStorage.removeItem('dv-go3')}catch(_){}location.href='index.html';return}if(i===6)return;if(i===3){toggleMusic();return say(musicOn?'Musica accesa.':'Musica spenta.')}
-  if(i===0)await say(S.mission?`Consegna a ${POI[S.mission.to].n} prima che scada il tempo.`:OBJ[Math.min(S.step,3)]);if(i===1)await say(['A: parla, entra, conferma. B: sali e scendi dalla macchina.','In macchina: A (o su) accelera, B frena, giù fa retromarcia, destra e sinistra sterzano. Freno in curva a tutta velocità (da tastiera: C o Maiusc, freno a mano) per la derapata. Da fermo B per scendere. Dal MENU scegli tra volante, direzione alla GTA o frecce classiche.','Lo SCOPO del capitolo è in alto: soldi, Fama e le STORIE che arrivano dal telefono del BAR CORSO.','La MAPPA di Pescara è nel MENU (da tastiera anche Tab o Esc).','Si salva solo in CHIESA o a SAN CETTEO, lasciando un\'offerta. Come in GTA.','La FAMA sale: consegne vinte, il Commendatore battuto, la uagliona portata al bar, al cinema, al teatro o al Florida, il gran gala e il tennis al PARCO FLORIDA, la visita alla casa del Vate, la vasca serale sul Corso (da piazza Salotto al mare), il giro in Seicentina sul lungomare la sera, un giro offerto al bar, l\'abito di LINA, le vittorie a carte e i traguardi da 10.000, 50.000 e 100.000 lire.','La FACCIA TOSTA serve nelle trattative. Si ricarica col caffè corretto al BAR CORSO, col gelato all\'ASTORIA, allo spettacolo serale del TEATRO POMPONI e dormendo a casa.']);return}
+  if(i===0)await say(S.mission?`Consegna a ${POI[S.mission.to].n} prima che scada il tempo.`:objHTML().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim());if(i===1)await say(['A: parla, entra, conferma. B: sali e scendi dalla macchina.','In macchina: A (o su) accelera, B frena, giù fa retromarcia, destra e sinistra sterzano. Freno in curva a tutta velocità (da tastiera: C o Maiusc, freno a mano) per la derapata. Da fermo B per scendere. Dal MENU scegli tra volante, direzione alla GTA o frecce classiche.','Lo SCOPO del capitolo è in alto: soldi, Fama e le STORIE che arrivano dal telefono del BAR CORSO.','La MAPPA di Pescara è nel MENU (da tastiera anche Tab o Esc).','Si salva solo in CHIESA o a SAN CETTEO, lasciando un\'offerta. Come in GTA.','La FAMA sale: consegne vinte, il Commendatore battuto, la uagliona portata al bar, al cinema, al teatro o al Florida, il gran gala e il tennis al PARCO FLORIDA, la visita alla casa del Vate, la vasca serale sul Corso (da piazza Salotto al mare), il giro in Seicentina sul lungomare la sera, un giro offerto al bar, l\'abito di LINA, le vittorie a carte e i traguardi da 10.000, 50.000 e 100.000 lire.','La FACCIA TOSTA serve nelle trattative. Si ricarica col caffè corretto al BAR CORSO, col gelato all\'ASTORIA, allo spettacolo serale del TEATRO POMPONI e dormendo a casa.']);return}
  if(S.inCar){if(b==='B'&&Math.abs(car.spd)<0.8&&driveMode!=='volante')exitCar();return}
  if(b==='B'){if(Math.hypot(S.car.x-P.fx,S.car.z-P.fz)<1.8){if(!driveMode||(!isTouch&&driveMode==='volante'))await askDrive();S.inCar=true;car.spd=0;car.lat=0;setHint(null);engineStart();if(S.step<2)await say('La SEICENTINA di Di Censo. Profuma di naftalina e di maglioni.');}return}
  if(b==='A'){const[fx,fz]=facing();const n=NPCS.find(n=>!(n.hidden&&n.hidden())&&Math.floor(n.fx)===fx&&Math.floor(n.fz)===fz);
   if(n){n.dir=0;if(n===rugg)return ruggeriEvent(true);if(n.tedesco&&SM&&SM.id==='tedeschi')return talkTedesco(n);
    if(n.kind==='moglie'){await say('A dì, senti un po\'... mi hanno detto che tu sei uno sveglio. Ma è lu vere che mariteme se ne va \'nc\' le puttane? Giusto a capì.',n.name);await say('Mah, io mo\' queste cose non le so. Quesse so\' le malelingue.','DINO');
     if(!S.boccaCucita){S.boccaCucita=true;await say('La signora ti fissa a lungo, poi stringe la borsetta e se ne va.');addFama(1,'Bocca cucita')}return}if(n.follow)return say(pick(['Allora, dove mi porti? Al BAR CORSO? All\'ASTORIA? Al cinema SUPERIOR? La sera al POMPONI o al gran gala del FLORIDA?','Cammina piano, che ho i tacchi.','Se ci vede mio fratello, siamo morti tutti e due.']),n.name);
-   let lines=(n.speciale&&L[n.speciale])||L[n.kind]||['…'];if(n.kind==='passante'&&S.fama>=15)lines=['Signor VOLANTE! Mi fa lo sconto sui maglioni?','Dino, mi dai un consiglio? Mio figlio vuole fare il commesso.','Ti ho visto sul giornale! O era un altro con la brillantina?','Volante, se ti serve un magazzino, mio cognato ne ha uno.'].concat(S.squalo>=3?['Attento a quello, è uno squalo. Ti compra pure la camicia che hai addosso.']:[]);
+   let lines=(n.speciale&&L[n.speciale])||L[n.kind]||['…'];if(n.kind==='passante'&&S.fama>=15)lines=['Signor VOLANTE! Mi fa salire sulla Ferrari, una volta sola?','Dino, mi dai un consiglio? Mio figlio vuole aprire una discoteca.','Ti ho visto alla televisione! O era un altro con la giacca bianca?','Volante, se ti serve un capannone a Sambuceto, mio cognato ne ha uno.'].concat(S.squalo>=3?['Attento a quello, è uno squalo. Ti compra pure il piumino che hai addosso.']:[]);
    await say(lines[n.line++%lines.length],n.name);
-   if(n.kind==='ragazza'&&!dateGirl()){if(S.dateDone===S.day)return;if(n.speciale==='eleonora'&&S.eleoCaught===S.day)return say('Oggi no, Dino. Mamma mi ha visto e mi ha chiusa in casa fino a stasera. Sono scappata solo per il pane.',n.name);if(n.no===S.day)return say('Ti ho già detto di no. Riprova domani, se hai coraggio.',n.name);
+   if(n.kind==='ragazza'&&!dateGirl()){if(ACT===3)return;if(S.dateDone===S.day)return;if(n.speciale==='eleonora'&&S.eleoCaught===S.day)return say('Oggi no, Dino. Mamma mi ha visto e mi ha chiusa in casa fino a stasera. Sono scappata solo per il pane.',n.name);if(n.no===S.day)return say('Ti ho già detto di no. Riprova domani, se hai coraggio.',n.name);
     const i=await choose('Le chiedi di uscire con te?',['Ci provo','Lascia stare']);if(i!==0)return;
     if(S.ft<25)return say('DINO apre bocca, ma la faccia tosta è finita. Gli esce solo un colpo di tosse.');
     const pr=Math.min(0.92,0.25+S.fama/80+S.ft/220+(S.abito?0.15:0)+(S.vassoio?0.2:0)+(S.corretti>=3?-0.2:0));S.vassoio=false;
@@ -1182,6 +1183,8 @@ function mkVeh(col,w,d){const g=flat(carC(col),w,d);g.position.y=0.07;scene.add(
 function moveVeh(v,path,dt,loop){const[tx,tz]=path[v.i];const dx=tx-v.x,dz=tz-v.z,d=Math.hypot(dx,dz);if(d<0.15){if(v.i<path.length-1||loop)v.i=(v.i+1)%path.length;return d}
  const st=Math.min(d,v.sp*dt);v.x+=dx/d*st;v.z+=dz/d*st;v.ang=Math.atan2(-dx,-dz);v.g.position.set(v.x,0.07,v.z);v.g.rotation.y=v.ang;return d}
 let MENU_EXTRA=()=>[];
+// dopo Continua la storia salvata ha un tg copiato: lo ricollego al POI vero, così cono, mappa e confronti funzionano
+function relinkSM(sm){if(sm&&sm.tg){const ks=Object.keys(POI),k=ks.find(k=>POI[k].x===sm.tg.x&&POI[k].z===sm.tg.z)||ks.find(k=>POI[k].n===sm.tg.n);if(k)sm.tg=POI[k]}return sm||null}
 const ppos=()=>S.inCar?[S.car.x,S.car.z]:[P.fx,P.fz];
 const carName=()=>({giuliettina:'Giuliettina',ferrari:'Ferrari',cinquecento:'500 rossa'})[S&&S.auto]||'Seicentina';
 function parkNear(q){const x0=Math.floor(q.x),z0=Math.floor(q.z);let best=null,bd=1e9;for(let dz=-6;dz<=6;dz++)for(let dx=-6;dx<=6;dx++){const x=x0+dx,z=z0+dz;if((dx===0&&dz===0)||!drivable(x,z))continue;const d=dx*dx+dz*dz;if(d<bd){bd=d;best=[x,z]}}if(best){S.car.x=best[0]+.5;S.car.z=best[1]+.5}}
@@ -1469,7 +1472,7 @@ function buildMapBase(){const c=mkCanvas(W*MPX,H*MPX),g=c.getContext('2d');const
  g.fillStyle='#efe3c2';g.fillRect(0,0,c.width,c.height);
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const t=G[z][x];g.fillStyle=col[t]||'#dcc79c';g.fillRect(x*MPX,z*MPX,MPX,MPX)}
  g.strokeStyle='#b89e6a';g.lineWidth=1;for(let z=0;z<H;z++)for(let x=0;x<W;x++){const t=G[z][x];if(t!=='R'&&t!=='X')continue;for(const[dx,dz,a,b,c2,d]of[[1,0,1,0,1,1],[-1,0,0,0,0,1],[0,1,0,1,1,1],[0,-1,0,0,1,0]]){const n=T(x+dx,z+dz);if(n==='K'||n==='W'){g.beginPath();g.moveTo((x+a)*MPX,(z+b)*MPX);g.lineTo((x+c2)*MPX,(z+d)*MPX);g.stroke()}}}
- g.strokeStyle='#5a3a1e';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.moveTo((RAILX+1)*MPX,0);g.lineTo((RAILX+1)*MPX,H*MPX);g.stroke();g.setLineDash([]);
+ if(!window.__senzaBinari){g.strokeStyle='#5a3a1e';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.moveTo((RAILX+1)*MPX,0);g.lineTo((RAILX+1)*MPX,H*MPX);g.stroke();g.setLineDash([])}
  g.fillStyle='rgba(90,58,30,.75)';g.font=`bold ${MPX*0.9}px 'Pixelify Sans',monospace`;g.textAlign='center';g.textBaseline='middle';
  for(const[n,x,z,o]of STREETS){g.save();g.translate(x*MPX,z*MPX);if(o==='v')g.rotate(-Math.PI/2);else if(o==='d')g.rotate(Math.atan2(21,31));g.fillText(n,0,0);g.restore()}
  g.fillStyle='rgba(40,70,100,.6)';g.font=`italic bold ${MPX*1.6}px Georgia,serif`;g.save();g.translate(W*MPX-3*MPX,40*MPX);g.rotate(-Math.PI/2);g.fillText('MARE ADRIATICO',0,0);g.restore();g.fillText('fiume Pescara',8*MPX,(rtopJS(8)+2.6)*MPX);
@@ -1775,7 +1778,46 @@ function dataStr(){const d=new Date(1985,5,10+S.day);return `${GSETT[d.getDay()]
 /* --- neon: si accendono la sera --- */
 const NEON=[];{const cols=[0xff2d95,0x1fe0d0,0xffd166,0x9b5cff];let k=0;for(const b of BUILD){if(!b.label)continue;const w=b.x1-b.x0+1,d=b.z1-b.z0+1,h=b.fl*FL;const m=new THREE.MeshBasicMaterial({color:cols[k++%4]});
  for(const[ww,dd,x,z]of[[w,0.06,b.x0+w/2,b.z0],[w,0.06,b.x0+w/2,b.z1+1],[0.06,d,b.x0,b.z0+d/2],[0.06,d,b.x1+1,b.z0+d/2]]){const n=new THREE.Mesh(new THREE.BoxGeometry(ww,0.08,dd),m);n.position.set(x,h+0.05,z);n.visible=false;scene.add(n);NEON.push(n)}}}
-function fameTick(){const h=Math.floor(S.min/60)%24,on=h>=19||h<6;for(const n of NEON)n.visible=on;train.visible=S.day<940;fameTick_P1()}
+/* ===== 1988: la ferrovia sale sul viadotto a ovest, apre la stazione nuova, i binari a raso diventano l'Area di Risulta =====
+   VIADOTTO_FS e NUOVA_STAZIONE (userData.fs=1) si accendono con aggiorna1988(); la versione HD li può sostituire coi suoi
+   ascoltando l'evento 'dv-1988' (detail.cambiate = caselle [x,z,tipo nuovo]). */
+const FS_Z=38; // la stazione nuova sta all'altezza dell'Area di Risulta, sulla strada x=3-4
+const VIADOTTO_FS=new THREE.Group(),NUOVA_STAZIONE=new THREE.Group();VIADOTTO_FS.visible=NUOVA_STAZIONE.visible=false;
+{const M=c=>new THREE.MeshLambertMaterial({color:c}),cem=M(0xbdb7ac),cemS=M(0x8f8a82),ferro=M(0x3b3b3b),vetro=new THREE.MeshLambertMaterial({color:0x8cc4e0,emissive:0x1b4a66,transparent:true,opacity:.88});
+ const add=(grp,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);grp.add(o);return o};
+ const L0=-60,L1=H+60,LL=L1-L0,ZC=(L0+L1)/2;
+ add(VIADOTTO_FS,new THREE.BoxGeometry(2.2,.45,LL),cem,0,2.3,ZC);                                  // impalcato
+ for(const dx of[-1.03,1.03])add(VIADOTTO_FS,new THREE.BoxGeometry(.14,.42,LL),cemS,dx,2.72,ZC);    // parapetti
+ for(const dx of[-.42,.42])add(VIADOTTO_FS,new THREE.BoxGeometry(.08,.06,LL),ferro,dx,2.56,ZC);     // rotaie
+ for(let z=L0+3;z<L1;z+=6)add(VIADOTTO_FS,new THREE.BoxGeometry(.7,2.1,.7),cemS,0,1.05,z);          // pilastri
+ VIADOTTO_FS.position.x=-1.5;
+ const zc=FS_Z+.5;
+ add(NUOVA_STAZIONE,new THREE.BoxGeometry(5.2,3,12),vetro,-5.4,1.5,zc);                           // atrio di vetro
+ add(NUOVA_STAZIONE,new THREE.BoxGeometry(5.8,.35,12.8),cem,-5.4,3.15,zc);                        // copertura in cemento
+ for(const dz of[-6,-3,0,3,6])add(NUOVA_STAZIONE,new THREE.BoxGeometry(.32,3,.32),cem,-2.85,1.5,zc+dz);
+ add(NUOVA_STAZIONE,new THREE.BoxGeometry(3.4,.18,18),cem,-1.5,3.6,zc);                           // pensilina sopra i binari
+ const c=mkCanvas(512,128),g=c.getContext('2d');g.fillStyle='#d9d4ca';g.fillRect(0,0,512,128);g.fillStyle='#1d3f8a';g.font='bold 56px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('PESCARA CENTRALE',256,66);
+ const sg=add(NUOVA_STAZIONE,new THREE.PlaneGeometry(11,2.75),new THREE.MeshBasicMaterial({map:tex(c)}),-5.4,3.34,zc);sg.rotation.set(-Math.PI/2,0,Math.PI/2);
+ VIADOTTO_FS.traverse(o=>{o.userData.fs=1});NUOVA_STAZIONE.traverse(o=>{o.userData.fs=1});scene.add(VIADOTTO_FS,NUOVA_STAZIONE)}
+// strisce bianche dei parcheggi lungo la vecchia fascia dei binari (dentro paintGround, solo dal 1988)
+window.__groundExtra=(g,TS)=>{if(!S||S.day<940)return;const x0=RAILX*TS,w=2*TS;
+ for(let z=0;z<H;z++){if(G[z][RAILX]!=='P'||G[z][RAILX+1]!=='P')continue;const Z=z*TS;g.fillStyle='#5d6066';g.fillRect(x0,Z,w,TS);g.fillStyle='#e9e6df';g.fillRect(x0+3,Z,w-6,2);g.fillRect(x0+TS-1,Z,2,TS)}};
+let done1988=false;
+function aggiorna1988(){if(done1988||!S||S.day<940)return;done1988=true;const cambiate=[];
+ for(let z=0;z<H;z++){const fiume=T(RAILX-1,z)==='V'||T(RAILX+2,z)==='V';for(let x=0;x<W;x++){const t=G[z][x];
+  if(t==='T'){const n=fiume?'W':'P';G[z][x]=n;cambiate.push([x,z,n])}else if(t==='X'){G[z][x]='R';cambiate.push([x,z,'R'])}}} // sul fiume il vecchio ponte dei binari diventa una passerella
+ for(const b of bars)b.visible=false;
+ VIADOTTO_FS.visible=NUOVA_STAZIONE.visible=true;train.visible=true;train.position.x=-1.5;train.position.y=2.6;
+ const q=POI.stazione;q.x=3;q.z=FS_Z;q.n='PESCARA CENTRALE (NUOVA)';if(markers.stazione)markers.stazione.position.set(q.x+.5,1.3,q.z+.5);MAPN.stazione='Pescara Centrale';
+ if(!STREETS.some(s=>s[0]==='AREA DI RISULTA'))STREETS.push(['AREA DI RISULTA',RAILX+1,FS_Z-7,'v']);
+ const m=ground.material.map;if(m){m.image=paintGround();m.needsUpdate=true}
+ window.__senzaBinari=true;mapBase=null;
+ try{const tt=window.__hd&&window.__hd.HDX&&window.__hd.HDX.world&&window.__hd.HDX.world.tType;if(tt&&tt.image&&tt.image.data){const DET={R:0,X:0,W:1,P:2},d=tt.image.data;for(const[x,z,t]of cambiate){const i=(z*W+x)*4;d[i]=DET[t]*32;d[i+1]=0;d[i+2]=0}tt.needsUpdate=true}}catch(e){}
+ try{window.dispatchEvent(new CustomEvent('dv-1988',{detail:{cambiate}}))}catch(e){}}
+// soglie di ricchezza degli anni '80 (quelle del 1961 scattavano tutte al primo secondo con 80 milioni in tasca)
+const RICH85=[[200000000,3,'200 milioni in tasca'],[500000000,5,'Mezzo miliardo: il re della riviera'],[1000000000,10,'Un miliardo! Il re di Pescara']];
+let annoMappa=0;
+function fameTick(){const h=Math.floor(S.min/60)%24,on=h>=19||h<6;for(const n of NEON)n.visible=on;{const y=new Date(1985,5,10+S.day).getFullYear();if(y!==annoMappa){annoMappa=y;$('#mapt').textContent='PESCARA · Pianta della città · '+y}}if(S.day>=940&&!done1988)aggiorna1988();S.ms=S.ms||[];for(const[l,f,w]of RICH85)if(S.lire>=l&&!S.ms.includes(l)){S.ms.push(l);addFama(f,w);big(l>=1e9?'MILIARDARIO!':'RICCO!')}}
 
 /* --- storie del capitolo 1 --- */
 function newState(){const s=newState_P1();return Object.assign(s,{lire:80000000,fama:30,story:0,step:3,ruggFinito:false,ch1Done:true,auto:'ferrari',elab:true,valigia:true,telefono:true,abito:true})}
@@ -1835,7 +1877,7 @@ async function storyWin(id){clearStory();const R={ritorno:[2,'Bentornato a Pesca
  if(S.story>=STORIE.length)setTimeout(chapterEnd,900)}
 async function storyFail(lines){const id=SM.id;clearStory();crash();await say(lines,STITLE[id].toUpperCase())}
 function objHTML(){if(SM&&SM.id)return `<b>${STITLE[SM.id]}</b> · ${SM.txt}`;const nx=storyNext();
- return `<b>ATTO 3 · Pescara ${1985+Math.floor(S.day/365)}</b> · ${fmtM(S.lire)}<br>${nx?'Prossima storia: telefono del BAR CORSO':'Il resto del capitolo arriva presto: gira, gioca, spendi'}`}
+ return `<b>ATTO 3 · Pescara ${new Date(1985,5,10+S.day).getFullYear()}</b> · ${fmtM(S.lire)}<br>${nx?'Prossima storia: telefono del BAR CORSO':'Il resto del capitolo arriva presto: gira, gioca, spendi'}`}
 function target(){if(!S)return null;if(S.dormo)return S.rovinato?POI.casa:POI.villa;if(SM&&SM.tg)return SM.tg;return storyNext()?POI.bar:null}
 function checkChapter(){}
 async function chapterEnd(F){if(S.ch3a)return;S.ch3a=true;F=F||['FINE','DINO detto '+S.nick];big('FINE');jingle();const e=$('#endcard');e.innerHTML=`<h1>${F[0]}</h1><p>${F[1]}</p><p><b>DINO VOLANTE · 1961-1991.</b> Detto ${S.nick}. Fama ${S.fama} · ${fmtM(S.lire)}${S.rovinato?' · rovinato a Sanremo':' · si è alzato in tempo'}</p><p><i>A Pescara qualcuno giura di averlo visto ancora, di notte, puntare forte sul 32 rosso, nel vecchio magazzino sul lungofiume dove tra un po\' apre un ristorante di pesce. Ma sono malelingue, sicuro.</i></p><p>Grazie per aver giocato la vita esagerata di Dino.</p><button id="ecOk">Continua a girare per Pescara</button>`;e.hidden=false;$('#ecOk').onclick=()=>{e.hidden=true}}
@@ -1901,7 +1943,7 @@ function puntoBanco(where){return new Promise(res=>{const bisca=where==='bisca';
 
 /* --- avvio e modalità test --- */
 ACT=3;
-function testRun(k){const a3=(o)=>{unlock();S=Object.assign(newState(),{nick:'IL BRILLANTINA'},o);SM=null;startUI();dressDino();carSprite();if(!isTouch)$('#keys').hidden=false;toastMsg('Modalità test · Atto 3')};
+function testRun(k){const a3=(o)=>{unlock();S=Object.assign(newState(),{nick:'IL BRILLANTINA'},o);SM=null;startUI();dressDino();carSprite();if(!isTouch)$('#keys').hidden=false;toastMsg('Modalità test · Atto 3');aggiorna1988()};
  if(k==='3:inizio')return $('#bNew').onclick();
  if(k==='3:bisca'){a3({story:1,fritto:1,min:23*60+10});return startStory('bisca')}
  if(/^3:s\d+$/.test(k)){const n=+k.slice(3);a3({story:n,biscaOk:true,fritto:1,lire:n===6?2000000000:150000000});return startStory(STORIE[n])}
@@ -1940,7 +1982,7 @@ async function sanremo(){await say('La Ferrari è pronta. Sanremo è a ottocento
  for(let night=2;night<=4;night++){const c=await choose(`Notte ${night}. Il casinò ti aspetta. In tasca: ${fmtM(S.lire)}.`,['Torna al tavolo: stanotte si raddoppia','Riparti per Pescara con i soldi'],'SANREMO');
   if(c===1){await say(['DINO si alza, saluta il croupier e torna a Pescara col sole in faccia.','Per una volta ha smesso in tempo. Ma il tavolo verde lo chiamerà ancora, lo sa.'],'SANREMO');S.fermato=true;clearStory();S.story=STORIE.indexOf('riscatto');return startStory('riscatto')}
   await say(night===3?['Il direttore ti viene incontro sorridendo: «Presidente, per lei abbiamo aperto un fido. Sei miliardi. Così non deve preoccuparsi.»']:['Il croupier ti saluta per nome. Le fiches scivolano tra le dita come sabbia.'],'CASINÒ DI SANREMO');
-  await roulette({t:'Sanremo, notte '+night,sub:'La fortuna gira. Stanotte gira dall\'altra parte.',stakes:[200000000,500000000,1000000000],fido:night>=3?6000000000:0,stop:'Alzati dal tavolo',force:(k,bet,n)=>Math.random()<0.8?(bet===5?pick([31,33,35,15,19,4]):bet<3?((bet+1)%3)*12+1+Math.floor(Math.random()*12):(n===0?0:(bet===3?[2,4,6,8,10,11][Math.floor(Math.random()*6)]:[1,3,5,7,9,12][Math.floor(Math.random()*6)]))):n})}
+  await roulette({t:'Sanremo, notte '+night,sub:'La fortuna gira. Stanotte gira dall\'altra parte.',stakes:night===2?[20000000,50000000,100000000,200000000]:[200000000,500000000,1000000000],fido:night>=3?6000000000:0,stop:'Alzati dal tavolo',force:(k,bet,n)=>Math.random()<0.8?(bet===5?pick([31,33,35,15,19,4]):bet<3?((bet+1)%3)*12+1+Math.floor(Math.random()*12):(n===0?0:(bet===3?[2,4,6,8,10,11][Math.floor(Math.random()*6)]:[1,3,5,7,9,12][Math.floor(Math.random()*6)]))):n})}
  const deb=S.debito||0;S.rovinato=true;await say(['Ultima notte. Chiedi un panino. Il direttore ti fa portare spaghetti e champagne, come a un re.','DINO mangia in silenzio. Poi si alza, si aggiusta la giacca e dice, piano:','«Sono rovinato.»'].concat(deb?[`Debito col casinò: ${fmtM(deb)}.`]:[]),'SANREMO');
  big('ROVINATO');clearStory();S.story=STORIE.indexOf('riscatto');await wait(1500);startStory('riscatto')}
 
@@ -1957,12 +1999,12 @@ POI.villa.always=POI.casa.always=true;MAPN.porto='Porto Canale';PCAT.porto='svag
  for(const b of PORTO_BARCHE)boat(b[0],b[1],b[2],'pesca');for(const b of MARINA_BARCHE)boat(b[0],b[1],b[2],b[3]?'vela':'motoscafo')}
 delete MAPN.pomponi;delete PCAT.pomponi;Object.assign(MAPN,{casa:'LA TUA VECCHIA CASA',villa:'VILLA (Francavilla) ↓',asse:'Asse Attrezzato',baretto:'Il Baretto',parcheggio:'Ex Teatro Pomponi'});Object.assign(PCAT,{villa:'casa',asse:'svago',baretto:'bar',parcheggio:'svago'});
 MENU_EXTRA=()=>[{t:'Dove dormo?',go:()=>{S.dormo=true;const v=!S.rovinato;toastMsg(v?'La freccia ti porta alla VILLA: lungomare verso sud, dopo la Pineta.':'La villa non è più tua: la freccia ti porta alla VECCHIA CASA in centro.')}}];
-function arrivo91(){if(S.rovinato){const q=POI.stazione;S.inCar=false;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;parkNear(q)}
+function arrivo91(){aggiorna1988();if(S.rovinato){const q=POI.stazione;S.inCar=false;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;parkNear(q)}
  else{const q=POI.asse;S.inCar=true;S.car.x=q.x+.5;S.car.z=q.z+.5;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;asseT=10}}
 async function sleep(passed,where){if(sleeping)return;sleeping=true;handlers.push(()=>{});
  where=where||(S.rovinato?'casa':'villa');if(where==='villa'&&S.rovinato)where='casa';
  if(passed){big('STRAVOLTO');crash();await wait(1500);const lost=Math.min(S.lire,500000);S.lire-=lost;await say(['DINO crolla.',`Lo riportano ${where==='villa'?'alla villa sulla collina di Francavilla':'nella vecchia casa del Corso'}. Qualcuno gli ha alleggerito il portafoglio di ${fmtM(lost)}.`])}
- handlers.pop();S.hang=S.corretti>=3;S.corretti=0;S.day++;S.min=7*60+30;S.en=100;S.ft=60+Math.floor(S.fama/2);S.mission=null;if(S.hitch){S.hitch=null;if(hitchG){scene.remove(hitchG);hitchG=null}}if(SM)clearStory();S.inCar=false;endDate();
+ handlers.pop();S.hang=S.corretti>=3;S.corretti=0;S.day++;S.min=7*60+30;S.en=100;S.ft=60+Math.floor(S.fama/2);S.mission=null;if(S.hitch){S.hitch=null;if(hitchG){scene.remove(hitchG);hitchG=null}}if(SM&&SM.id!=='riscatto'&&SM.id!=='ritorno')clearStory();S.inCar=false;endDate();
  const q=POI[where];S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;parkNear(q);
  sleeping=false;await say([where==='villa'?'Una nuova mattina sulla collina di Francavilla. Il mare è tutto lì sotto, e la '+carName()+' ti aspetta davanti al cancello.':'Una nuova mattina nella vecchia casa del Corso. Il divano ti ha lasciato il disegno dei fiori sulla guancia.',S.hang?'La testa gira. Ieri sera ti sei fatto prendere la mano.':'Dalla spiaggia arriva una pernacchia: MISTER OK dà la sveglia con la conchiglia. Pure negli anni Ottanta.'])}
 async function enter85(k){const hr=Math.floor(S.min/60)%24;if(k==='villa'||k==='casa')S.dormo=false;
@@ -2083,7 +2125,7 @@ $('#bNew').onclick=async()=>{unlock();S=newState();let a1=null,a2=null;try{a1=JS
  await say(['PESCARA, giugno 1985.','Ventiquattro anni dopo la Seicentina, DINO torna sul Corso con una Ferrari rossa. I maglioni di Bonetti in Germania lo hanno fatto ricco.','Greta è sua moglie. La casa di una volta è diventata una villa sulla collina di Francavilla.'],'');
  if(!S.nick){const n=await choose('A Pescara ti chiamavano...',['il Brillantina','il Fanfarone','il Vitellone']);S.nick=['il Brillantina','il Fanfarone','il Vitellone'][n].toUpperCase()}
  await say(['Il Corso ha i neon, le vetrine sono piene di spalline e jeans a vita alta.','Al BAR CORSO, dicono, Tonino gioca ancora a scopa. Segui la freccia.']);startStory('ritorno');SAVE()};
-$('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;SM=s._sm||null;S.hitch=null;startUI();dressDino();carSprite();say('Bentornato nella Pescara degli anni Ottanta, DINO.')};
+$('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;SM=relinkSM(s._sm);S.hitch=null;startUI();aggiorna1988();dressDino();carSprite();say('Bentornato nella Pescara degli anni Ottanta, DINO.')};
 document.fonts&&document.fonts.ready.then(()=>{});
 try{if(localStorage.getItem('dv-go3')){localStorage.removeItem('dv-go3');setTimeout(()=>$('#bNew').onclick(),300)}}catch(_){}
 try{applySettings()}catch(_){}
