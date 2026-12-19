@@ -880,7 +880,7 @@ const HINTS={key:null,t:0,car:false,walk:false};
 function setHint(t){const h=$('#hint');if(t&&!isTouch)t=t.replace(/\bA: /g,'Z: ').replace(/\bB: /g,'X: ').replace(/\bB in /g,'X in ');if(t){h.textContent=t;h.hidden=false}else h.hidden=true}
 
 async function worldPress(b){if(busy()||!S)return;
- if(b==='M'){let i=await choose(`${S.nick?'DINO detto '+S.nick:'DINO'} · ${fmtL(S.lire)} · Fama ${S.fama} · Faccia tosta ${Math.round(S.ft)}`,['Mappa di Pescara','Obiettivo','Comandi','Guida della macchina','Musica: '+(musicOn?'accesa':'spenta'),'Impostazioni','Torna al menu iniziale','Chiudi']);if(i===0)return openMap();i--;if(i===2)return askDrive();if(i===4){handlers.push(()=>{});handlers.pop();return openSettings(true)}if(i===5){const c=await choose('Tornare al menu iniziale? La partita è salvata.',['Sì, torna al menu','No, continua a giocare']);if(c!==0)return;SAVE();try{localStorage.removeItem('dv-jump');localStorage.removeItem('dv-go2');localStorage.removeItem('dv-go3')}catch(_){}location.href='index.html';return}if(i===6)return;if(i===3){toggleMusic();return say(musicOn?'Musica accesa.':'Musica spenta.')}
+ if(b==='M'){let i=await choose(`${S.nick?'DINO detto '+S.nick:'DINO'} · ${fmtL(S.lire)} · Fama ${S.fama} · Faccia tosta ${Math.round(S.ft)}`,['Mappa di Pescara','Obiettivo','Comandi','Guida della macchina','Musica: '+(musicOn?'accesa':'spenta'),'Impostazioni','Torna al menu iniziale',...MENU_EXTRA().map(e=>e.t),'Chiudi']);if(i===0)return openMap();i--;{const ex=MENU_EXTRA();if(i>=6&&i<6+ex.length)return ex[i-6].go();if(i===6+ex.length)return}if(i===2)return askDrive();if(i===4){handlers.push(()=>{});handlers.pop();return openSettings(true)}if(i===5){const c=await choose('Tornare al menu iniziale? La partita è salvata.',['Sì, torna al menu','No, continua a giocare']);if(c!==0)return;SAVE();try{localStorage.removeItem('dv-jump');localStorage.removeItem('dv-go2');localStorage.removeItem('dv-go3')}catch(_){}location.href='index.html';return}if(i===6)return;if(i===3){toggleMusic();return say(musicOn?'Musica accesa.':'Musica spenta.')}
   if(i===0)await say(S.mission?`Consegna a ${POI[S.mission.to].n} prima che scada il tempo.`:OBJ[Math.min(S.step,3)]);if(i===1)await say(['A: parla, entra, conferma. B: sali e scendi dalla macchina.','In macchina: A (o su) accelera, B frena, giù fa retromarcia, destra e sinistra sterzano. Freno in curva a tutta velocità (da tastiera: C o Maiusc, freno a mano) per la derapata. Da fermo B per scendere. Dal MENU scegli tra volante, direzione alla GTA o frecce classiche.','Lo SCOPO del capitolo è in alto: soldi, Fama e le STORIE che arrivano dal telefono del BAR CORSO.','La MAPPA di Pescara è nel MENU (da tastiera anche Tab o Esc).','Si salva solo in CHIESA o a SAN CETTEO, lasciando un\'offerta. Come in GTA.','La FAMA sale: consegne vinte, il Commendatore battuto, la uagliona portata al bar, al cinema, al teatro o al Florida, il gran gala e il tennis al PARCO FLORIDA, la visita alla casa del Vate, la vasca serale sul Corso (da piazza Salotto al mare), il giro in Seicentina sul lungomare la sera, un giro offerto al bar, l\'abito di LINA, le vittorie a carte e i traguardi da 10.000, 50.000 e 100.000 lire.','La FACCIA TOSTA serve nelle trattative. Si ricarica col caffè corretto al BAR CORSO, col gelato all\'ASTORIA, allo spettacolo serale del TEATRO POMPONI e dormendo a casa.']);return}
  if(S.inCar){if(b==='B'&&Math.abs(car.spd)<0.8&&driveMode!=='volante')exitCar();return}
  if(b==='B'){if(Math.hypot(S.car.x-P.fx,S.car.z-P.fz)<1.8){if(!driveMode||(!isTouch&&driveMode==='volante'))await askDrive();S.inCar=true;car.spd=0;car.lat=0;setHint(null);engineStart();if(S.step<2)await say('La SEICENTINA di Di Censo. Profuma di naftalina e di maglioni.');}return}
@@ -1171,6 +1171,7 @@ const storyNext=()=>S.story<STORIE.length?STORIE[S.story]:null;
 function mkVeh(col,w,d){const g=flat(carC(col),w,d);g.position.y=0.07;scene.add(g);return{g,x:0,z:0,ang:0,i:1,sp:0}}
 function moveVeh(v,path,dt,loop){const[tx,tz]=path[v.i];const dx=tx-v.x,dz=tz-v.z,d=Math.hypot(dx,dz);if(d<0.15){if(v.i<path.length-1||loop)v.i=(v.i+1)%path.length;return d}
  const st=Math.min(d,v.sp*dt);v.x+=dx/d*st;v.z+=dz/d*st;v.ang=Math.atan2(-dx,-dz);v.g.position.set(v.x,0.07,v.z);v.g.rotation.y=v.ang;return d}
+let MENU_EXTRA=()=>[];
 const ppos=()=>S.inCar?[S.car.x,S.car.z]:[P.fx,P.fz];
 const carName=()=>({giuliettina:'Giuliettina',ferrari:'Ferrari',cinquecento:'500 rossa'})[S&&S.auto]||'Seicentina';
 function parkNear(q){const x0=Math.floor(q.x),z0=Math.floor(q.z);let best=null,bd=1e9;for(let dz=-6;dz<=6;dz++)for(let dx=-6;dx<=6;dx++){const x=x0+dx,z=z0+dz;if((dx===0&&dz===0)||!drivable(x,z))continue;const d=dx*dx+dz*dz;if(d<bd){bd=d;best=[x,z]}}if(best){S.car.x=best[0]+.5;S.car.z=best[1]+.5}}
@@ -1475,14 +1476,14 @@ function drawMap(){const cv=$('#mapc'),dpr=Math.min(devicePixelRatio,2),w=innerW
  g.imageSmoothingEnabled=true;g.drawImage(mapBase,ox,oz,W*mapS,H*mapS);g.strokeStyle='#5a3a1e';g.lineWidth=3;g.strokeRect(ox,oz,W*mapS,H*mapS);
  const fs=Math.max(10,Math.min(14,mapS*1.6)),tg=target(),tt=performance.now()/1000;
  g.font=`bold ${fs}px 'Pixelify Sans',monospace`;g.textBaseline='middle';
- const placed=[],keysP=Object.keys(POI).sort((a,b)=>(POI[a]===tg?-1:POI[b]===tg?1:0));
+ const placed=[],keysP=Object.keys(POI).sort((a,b)=>(POI[a]===tg?-1:POI[b]===tg?1:0)||((POI[b].always?1:0)-(POI[a].always?1:0)));
  for(const k of keysP){const q=POI[k];if(q.lock&&q.lock())continue;const x=sx(q.x+.5),z=sz(q.z+.5),cat=PCAT[k]||'nulla';const isT=tg===q;
   if(isT){g.fillStyle='rgba(31,199,191,.35)';g.beginPath();g.arc(x,z,10+Math.sin(tt*5)*4,0,7);g.fill()}
   g.fillStyle=isT?'#1fc7bf':PCOL[cat];g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(x,z,6,0,7);g.fill();g.stroke();
-  if(mapS>=4||isT){const lab=MAPN[k]||q.n,tw=g.measureText(lab).width,hh=fs+2;
+  if(mapS>=4||isT||q.always){const lab=MAPN[k]||q.n,tw=g.measureText(lab).width,hh=fs+2;
    const opts=[[x+9,z-hh/2],[x-9-tw,z-hh/2],[x-tw/2,z-hh-8],[x-tw/2,z+8]];let pos=null;
    for(const[lx,ly]of opts){if(!placed.some(r=>lx<r[0]+r[2]&&lx+tw>r[0]&&ly<r[1]+r[3]&&ly+hh>r[1])){pos=[lx,ly];break}}
-   if(!pos&&!isT)continue;pos=pos||opts[0];placed.push([pos[0],pos[1],tw,hh]);g.textAlign='left';g.lineWidth=3;g.strokeStyle='rgba(243,230,196,.95)';g.strokeText(lab,pos[0],pos[1]+hh/2);g.fillStyle='#3b2412';g.fillText(lab,pos[0],pos[1]+hh/2)}}
+   if(!pos&&!isT&&!q.always)continue;pos=pos||opts[0];placed.push([pos[0],pos[1],tw,hh]);g.textAlign='left';g.lineWidth=3;g.strokeStyle='rgba(243,230,196,.95)';g.strokeText(lab,pos[0],pos[1]+hh/2);g.fillStyle='#3b2412';g.fillText(lab,pos[0],pos[1]+hh/2)}}
  const cx=sx(S.car.x),cz=sz(S.car.z);g.fillStyle='#9cc9e8';g.strokeStyle='#1d2a38';g.lineWidth=2;g.fillRect(cx-4,cz-6,8,12);g.strokeRect(cx-4,cz-6,8,12);
  const a=S.inCar?S.car.ang:DA[S.p.dir],px=sx(P.fx),pz=sz(P.fz);g.save();g.translate(px,pz);g.rotate(-a);g.fillStyle='#ff4f8b';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(0,-11);g.lineTo(8,8);g.lineTo(0,4);g.lineTo(-8,8);g.closePath();g.fill();g.stroke();g.restore();
  g.textAlign='left';g.font=`12px 'Pixelify Sans',monospace`;let ly=h-70;for(const[c,n]of[['bar','Bar e caffè'],['svago','Svago'],['chiesa','Chiese'],['lavoro','Negozi'],['casa','Casa']]){g.fillStyle=PCOL[c];g.beginPath();g.arc(18,ly,5,0,7);g.fill();g.fillStyle='#f3e6c4';g.fillText(n,28,ly);ly-=16}
@@ -1782,14 +1783,17 @@ async function startStory3(id){
   SM={id,met:{},tg:POI.falegnameria,txt:'Fai un ultimo giro a Pescara: VINCENZO alla sua fabbrica, GRETA sulla spiaggia dei BAGNI ALBATRO, poi TONINO al BAR CORSO'};return}
  if(id==='bisca'){await say(['DINO... sono io, TONINO. Senti a me: stanotte, dopo le undici, al vecchio MAGAZZINO SUL LUNGOFIUME.','Bussa tre volte e di\' che ti manda il professore. Si gioca a punto e banco. Ci sta pure... vabbè, vieni e vedi.'],'TELEFONO');
   SM={id,tg:POI.magazzino,txt:'Dopo le 23, vai alla bisca nel MAGAZZINO SUL LUNGOFIUME'};return}}
-let asseT=0;
-function storyTick(dt){asseT-=dt||0;if(!S||!S.inCar||busy()||asseT>0||!POI.asse)return;
+let asseT=0,villaT=0;
+function storyTick(dt){asseT-=dt||0;villaT-=dt||0;if(!S||busy())return;
+ {const h=Math.floor(S.min/60)%24;if((S.en<25||h>=23||h<5)&&S.toastDormi!==S.day&&S.min>9*60){S.toastDormi=S.day;toastMsg('Stanco? A dormire: VILLA in fondo al lungomare sud, oppure la VECCHIA CASA in centro.')}}
+ if(S.inCar&&villaT<=0&&POI.villa&&Math.hypot(S.car.x-(POI.villa.x+.5),S.car.z-(POI.villa.z+.5))<1.5){villaT=6;car.spd=0;const q=POI.villa;S.inCar=false;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;parkNear(q);enter('villa');return}
+ if(!S.inCar||asseT>0||!POI.asse)return;
  if(Math.hypot(S.car.x-(POI.asse.x+.5),S.car.z-(POI.asse.z+.5))<1.5){asseT=6;car.spd=0;
   if(SM&&(SM.id==='montecarlo'||SM.id==='sanremo'))storyEnter('asse');
   else toastMsg('ASSE ATTREZZATO · A14 e A25. Per ora non hai dove andare: Pescara ti basta.')}}
 async function storyEnter(k){const id=SM.id;
  if(id==='ritorno'&&k==='bar'){await say(['Il BAR CORSO ha le luci al neon e un cabinato di videogiochi dove prima c\'era il biliardo.','Al tavolino d\'angolo, con gli stessi occhiali e vent\'anni di più, c\'è TONINO.'],'BAR CORSO');
-  await say(['DINO_N! Madonna santa, guarda chi si rivede! Il ragazzino della brillantina!','Ventiquattro anni, eh? Tu sei diventato ricco, io sono diventato vecchio. A scopa però ti batto ancora.','Di Censo è andato in pensione. Ruggeri gira ancora per il Corso, curvo come un punto interrogativo.','E sai la novità? Il magazzino sul lungofiume... la notte si apre. Ti chiamo io, al telefono di qua.'],'TONINO');
+  await say(['DINO_N! Madonna santa, guarda chi si rivede! Il ragazzino della brillantina!','Ventiquattro anni, eh? Tu sei diventato ricco, io sono diventato vecchio. A scopa però ti batto ancora.','Di Censo è andato in pensione. Ruggeri gira ancora per il Corso, curvo come un punto interrogativo.','E sai la novità? Il magazzino sul lungofiume... la notte si apre. Ti chiamo io, al telefono di qua.','La villa che ti sei comprato sta a Francavilla: prendi il lungomare verso sud, passi la Pineta, e la strada sale in collina. La tua vecchia casa in centro è sempre lì.'],'TONINO');
   storyWin('ritorno');return true}
  if(id==='bisca'&&k==='magazzino'){await bisca();return true}
  if(id==='riscatto'&&['falegnameria','albatro','bar'].includes(k)){await giroFinale(k);return true}
@@ -1821,7 +1825,7 @@ async function storyWin(id){clearStory();const R={ritorno:[2,'Bentornato a Pesca
 async function storyFail(lines){const id=SM.id;clearStory();crash();await say(lines,STITLE[id].toUpperCase())}
 function objHTML(){if(SM&&SM.id)return `<b>${STITLE[SM.id]}</b> · ${SM.txt}`;const nx=storyNext();
  return `<b>ATTO 3 · Pescara ${1985+Math.floor(S.day/365)}</b> · ${fmtM(S.lire)}<br>${nx?'Prossima storia: telefono del BAR CORSO':'Il resto del capitolo arriva presto: gira, gioca, spendi'}`}
-function target(){if(!S)return null;if(SM&&SM.tg)return SM.tg;return storyNext()?POI.bar:null}
+function target(){if(!S)return null;if(S.dormo)return S.rovinato?POI.casa:POI.villa;if(SM&&SM.tg)return SM.tg;return storyNext()?POI.bar:null}
 function checkChapter(){}
 async function chapterEnd(F){if(S.ch3a)return;S.ch3a=true;F=F||['FINE','DINO detto '+S.nick];big('FINE');jingle();const e=$('#endcard');e.innerHTML=`<h1>${F[0]}</h1><p>${F[1]}</p><p><b>DINO VOLANTE · 1961-1991.</b> Detto ${S.nick}. Fama ${S.fama} · ${fmtM(S.lire)}${S.rovinato?' · rovinato a Sanremo':' · si è alzato in tempo'}</p><p><i>A Pescara qualcuno giura di averlo visto ancora, di notte, puntare forte sul 32 rosso, nel vecchio magazzino sul lungofiume dove tra un po\' apre un ristorante di pesce. Ma sono malelingue, sicuro.</i></p><p>Grazie per aver giocato la vita esagerata di Dino.</p><button id="ecOk">Continua a girare per Pescara</button>`;e.hidden=false;$('#ecOk').onclick=()=>{e.hidden=true}}
 function eventTick(){}
@@ -1931,7 +1935,8 @@ async function sanremo(){await say('La Ferrari è pronta. Sanremo è a ottocento
 
 async function enter(k){if(SM&&await storyEnter(k))return;if(k==='magazzino')return bisca();if(k==='bar')return bar85();if(await enter85(k))return;return enter_P1(k)}
 /* --- la città del 1985: villa, vecchia casa, Asse, Baretto, stazione, ex Pomponi --- */
-delete MAPN.pomponi;delete PCAT.pomponi;Object.assign(MAPN,{casa:'La tua vecchia casa',villa:'Villa (Francavilla)',asse:'Asse Attrezzato',baretto:'Il Baretto',parcheggio:'Ex Teatro Pomponi'});Object.assign(PCAT,{villa:'casa',asse:'svago',baretto:'bar',parcheggio:'svago'});
+POI.villa.always=POI.casa.always=true;delete MAPN.pomponi;delete PCAT.pomponi;Object.assign(MAPN,{casa:'LA TUA VECCHIA CASA',villa:'VILLA (Francavilla) ↓',asse:'Asse Attrezzato',baretto:'Il Baretto',parcheggio:'Ex Teatro Pomponi'});Object.assign(PCAT,{villa:'casa',asse:'svago',baretto:'bar',parcheggio:'svago'});
+MENU_EXTRA=()=>[{t:'Dove dormo?',go:()=>{S.dormo=true;const v=!S.rovinato;toastMsg(v?'La freccia ti porta alla VILLA: lungomare verso sud, dopo la Pineta.':'La villa non è più tua: la freccia ti porta alla VECCHIA CASA in centro.')}}];
 function arrivo91(){if(S.rovinato){const q=POI.stazione;S.inCar=false;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;parkNear(q)}
  else{const q=POI.asse;S.inCar=true;S.car.x=q.x+.5;S.car.z=q.z+.5;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;asseT=10}}
 async function sleep(passed,where){if(sleeping)return;sleeping=true;handlers.push(()=>{});
@@ -1940,7 +1945,7 @@ async function sleep(passed,where){if(sleeping)return;sleeping=true;handlers.pus
  handlers.pop();S.hang=S.corretti>=3;S.corretti=0;S.day++;S.min=7*60+30;S.en=100;S.ft=60+Math.floor(S.fama/2);S.mission=null;if(S.hitch){S.hitch=null;if(hitchG){scene.remove(hitchG);hitchG=null}}if(SM)clearStory();S.inCar=false;endDate();
  const q=POI[where];S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;parkNear(q);
  sleeping=false;await say([where==='villa'?'Una nuova mattina sulla collina di Francavilla. Il mare è tutto lì sotto, e la '+carName()+' ti aspetta davanti al cancello.':'Una nuova mattina nella vecchia casa del Corso. Il divano ti ha lasciato il disegno dei fiori sulla guancia.',S.hang?'La testa gira. Ieri sera ti sei fatto prendere la mano.':'Dalla spiaggia arriva una pernacchia: MISTER OK dà la sveglia con la conchiglia. Pure negli anni Ottanta.'])}
-async function enter85(k){const hr=Math.floor(S.min/60)%24;
+async function enter85(k){const hr=Math.floor(S.min/60)%24;if(k==='villa'||k==='casa')S.dormo=false;
  if(k==='villa'){if(S.rovinato){await say(['Il cancello della villa ha un lucchetto nuovo e il cartello VENDESI.','La villa non è più tua. Stanotte si dorme nella vecchia casa del Corso.'],'VILLA SULLA COLLINA');return true}
   const i=await choose('LA VILLA SULLA COLLINA DI FRANCAVILLA. Il giardino, la piscina, il mare tutto sotto.',['Dormi nel letto vero fino a domattina','Un tuffo in piscina (energia)','Esci'],'VILLA');
   if(i===0){await sleep(false,'villa');return true}if(i===1){S.en=Math.min(100,S.en+30);S.min+=45;await say('Venti vasche, poi un\'ora sul lettino. Energia +30.','VILLA')}return true}
