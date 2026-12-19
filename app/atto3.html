@@ -321,6 +321,16 @@ POI.casa.n='LA TUA VECCHIA CASA';{const c=SPECIAL.find(s=>s.id==='casa');if(c)c.
 POI.locanda.lock=null;
 // viadotto dell'Asse Attrezzato: imbocco a terra, lungo la riva sud del fiume verso ovest, poi attraversa il fiume ed esce dal bordo ovest (solo scenografia)
 const ASSE_VIADOTTO=[[POI.asse.x,POI.asse.z],[33,118],[28,116],[21,115],[16,113],[11,104],[6,101],[0,100]];
+// lungofiume nord percorribile in macchina: via Paolucci si collega alla strada x=29 e la riga 108 tocca le righe 109-110 di lato
+fill(28,106,28,107,'R');fill(33,108,33,108,'R');
+// PORTO CANALE (banchine a piedi sulle due rive della foce, tra il ponte e il mare) e MARINA DI PESCARA (darsena sul lato sud, Bandiera Blu dal 1990)
+const PORTO_BANCHINE=[[41,112,46,112],[47,113,51,113],[55,114,60,114],[41,118,46,118],[47,119,51,119],[52,121,60,121]];
+const MARINA_PONTILI=[[53,118,53,120],[56,118,56,120],[59,118,59,120]];
+const PORTO_BARCHE=[[42.5,113.5,0],[44.6,113.5,0],[48.5,114.5,0],[50.5,114.5,0],[57.5,115.5,0],[43.5,117.5,Math.PI],[49.5,118.5,Math.PI]];
+const MARINA_BARCHE=[[54.5,119,Math.PI/2,1],[55.5,118.8,Math.PI/2,0],[57.5,119.2,Math.PI/2,1],[58.5,118.9,Math.PI/2,0],[60.4,119.3,Math.PI/2,1]]; // quarto valore: 1 barca a vela, 0 motoscafo
+for(const r of PORTO_BANCHINE.concat(MARINA_PONTILI))fill(r[0],r[1],r[2],r[3],'W');
+POI.porto={n:'PORTO CANALE · BANCHINA DEI PESCHERECCI',x:44,z:112};
+STREETS.push(['PORTO CANALE',50,116,'h'],['MARINA DI PESCARA',56,122.5,'h']);
 
 const BUILD=[];
 {const as=new Set();
@@ -1935,7 +1945,16 @@ async function sanremo(){await say('La Ferrari è pronta. Sanremo è a ottocento
 
 async function enter(k){if(SM&&await storyEnter(k))return;if(k==='magazzino')return bisca();if(k==='bar')return bar85();if(await enter85(k))return;return enter_P1(k)}
 /* --- la città del 1985: villa, vecchia casa, Asse, Baretto, stazione, ex Pomponi --- */
-POI.villa.always=POI.casa.always=true;delete MAPN.pomponi;delete PCAT.pomponi;Object.assign(MAPN,{casa:'LA TUA VECCHIA CASA',villa:'VILLA (Francavilla) ↓',asse:'Asse Attrezzato',baretto:'Il Baretto',parcheggio:'Ex Teatro Pomponi'});Object.assign(PCAT,{villa:'casa',asse:'svago',baretto:'bar',parcheggio:'svago'});
+POI.villa.always=POI.casa.always=true;MAPN.porto='Porto Canale';PCAT.porto='svago';
+/* barchette semplici (la versione HD le sostituisce con le sue): pescherecci al Porto Canale, vele e motoscafi alla Marina */
+{const M=c=>new THREE.MeshLambertMaterial({color:c}),hullP=M(0x3b5f8a),hullW=M(0xf3efe6),cab=M(0xe8e2d0),mast=M(0xcccccc),sail=M(0xffffff);
+ const boat=(x,z,a,tipo)=>{const g=new THREE.Group(),add=(geo,m,px,py,pz)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);g.add(o)};
+  add(new THREE.BoxGeometry(1.1,0.22,0.45),tipo==='pesca'?hullP:hullW,0,0.11,0);
+  if(tipo==='vela'){add(new THREE.BoxGeometry(0.04,1.2,0.04),mast,0.05,0.82,0);add(new THREE.BoxGeometry(0.5,0.8,0.02),sail,-0.2,0.7,0)}
+  else add(new THREE.BoxGeometry(0.35,0.22,0.32),cab,tipo==='pesca'?-0.2:0.15,0.33,0);
+  g.position.set(x,0.02,z);g.rotation.y=-a;g.traverse(o=>{o.userData.porto=1});scene.add(g)};
+ for(const b of PORTO_BARCHE)boat(b[0],b[1],b[2],'pesca');for(const b of MARINA_BARCHE)boat(b[0],b[1],b[2],b[3]?'vela':'motoscafo')}
+delete MAPN.pomponi;delete PCAT.pomponi;Object.assign(MAPN,{casa:'LA TUA VECCHIA CASA',villa:'VILLA (Francavilla) ↓',asse:'Asse Attrezzato',baretto:'Il Baretto',parcheggio:'Ex Teatro Pomponi'});Object.assign(PCAT,{villa:'casa',asse:'svago',baretto:'bar',parcheggio:'svago'});
 MENU_EXTRA=()=>[{t:'Dove dormo?',go:()=>{S.dormo=true;const v=!S.rovinato;toastMsg(v?'La freccia ti porta alla VILLA: lungomare verso sud, dopo la Pineta.':'La villa non è più tua: la freccia ti porta alla VECCHIA CASA in centro.')}}];
 function arrivo91(){if(S.rovinato){const q=POI.stazione;S.inCar=false;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;parkNear(q)}
  else{const q=POI.asse;S.inCar=true;S.car.x=q.x+.5;S.car.z=q.z+.5;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;asseT=10}}
@@ -1956,6 +1975,9 @@ async function enter85(k){const hr=Math.floor(S.min/60)%24;if(k==='villa'||k==='
  if(k==='locanda'){await say(['La LOCANDA DELLA STAZIONE è stata ripulita: insegna nuova, tende bianche, una famiglia di turisti tedeschi alla reception.','Di Lulù nessuno sa niente. «Signorina chi?», chiede il portiere. La notte, adesso, si fa al BARETTO in Pineta.'],'LOCANDA DELLA STAZIONE');return true}
  if(k==='stazione'){await say(S.day>=940?['PESCARA CENTRALE, la stazione nuova, inaugurata a fine gennaio del 1988. Sopraelevata, vetro e cemento.','I binari a raso non ci sono più: niente sbarre, niente attese al passaggio a livello. Dove c\'erano i binari nasce l\'AREA DI RISULTA, un parcheggio grande come mezza città.']:['La vecchia stazione, la stessa del 1961. Il capostazione ha i capelli bianchi.','«Dicono che quella nuova la fanno sopraelevata, più in là. Per il 1988.» Intanto le sbarre si abbassano come sempre.'],'STAZIONE');return true}
  if(k==='baretto'){await barettoNatasha(hr);return true}
+ if(k==='porto'){const i=await choose('PORTO CANALE. I pescherecci ormeggiati alla banchina, le reti stese ad asciugare. Di là dal fiume, le barche bianche della MARINA DI PESCARA.',['Compra il pesce della notte (15.000 L.)','Due parole col pescatore','Esci'],'PORTO CANALE');
+  if(i===0&&await paga(15000,'PESCATORE')){S.en=Math.min(100,S.en+10);S.fritto=(S.fritto||0)+1;await say('Una cassetta di triglie e scampi ancora vivi. «Portali a Greta, che li sa fare.» Energia +10.','PESCATORE')}
+  if(i===1)await say(pick([['Lo vedi il porto turistico di là? Barche da cento milioni. Noi coi pescherecci di legno, loro coi motoscafi. E la Bandiera Blu se la prendono loro.'],['Ventiquattro anni fa vendevi maglioni coi capelli unti, Volante. Adesso hai la Ferrari. Il mare invece è sempre quello.'],['Sant\'Andrea, a luglio, i pescherecci escono tutti illuminati. Pure il tuo yacht, se ce l\'avessi.']]),'PESCATORE');return true}
  return luoghi85(k,hr)}
 /* --- gli altri luoghi negli anni '80: prezzi in migliaia di lire, niente più Seicentina --- */
 const paga=async(n,who,no)=>{if(S.lire<n){await say(no||`${fmtL(n)}, signor Volante. Anche per lei.`,who);return false}S.lire-=n;return true};
