@@ -400,6 +400,7 @@ function paintGround(){const c=mkCanvas(W*TS,H*TS),g=c.getContext('2d');
  g.fillStyle='#e9e4d6';
  for(const[x0,z0,x1,z1,o]of ROADS){if(o==='h'){const y=(z0+1)*TS;for(let x=x0;x<=x1;x++){if(T(x,z0-1)==='R'||T(x,z1+1)==='R'||T(x,z0)!=='R')continue;g.fillRect(x*TS+4,y-1,14,2)}}
   else{const xx=(x0+1)*TS;for(let z=z0;z<=z1;z++){if(T(x0-1,z)==='R'||T(x1+1,z)==='R'||T(x0,z)!=='R')continue;g.fillRect(xx-1,z*TS+4,2,14)}}}
+ if(window.__groundExtra)window.__groundExtra(g,TS); // aggancio per i cambi della città durante il gioco (atto 3: Area di Risulta)
  g.save();g.font=`bold ${Math.round(TS*.42)}px 'Pixelify Sans',monospace`;g.fillStyle='rgba(233,228,214,.55)';g.textAlign='center';g.textBaseline='middle';
  for(const[n,x,z,o]of STREETS){g.save();g.translate(x*TS,z*TS);if(o==='v')g.rotate(-Math.PI/2);else if(o==='d')g.rotate(Math.atan2(21,31));g.fillText(n,0,0);g.restore()}g.restore();
  return c}
@@ -1471,7 +1472,7 @@ function buildMapBase(){const c=mkCanvas(W*MPX,H*MPX),g=c.getContext('2d');const
  g.fillStyle='#efe3c2';g.fillRect(0,0,c.width,c.height);
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const t=G[z][x];g.fillStyle=col[t]||'#dcc79c';g.fillRect(x*MPX,z*MPX,MPX,MPX)}
  g.strokeStyle='#b89e6a';g.lineWidth=1;for(let z=0;z<H;z++)for(let x=0;x<W;x++){const t=G[z][x];if(t!=='R'&&t!=='X')continue;for(const[dx,dz,a,b,c2,d]of[[1,0,1,0,1,1],[-1,0,0,0,0,1],[0,1,0,1,1,1],[0,-1,0,0,1,0]]){const n=T(x+dx,z+dz);if(n==='K'||n==='W'){g.beginPath();g.moveTo((x+a)*MPX,(z+b)*MPX);g.lineTo((x+c2)*MPX,(z+d)*MPX);g.stroke()}}}
- g.strokeStyle='#5a3a1e';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.moveTo((RAILX+1)*MPX,0);g.lineTo((RAILX+1)*MPX,H*MPX);g.stroke();g.setLineDash([]);
+ if(!window.__senzaBinari){g.strokeStyle='#5a3a1e';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.moveTo((RAILX+1)*MPX,0);g.lineTo((RAILX+1)*MPX,H*MPX);g.stroke();g.setLineDash([])}
  g.fillStyle='rgba(90,58,30,.75)';g.font=`bold ${MPX*0.9}px 'Pixelify Sans',monospace`;g.textAlign='center';g.textBaseline='middle';
  for(const[n,x,z,o]of STREETS){g.save();g.translate(x*MPX,z*MPX);if(o==='v')g.rotate(-Math.PI/2);else if(o==='d')g.rotate(Math.atan2(21,31));g.fillText(n,0,0);g.restore()}
  g.fillStyle='rgba(40,70,100,.6)';g.font=`italic bold ${MPX*1.6}px Georgia,serif`;g.save();g.translate(W*MPX-3*MPX,40*MPX);g.rotate(-Math.PI/2);g.fillText('MARE ADRIATICO',0,0);g.restore();g.fillText('fiume Pescara',8*MPX,(rtopJS(8)+2.6)*MPX);
@@ -1777,9 +1778,46 @@ function dataStr(){const d=new Date(1985,5,10+S.day);return `${GSETT[d.getDay()]
 /* --- neon: si accendono la sera --- */
 const NEON=[];{const cols=[0xff2d95,0x1fe0d0,0xffd166,0x9b5cff];let k=0;for(const b of BUILD){if(!b.label)continue;const w=b.x1-b.x0+1,d=b.z1-b.z0+1,h=b.fl*FL;const m=new THREE.MeshBasicMaterial({color:cols[k++%4]});
  for(const[ww,dd,x,z]of[[w,0.06,b.x0+w/2,b.z0],[w,0.06,b.x0+w/2,b.z1+1],[0.06,d,b.x0,b.z0+d/2],[0.06,d,b.x1+1,b.z0+d/2]]){const n=new THREE.Mesh(new THREE.BoxGeometry(ww,0.08,dd),m);n.position.set(x,h+0.05,z);n.visible=false;scene.add(n);NEON.push(n)}}}
+/* ===== 1988: la ferrovia sale sul viadotto a ovest, apre la stazione nuova, i binari a raso diventano l'Area di Risulta =====
+   VIADOTTO_FS e NUOVA_STAZIONE (userData.fs=1) si accendono con aggiorna1988(); la versione HD li può sostituire coi suoi
+   ascoltando l'evento 'dv-1988' (detail.cambiate = caselle [x,z,tipo nuovo]). */
+const FS_Z=38; // la stazione nuova sta all'altezza dell'Area di Risulta, sulla strada x=3-4
+const VIADOTTO_FS=new THREE.Group(),NUOVA_STAZIONE=new THREE.Group();VIADOTTO_FS.visible=NUOVA_STAZIONE.visible=false;
+{const M=c=>new THREE.MeshLambertMaterial({color:c}),cem=M(0xbdb7ac),cemS=M(0x8f8a82),ferro=M(0x3b3b3b),vetro=new THREE.MeshLambertMaterial({color:0x8cc4e0,emissive:0x1b4a66,transparent:true,opacity:.88});
+ const add=(grp,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);grp.add(o);return o};
+ const L0=-60,L1=H+60,LL=L1-L0,ZC=(L0+L1)/2;
+ add(VIADOTTO_FS,new THREE.BoxGeometry(2.2,.45,LL),cem,0,2.3,ZC);                                  // impalcato
+ for(const dx of[-1.03,1.03])add(VIADOTTO_FS,new THREE.BoxGeometry(.14,.42,LL),cemS,dx,2.72,ZC);    // parapetti
+ for(const dx of[-.42,.42])add(VIADOTTO_FS,new THREE.BoxGeometry(.08,.06,LL),ferro,dx,2.56,ZC);     // rotaie
+ for(let z=L0+3;z<L1;z+=6)add(VIADOTTO_FS,new THREE.BoxGeometry(.7,2.1,.7),cemS,0,1.05,z);          // pilastri
+ VIADOTTO_FS.position.x=-1.5;
+ const zc=FS_Z+.5;
+ add(NUOVA_STAZIONE,new THREE.BoxGeometry(5.2,3,12),vetro,-5.4,1.5,zc);                           // atrio di vetro
+ add(NUOVA_STAZIONE,new THREE.BoxGeometry(5.8,.35,12.8),cem,-5.4,3.15,zc);                        // copertura in cemento
+ for(const dz of[-6,-3,0,3,6])add(NUOVA_STAZIONE,new THREE.BoxGeometry(.32,3,.32),cem,-2.85,1.5,zc+dz);
+ add(NUOVA_STAZIONE,new THREE.BoxGeometry(3.4,.18,18),cem,-1.5,3.6,zc);                           // pensilina sopra i binari
+ const c=mkCanvas(512,128),g=c.getContext('2d');g.fillStyle='#d9d4ca';g.fillRect(0,0,512,128);g.fillStyle='#1d3f8a';g.font='bold 56px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('PESCARA CENTRALE',256,66);
+ const sg=add(NUOVA_STAZIONE,new THREE.PlaneGeometry(11,2.75),new THREE.MeshBasicMaterial({map:tex(c)}),-5.4,3.34,zc);sg.rotation.set(-Math.PI/2,0,Math.PI/2);
+ VIADOTTO_FS.traverse(o=>{o.userData.fs=1});NUOVA_STAZIONE.traverse(o=>{o.userData.fs=1});scene.add(VIADOTTO_FS,NUOVA_STAZIONE)}
+// strisce bianche dei parcheggi lungo la vecchia fascia dei binari (dentro paintGround, solo dal 1988)
+window.__groundExtra=(g,TS)=>{if(!S||S.day<940)return;const x0=RAILX*TS,w=2*TS;
+ for(let z=0;z<H;z++){if(G[z][RAILX]!=='P'||G[z][RAILX+1]!=='P')continue;const Z=z*TS;g.fillStyle='#5d6066';g.fillRect(x0,Z,w,TS);g.fillStyle='#e9e6df';g.fillRect(x0+3,Z,w-6,2);g.fillRect(x0+TS-1,Z,2,TS)}};
+let done1988=false;
+function aggiorna1988(){if(done1988||!S||S.day<940)return;done1988=true;const cambiate=[];
+ for(let z=0;z<H;z++){const fiume=T(RAILX-1,z)==='V'||T(RAILX+2,z)==='V';for(let x=0;x<W;x++){const t=G[z][x];
+  if(t==='T'){const n=fiume?'W':'P';G[z][x]=n;cambiate.push([x,z,n])}else if(t==='X'){G[z][x]='R';cambiate.push([x,z,'R'])}}} // sul fiume il vecchio ponte dei binari diventa una passerella
+ for(const b of bars)b.visible=false;
+ VIADOTTO_FS.visible=NUOVA_STAZIONE.visible=true;train.visible=true;train.position.x=-1.5;train.position.y=2.6;
+ const q=POI.stazione;q.x=3;q.z=FS_Z;q.n='PESCARA CENTRALE (NUOVA)';if(markers.stazione)markers.stazione.position.set(q.x+.5,1.3,q.z+.5);MAPN.stazione='Pescara Centrale';
+ if(!STREETS.some(s=>s[0]==='AREA DI RISULTA'))STREETS.push(['AREA DI RISULTA',RAILX+1,FS_Z-7,'v']);
+ const m=ground.material.map;if(m){m.image=paintGround();m.needsUpdate=true}
+ window.__senzaBinari=true;mapBase=null;
+ try{const tt=window.__hd&&window.__hd.HDX&&window.__hd.HDX.world&&window.__hd.HDX.world.tType;if(tt&&tt.image&&tt.image.data){const DET={R:0,X:0,W:1,P:2},d=tt.image.data;for(const[x,z,t]of cambiate){const i=(z*W+x)*4;d[i]=DET[t]*32;d[i+1]=0;d[i+2]=0}tt.needsUpdate=true}}catch(e){}
+ try{window.dispatchEvent(new CustomEvent('dv-1988',{detail:{cambiate}}))}catch(e){}}
 // soglie di ricchezza degli anni '80 (quelle del 1961 scattavano tutte al primo secondo con 80 milioni in tasca)
 const RICH85=[[200000000,3,'200 milioni in tasca'],[500000000,5,'Mezzo miliardo: il re della riviera'],[1000000000,10,'Un miliardo! Il re di Pescara']];
-function fameTick(){const h=Math.floor(S.min/60)%24,on=h>=19||h<6;for(const n of NEON)n.visible=on;train.visible=S.day<940;S.ms=S.ms||[];for(const[l,f,w]of RICH85)if(S.lire>=l&&!S.ms.includes(l)){S.ms.push(l);addFama(f,w);big(l>=1e9?'MILIARDARIO!':'RICCO!')}}
+let annoMappa=0;
+function fameTick(){const h=Math.floor(S.min/60)%24,on=h>=19||h<6;for(const n of NEON)n.visible=on;{const y=new Date(1985,5,10+S.day).getFullYear();if(y!==annoMappa){annoMappa=y;$('#mapt').textContent='PESCARA · Pianta della città · '+y}}if(S.day>=940&&!done1988)aggiorna1988();S.ms=S.ms||[];for(const[l,f,w]of RICH85)if(S.lire>=l&&!S.ms.includes(l)){S.ms.push(l);addFama(f,w);big(l>=1e9?'MILIARDARIO!':'RICCO!')}}
 
 /* --- storie del capitolo 1 --- */
 function newState(){const s=newState_P1();return Object.assign(s,{lire:80000000,fama:30,story:0,step:3,ruggFinito:false,ch1Done:true,auto:'ferrari',elab:true,valigia:true,telefono:true,abito:true})}
@@ -1839,7 +1877,7 @@ async function storyWin(id){clearStory();const R={ritorno:[2,'Bentornato a Pesca
  if(S.story>=STORIE.length)setTimeout(chapterEnd,900)}
 async function storyFail(lines){const id=SM.id;clearStory();crash();await say(lines,STITLE[id].toUpperCase())}
 function objHTML(){if(SM&&SM.id)return `<b>${STITLE[SM.id]}</b> · ${SM.txt}`;const nx=storyNext();
- return `<b>ATTO 3 · Pescara ${1985+Math.floor(S.day/365)}</b> · ${fmtM(S.lire)}<br>${nx?'Prossima storia: telefono del BAR CORSO':'Il resto del capitolo arriva presto: gira, gioca, spendi'}`}
+ return `<b>ATTO 3 · Pescara ${new Date(1985,5,10+S.day).getFullYear()}</b> · ${fmtM(S.lire)}<br>${nx?'Prossima storia: telefono del BAR CORSO':'Il resto del capitolo arriva presto: gira, gioca, spendi'}`}
 function target(){if(!S)return null;if(S.dormo)return S.rovinato?POI.casa:POI.villa;if(SM&&SM.tg)return SM.tg;return storyNext()?POI.bar:null}
 function checkChapter(){}
 async function chapterEnd(F){if(S.ch3a)return;S.ch3a=true;F=F||['FINE','DINO detto '+S.nick];big('FINE');jingle();const e=$('#endcard');e.innerHTML=`<h1>${F[0]}</h1><p>${F[1]}</p><p><b>DINO VOLANTE · 1961-1991.</b> Detto ${S.nick}. Fama ${S.fama} · ${fmtM(S.lire)}${S.rovinato?' · rovinato a Sanremo':' · si è alzato in tempo'}</p><p><i>A Pescara qualcuno giura di averlo visto ancora, di notte, puntare forte sul 32 rosso, nel vecchio magazzino sul lungofiume dove tra un po\' apre un ristorante di pesce. Ma sono malelingue, sicuro.</i></p><p>Grazie per aver giocato la vita esagerata di Dino.</p><button id="ecOk">Continua a girare per Pescara</button>`;e.hidden=false;$('#ecOk').onclick=()=>{e.hidden=true}}
@@ -1905,7 +1943,7 @@ function puntoBanco(where){return new Promise(res=>{const bisca=where==='bisca';
 
 /* --- avvio e modalità test --- */
 ACT=3;
-function testRun(k){const a3=(o)=>{unlock();S=Object.assign(newState(),{nick:'IL BRILLANTINA'},o);SM=null;startUI();dressDino();carSprite();if(!isTouch)$('#keys').hidden=false;toastMsg('Modalità test · Atto 3')};
+function testRun(k){const a3=(o)=>{unlock();S=Object.assign(newState(),{nick:'IL BRILLANTINA'},o);SM=null;startUI();dressDino();carSprite();if(!isTouch)$('#keys').hidden=false;toastMsg('Modalità test · Atto 3');aggiorna1988()};
  if(k==='3:inizio')return $('#bNew').onclick();
  if(k==='3:bisca'){a3({story:1,fritto:1,min:23*60+10});return startStory('bisca')}
  if(/^3:s\d+$/.test(k)){const n=+k.slice(3);a3({story:n,biscaOk:true,fritto:1,lire:n===6?2000000000:150000000});return startStory(STORIE[n])}
@@ -1961,7 +1999,7 @@ POI.villa.always=POI.casa.always=true;MAPN.porto='Porto Canale';PCAT.porto='svag
  for(const b of PORTO_BARCHE)boat(b[0],b[1],b[2],'pesca');for(const b of MARINA_BARCHE)boat(b[0],b[1],b[2],b[3]?'vela':'motoscafo')}
 delete MAPN.pomponi;delete PCAT.pomponi;Object.assign(MAPN,{casa:'LA TUA VECCHIA CASA',villa:'VILLA (Francavilla) ↓',asse:'Asse Attrezzato',baretto:'Il Baretto',parcheggio:'Ex Teatro Pomponi'});Object.assign(PCAT,{villa:'casa',asse:'svago',baretto:'bar',parcheggio:'svago'});
 MENU_EXTRA=()=>[{t:'Dove dormo?',go:()=>{S.dormo=true;const v=!S.rovinato;toastMsg(v?'La freccia ti porta alla VILLA: lungomare verso sud, dopo la Pineta.':'La villa non è più tua: la freccia ti porta alla VECCHIA CASA in centro.')}}];
-function arrivo91(){if(S.rovinato){const q=POI.stazione;S.inCar=false;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;parkNear(q)}
+function arrivo91(){aggiorna1988();if(S.rovinato){const q=POI.stazione;S.inCar=false;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;parkNear(q)}
  else{const q=POI.asse;S.inCar=true;S.car.x=q.x+.5;S.car.z=q.z+.5;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;asseT=10}}
 async function sleep(passed,where){if(sleeping)return;sleeping=true;handlers.push(()=>{});
  where=where||(S.rovinato?'casa':'villa');if(where==='villa'&&S.rovinato)where='casa';
@@ -2087,7 +2125,7 @@ $('#bNew').onclick=async()=>{unlock();S=newState();let a1=null,a2=null;try{a1=JS
  await say(['PESCARA, giugno 1985.','Ventiquattro anni dopo la Seicentina, DINO torna sul Corso con una Ferrari rossa. I maglioni di Bonetti in Germania lo hanno fatto ricco.','Greta è sua moglie. La casa di una volta è diventata una villa sulla collina di Francavilla.'],'');
  if(!S.nick){const n=await choose('A Pescara ti chiamavano...',['il Brillantina','il Fanfarone','il Vitellone']);S.nick=['il Brillantina','il Fanfarone','il Vitellone'][n].toUpperCase()}
  await say(['Il Corso ha i neon, le vetrine sono piene di spalline e jeans a vita alta.','Al BAR CORSO, dicono, Tonino gioca ancora a scopa. Segui la freccia.']);startStory('ritorno');SAVE()};
-$('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;SM=relinkSM(s._sm);S.hitch=null;startUI();dressDino();carSprite();say('Bentornato nella Pescara degli anni Ottanta, DINO.')};
+$('#bCont').onclick=()=>{unlock();const s=LOAD();if(!s)return;if(!isTouch)$('#keys').hidden=false;S=Object.assign(newState(),s);S.mission=null;SM=relinkSM(s._sm);S.hitch=null;startUI();aggiorna1988();dressDino();carSprite();say('Bentornato nella Pescara degli anni Ottanta, DINO.')};
 document.fonts&&document.fonts.ready.then(()=>{});
 try{if(localStorage.getItem('dv-go3')){localStorage.removeItem('dv-go3');setTimeout(()=>$('#bNew').onclick(),300)}}catch(_){}
 try{applySettings()}catch(_){}

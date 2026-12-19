@@ -368,6 +368,7 @@ function paintGround(){const c=mkCanvas(W*TS,H*TS),g=c.getContext('2d');
  g.fillStyle='#e9e4d6';
  for(const[x0,z0,x1,z1,o]of ROADS){if(o==='h'){const y=(z0+1)*TS;for(let x=x0;x<=x1;x++){if(T(x,z0-1)==='R'||T(x,z1+1)==='R'||T(x,z0)!=='R')continue;g.fillRect(x*TS+4,y-1,14,2)}}
   else{const xx=(x0+1)*TS;for(let z=z0;z<=z1;z++){if(T(x0-1,z)==='R'||T(x1+1,z)==='R'||T(x0,z)!=='R')continue;g.fillRect(xx-1,z*TS+4,2,14)}}}
+ if(window.__groundExtra)window.__groundExtra(g,TS); // aggancio per i cambi della città durante il gioco (atto 3: Area di Risulta)
  g.save();g.font=`bold ${Math.round(TS*.42)}px 'Pixelify Sans',monospace`;g.fillStyle='rgba(233,228,214,.55)';g.textAlign='center';g.textBaseline='middle';
  for(const[n,x,z,o]of STREETS){g.save();g.translate(x*TS,z*TS);if(o==='v')g.rotate(-Math.PI/2);else if(o==='d')g.rotate(Math.atan2(21,31));g.fillText(n,0,0);g.restore()}g.restore();
  return c}
@@ -1424,7 +1425,7 @@ function buildMapBase(){const c=mkCanvas(W*MPX,H*MPX),g=c.getContext('2d');const
  g.fillStyle='#efe3c2';g.fillRect(0,0,c.width,c.height);
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){const t=G[z][x];g.fillStyle=col[t]||'#dcc79c';g.fillRect(x*MPX,z*MPX,MPX,MPX)}
  g.strokeStyle='#b89e6a';g.lineWidth=1;for(let z=0;z<H;z++)for(let x=0;x<W;x++){const t=G[z][x];if(t!=='R'&&t!=='X')continue;for(const[dx,dz,a,b,c2,d]of[[1,0,1,0,1,1],[-1,0,0,0,0,1],[0,1,0,1,1,1],[0,-1,0,0,1,0]]){const n=T(x+dx,z+dz);if(n==='K'||n==='W'){g.beginPath();g.moveTo((x+a)*MPX,(z+b)*MPX);g.lineTo((x+c2)*MPX,(z+d)*MPX);g.stroke()}}}
- g.strokeStyle='#5a3a1e';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.moveTo((RAILX+1)*MPX,0);g.lineTo((RAILX+1)*MPX,H*MPX);g.stroke();g.setLineDash([]);
+ if(!window.__senzaBinari){g.strokeStyle='#5a3a1e';g.lineWidth=2;g.setLineDash([6,4]);g.beginPath();g.moveTo((RAILX+1)*MPX,0);g.lineTo((RAILX+1)*MPX,H*MPX);g.stroke();g.setLineDash([])}
  g.fillStyle='rgba(90,58,30,.75)';g.font=`bold ${MPX*0.9}px 'Pixelify Sans',monospace`;g.textAlign='center';g.textBaseline='middle';
  for(const[n,x,z,o]of STREETS){g.save();g.translate(x*MPX,z*MPX);if(o==='v')g.rotate(-Math.PI/2);else if(o==='d')g.rotate(Math.atan2(21,31));g.fillText(n,0,0);g.restore()}
  g.fillStyle='rgba(40,70,100,.6)';g.font=`italic bold ${MPX*1.6}px Georgia,serif`;g.save();g.translate(137*MPX,20*MPX);g.rotate(-Math.PI/2);g.fillText('ISAR',0,0);g.restore();g.fillText('Englischer Garten',107*MPX,4*MPX);
