@@ -24,7 +24,8 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.v.outputs.tag }}
-          name: Dino Volante ${{ steps.v.outputs.tag }}
+          name: "Dino Volante ${{ steps.v.outputs.tag }} (versione base)"
+          make_latest: false
           target_commitish: ${{ github.sha }}
           body: |
             Dino Volante — Vice City Adriatica.
