@@ -918,15 +918,15 @@ async function enter(k){if(dateGirl()&&(k==='bar'||k==='astoria'||k==='superior'
    S.lire+=3000;await say(['Ruggeri tira fuori il portafoglio tremando: tremila lire, in pezzi da mille.','«E lei non mi ha mai visto, intesi?»'],'COMM. RUGGERI');return addFama(-1,'Il ricatto non è da signori')}
   const i=await choose('LULÙ fuma sotto il lampione della locanda. «Ciao, bel moretto. Chiacchiere o anice?»',['Due chiacchiere','Un bicchiere di anice (100 L.)','Buonanotte']);
   if(i===2&&S.luluOggi!==S.day){S.luluOggi=S.day;const n=S.luluNo||0;
-   await say(['Già te ne vai? E dai, bel moretto...','Ho visto ancora freddo. Una passeggiata in SEICENTINA io e te, ci scaldiamo un po\'?','Ma che ti costa? La notte è lunga e tu sei tanto carino.'][Math.min(n,2)],'LULÙ');
+   await say(['Già te ne vai? E dai, bel moretto...','Ho visto ancora freddo. Una passeggiata in '+carName().toUpperCase()+' io e te, ci scaldiamo un po\'?','Ma che ti costa? La notte è lunga e tu sei tanto carino.'][Math.min(n,2)],'LULÙ');
    const c=await choose(n<2?'Lulù ti guarda con gli occhi a mezz\'asta.':'Lulù insiste per la terza volta. DINO sente le gambe molli.',n<2?['No, grazie, Lulù','...va bene']:['No... cioè...','...va bene']);
    if(c===0&&n<2){S.luluNo=n+1;return say(n===0?'Come vuoi tu. Ma Lulù non si dimentica di chi le dice di no.':'Due volte no? Tu mi offendi, sai. Domani vediamo se resisti.','LULÙ')}
    if(c===0)await say('DINO apre la bocca per dire di no. Gli esce un sì.');
-   if(Math.hypot(S.car.x-P.fx,S.car.z-P.fz)>14)return say('E la macchina dove sta? Senza SEICENTINA niente passeggiata, tesoro. Portala qui.','LULÙ');
+   if(Math.hypot(S.car.x-P.fx,S.car.z-P.fz)>14)return say('E la macchina dove sta? Senza '+carName().toUpperCase()+' niente passeggiata, tesoro. Portala qui.','LULÙ');
    if(S.lire<1000)return say('Mille lire, tesoro. A credito non lavoro.','LULÙ');
    S.lire-=1000;S.luluNo=0;S.luluVolte=(S.luluVolte||0)+1;$('#fade').classList.add('on');await wait(1300);
-   await say(['Salgono sulla SEICENTINA e si fermano dietro i vagoni merci.','Mezz\'ora dopo i vetri sono appannati come in una sauna.','Passa il vigile in bicicletta, illumina il finestrino con la pila, scuote la testa e tira dritto.'],'NOTTE ALLA STAZIONE');
-   $('#fade').classList.remove('on');S.min+=40;S.en=Math.max(5,S.en-15);S.ft=ftMax();S.seiProfumo=S.day+1;
+   await say(['Salgono sulla '+carName().toUpperCase()+' e si fermano dietro i vagoni merci.','Mezz\'ora dopo i vetri sono appannati come in una sauna.','Passa il vigile in bicicletta, illumina il finestrino con la pila, scuote la testa e tira dritto.'],'NOTTE ALLA STAZIONE');
+   $('#fade').classList.remove('on');S.min+=40;S.en=Math.max(5,S.en-15);S.ft=ftMax();if(!S.auto||S.auto==='seicentina')S.seiProfumo=S.day+1;
    await say('Torna a trovarmi, bel moretto. E lavati quel colletto, che c\'è il rossetto.','LULÙ');return addFama(1,'Leggenda tra i vitelloni')}
   if(i===0&&S.luluAmica&&(S.soffiate||0)<3&&Math.random()<0.6){S.soffiate=(S.soffiate||0)+1;await say(pick([['Te lo dico perché sei un signore: il notaio di via Firenze ha le cambiali in protesto.'],['Il cavaliere del circolo nautico perde a carte con i ferrovieri. Debiti grossi.'],['La moglie del farmacista ha un amico che non è il farmacista. Capito?']]),'LULÙ');return say('Hai una SOFFIATA: nelle trattative puoi usare la mossa RICATTO VELATO (tasto B). Fortissima, ma ti fa diventare un po\' più squalo.')}
   if(i===0)return say(pick([['Il capostazione gioca a carte coi ferrovieri tutte le notti. Perde sempre.'],['Mister OK lascia gli ombrelloni aperti di notte. Ci dormono i marinai.'],['Le uaglione del Corso ti guardano, sai? Mettiti un vestito buono, da LINA.'],['Il Commendatore non si fa più vedere. Peccato, pagava bene il caffè.'],['A Sanremo c\'è un casinò dove la gente perde pure le scarpe. Tu stanne lontano.']]),'LULÙ');
@@ -999,7 +999,7 @@ async function ruggeriEvent(talk){if(!S.ruggFinito&&S.story>=5){if(!talk)return;
 
 let sleeping=false;
 async function sleep(passed){if(sleeping)return;sleeping=true;handlers.push(()=>{});if(passed){big('STRAVOLTO');crash();await wait(1500);const lost=Math.min(S.lire,500);S.lire-=lost;await say(['DINO crolla.',`Si sveglia a casa. Qualcuno gli ha alleggerito il portafoglio di ${fmtL(lost)}.`])}
- handlers.pop();S.hang=S.corretti>=3;S.corretti=0;S.day++;S.min=7*60+30;S.en=100;S.ft=60+Math.floor(S.fama/2);S.mission=null;if(S.hitch){S.hitch=null;if(hitchG){scene.remove(hitchG);hitchG=null}}if(SM)clearStory();S.inCar=false;endDate();S.p={x:MX(43),z:MZ(45),dir:'D'};P.fx=MX(43)+.5;P.fz=MZ(45)+.5;P.moving=false;
+ handlers.pop();S.hang=S.corretti>=3;S.corretti=0;S.day++;S.min=7*60+30;S.en=100;S.ft=60+Math.floor(S.fama/2);S.mission=null;if(S.hitch){S.hitch=null;if(hitchG){scene.remove(hitchG);hitchG=null}}if(SM)clearStory();S.inCar=false;endDate();S.p={x:MX(43),z:MZ(45),dir:'D'};P.fx=MX(43)+.5;P.fz=MZ(45)+.5;P.moving=false;if(ACT===1)parkNear(S.auto==='giuliettina'?POI.casa:POI.shop);
  sleeping=false;await say(['Una nuova mattina a Pescara.',S.hang?'La testa gira. Ieri sera ti sei fatto prendere la mano.':'Dalla spiaggia arriva una pernacchia: MISTER OK dà la sveglia con la conchiglia.'])}
 
 /* aggiornamento */
@@ -1125,6 +1125,8 @@ function mkVeh(col,w,d){const g=flat(carC(col),w,d);g.position.y=0.07;scene.add(
 function moveVeh(v,path,dt,loop){const[tx,tz]=path[v.i];const dx=tx-v.x,dz=tz-v.z,d=Math.hypot(dx,dz);if(d<0.15){if(v.i<path.length-1||loop)v.i=(v.i+1)%path.length;return d}
  const st=Math.min(d,v.sp*dt);v.x+=dx/d*st;v.z+=dz/d*st;v.ang=Math.atan2(-dx,-dz);v.g.position.set(v.x,0.07,v.z);v.g.rotation.y=v.ang;return d}
 const ppos=()=>S.inCar?[S.car.x,S.car.z]:[P.fx,P.fz];
+const carName=()=>({giuliettina:'Giuliettina',ferrari:'Ferrari',cinquecento:'500 rossa'})[S&&S.auto]||'Seicentina';
+function parkNear(q){const x0=Math.floor(q.x),z0=Math.floor(q.z);let best=null,bd=1e9;for(let dz=-6;dz<=6;dz++)for(let dx=-6;dx<=6;dx++){const x=x0+dx,z=z0+dz;if((dx===0&&dz===0)||!drivable(x,z))continue;const d=dx*dx+dz*dz;if(d<bd){bd=d;best=[x,z]}}if(best){S.car.x=best[0]+.5;S.car.z=best[1]+.5}}
 const near=(x,z,r)=>{const[a,b]=ppos();return Math.hypot(a-x,b-z)<r};
 const pb=(v,m)=>`<i class="pb"><i style="width:${Math.max(0,Math.min(100,v/m*100))}%"></i></i>`;
 function objHTML(){if(SM)return `<b>${STITLE[SM.id]}</b> · ${SM.txt}`;
