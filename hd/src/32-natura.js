@@ -49,8 +49,12 @@ HDX.safe('natura', () => {
   const pineta = ACT !== 2; // a Pescara (atti 1 e 3) tanti pini, a Monaco latifoglie
   const blobs = [], trunks = [];
   const rr = hd.rng(1961);
+  // attorno ai luoghi piccoli in mezzo al verde (il Baretto in Pineta) niente chiome che li coprano dall'alto
+  const clear = (hd.landmarks || []).filter(l => l.b && l.b.id === 'baretto').map(l => l.b);
+  const nearClear = (x, z) => clear.some(b => x >= b.x0 - 2 && x <= b.x1 + 2 && z >= b.z0 - 2 && z <= b.z1 + 3);
   for (const k of TREES) {
     const x = k % W, z = Math.floor(k / W), r = hd.rng(k * 17 + 3);
+    if (nearClear(x, z)) continue;
     const cx = x + 0.5 + (r() - 0.5) * 0.3, cz = z + 0.5 + (r() - 0.5) * 0.3;
     const isPine = pineta && (z > H * 0.62 ? r() < 0.85 : r() < 0.3);
     if (isPine) {

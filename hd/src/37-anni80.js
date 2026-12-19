@@ -16,8 +16,9 @@ HDX.safe('Pescara anni 80', () => {
   /* ============================ ASSE ATTREZZATO ============================ */
   hd.safe('Asse Attrezzato', () => {
     if (typeof ASSE_VIADOTTO === 'undefined' || !Array.isArray(ASSE_VIADOTTO) || ASSE_VIADOTTO.length < 2) return;
+    { const k = []; scene.traverse(o => { if (o.userData && (o.userData.asse || o.userData.asseBase)) k.push(o); }); for (const o of k) o.parent.remove(o); }
     const P = ASSE_VIADOTTO.map(([x, z]) => [x + 0.5, z + 0.5]);
-    const HD_ = 1.75, RAMP = 4.5, WD = 0.85, TH = 0.28;          // altezza dell'impalcato, lunghezza della rampa, mezza larghezza, spessore
+    const HD_ = 1.75, RAMP = 2.4, WD = 0.85, TH = 0.28;          // altezza dell'impalcato, lunghezza della rampa, mezza larghezza, spessore
     const CONC = rgb(C('#b9b4aa')), CONC2 = rgb(C('#a39e94')), ASPH = rgb(C('#3b3d41')), LINE = rgb(C('#e9e6dc')), RAIL = rgb(C('#9aa3a8'));
     // campiona il percorso ogni 0.5
     const pts = []; let s = 0;
@@ -27,6 +28,7 @@ HDX.safe('Pescara anni 80', () => {
       s += l;
     }
     pts.push([P[P.length - 1][0], P[P.length - 1][1], s]);
+    const free = (x, z) => { const t = (typeof T === 'function') ? T(Math.floor(x), Math.floor(z)) : 'K'; return !'RPWXTBQ'.includes(t); };
     const hAt = d => HD_ * Math.min(1, Math.max(0, d / RAMP)) ** 0.9;
     const side = (i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)]; const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [-dz / l, dx / l]; };
     for (let i = 0; i < pts.length - 1; i++) {
@@ -41,7 +43,7 @@ HDX.safe('Pescara anni 80', () => {
         G.quad([l1[0], yb - TH, l1[1]], [l0[0], ya - TH, l0[1]], [l0[0], ya, l0[1]], [l1[0], yb, l1[1]], nrm(-nax, 0, -naz), [0, 0, 1, 1], CONC);
         G.quad([r0[0], ya - TH, r0[1]], [r1[0], yb - TH, r1[1]], [r1[0], yb, r1[1]], [r0[0], ya, r0[1]], nrm(nax, 0, naz), [0, 0, 1, 1], CONC);
         G.quad([l0[0], ya - TH, l0[1]], [l1[0], yb - TH, l1[1]], [r1[0], yb - TH, r1[1]], [r0[0], ya - TH, r0[1]], nrm(0, -1, 0), [0, 0, 1, 1], CONC2);
-      } else { // rampa: muri di sostegno fino a terra
+      } else if (free((ax + bx) / 2, (az + bz) / 2)) { // rampa: muri di sostegno fino a terra, ma mai sopra strade e marciapiedi
         G.quad([l1[0], 0, l1[1]], [l0[0], 0, l0[1]], [l0[0], ya, l0[1]], [l1[0], yb, l1[1]], nrm(-nax, 0, -naz), [0, 0, 1, 1], CONC);
         G.quad([r0[0], 0, r0[1]], [r1[0], 0, r1[1]], [r1[0], yb, r1[1]], [r0[0], ya, r0[1]], nrm(nax, 0, naz), [0, 0, 1, 1], CONC);
       }
@@ -56,6 +58,7 @@ HDX.safe('Pescara anni 80', () => {
     const pil = new THREE.BoxGeometry(0.42, 1, 0.42), cap = new THREE.BoxGeometry(2 * WD + 0.2, 0.18, 0.5);
     for (let i = 0; i < pts.length; i += 5) {
       const [x, z, d] = pts[i], y = hAt(d); if (y < HD_ * 0.85) continue;
+      if (!free(x - 0.3, z - 0.3) || !free(x + 0.3, z + 0.3) || !free(x - 0.3, z + 0.3) || !free(x + 0.3, z - 0.3)) { if (i + 1 < pts.length && free(pts[i + 1][0], pts[i + 1][1])) { i -= 4; } continue; } // il pilone non sta mai in strada: provo la posizione dopo
       const [nx, nz] = side(i), ang = Math.atan2(nx, nz) + Math.PI / 2;
       g(x, z).add(pil, hd.mtx(x, (y - 0.3) / 2, z, 0, ang, 0, 1, y - 0.3, 1), CONC2);
       g(x, z).add(cap, hd.mtx(x, y - 0.3, z, 0, ang + Math.PI / 2, 0), CONC);
@@ -77,7 +80,7 @@ HDX.safe('Pescara anni 80', () => {
       q.font = 'bold 40px sans-serif'; q.fillText('A14  Bologna · Bari', 36, 136); q.fillText('A25  Roma  ·  Chieti', 36, 196);
       const m = new THREE.MeshStandardMaterial({ map: hd.texture(c), roughness: 0.6, emissive: new THREE.Color(1, 1, 1), emissiveMap: hd.texture(c), emissiveIntensity: 0 });
       hd.onTick(() => { m.emissiveIntensity = hd.night * 0.25; });
-      const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.65), m); sign.position.set(x, 1.55, z); sign.userData.hd = 1;
+      m.side = THREE.DoubleSide; const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.65), m); sign.position.set(x, 1.55, z); sign.userData.hd = 1;
       const [a, b] = [P[0], P[1]]; sign.rotation.y = Math.atan2(a[0] - b[0], a[1] - b[1]); scene.add(sign);
       for (const dx of [-0.6, 0.6]) { const px = x + Math.cos(sign.rotation.y) * dx, pz = z - Math.sin(sign.rotation.y) * dx; g(px, pz).add(pole, hd.mtx(px, 0.62, pz, 0, 0, 0, 1, 1.15, 1), C('#6c7277')); }
     }
@@ -92,7 +95,7 @@ HDX.safe('Pescara anni 80', () => {
     q.fillStyle = '#fff'; q.font = 'bold 50px sans-serif'; q.textBaseline = 'middle'; q.fillText('Francavilla al Mare', 34, 70);
     q.font = 'bold 36px sans-serif'; q.fillText('SS 16 Adriatica   ↓   3 km', 34, 135);
     const m = new THREE.MeshStandardMaterial({ map: hd.texture(c), roughness: 0.6 });
-    const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.45), m); sign.position.set(x + 0.9, 1.45, z); sign.userData.hd = 1; scene.add(sign);
+    m.side = THREE.DoubleSide; const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.45), m); sign.position.set(x + 0.9, 1.45, z); sign.rotation.y = Math.PI; sign.userData.hd = 1; scene.add(sign); // guarda verso la città: lo legge chi va verso sud
     const pole = new THREE.CylinderGeometry(0.025, 0.03, 1.25, 6);
     for (const dx of [-0.5, 0.5]) g(x + 0.9 + dx, z).add(pole, hd.mtx(x + 0.9 + dx, 0.62, z), C('#6c7277'));
   });
@@ -109,6 +112,7 @@ HDX.safe('Pescara anni 80', () => {
       for (const [zz, dir] of [[Z0 + 0.55, 1], [Z1 - 0.55, -1]]) {
         G.quad([x - 0.3, 0.03, zz - 0.45], [x - 0.3, 0.03, zz + 0.45], [x - 0.27, 0.03, zz + 0.45], [x - 0.27, 0.03, zz - 0.45], up, [0, 0, 1, 1], rgb(C('#e9e6dc')));
         if (rng() < 0.3) continue;
+        if (typeof POI !== 'undefined' && POI.parcheggio && Math.abs(x - POI.parcheggio.x - 0.5) < 0.6 && Math.abs(zz - POI.parcheggio.z - 0.5) < 0.8) continue;
         const col = C(cols[Math.floor(rng() * cols.length)]);
         G.add(body, hd.mtx(x, 0.17, zz), col); G.add(cab, hd.mtx(x, 0.34, zz - dir * 0.06), C('#24303a'));
         G.add(wheel, hd.mtx(x, 0.075, zz - 0.26, 0, 0, Math.PI / 2), C('#18191b')); G.add(wheel, hd.mtx(x, 0.075, zz + 0.26, 0, 0, Math.PI / 2), C('#18191b'));
