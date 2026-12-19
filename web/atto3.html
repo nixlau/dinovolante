@@ -601,7 +601,7 @@ const crash=()=>{tone(120,0.25,'sawtooth',0.08);tone(80,0.3,'square',0.06,0.05);
 const MKEY='dinovolante-musica';let musicOn=true;try{musicOn=localStorage.getItem(MKEY)!=='no'}catch(e){}
 const NOTE=n=>{const m=/^([A-G])(#|b)?(\d)$/.exec(n);return 440*Math.pow(2,({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1)-69)/12)};
 const MF=m=>440*Math.pow(2,(m-69)/12);
-const CH={C:[48,0],Dm:[50,1],D:[50,0],E:[52,0],Em:[52,1],F:[53,0],G:[55,0],Am:[57,1],A:[57,0]};
+const CH={C:[48,0],Dm:[50,1],D:[50,0],E:[52,0],Em:[52,1],F:[53,0],G:[55,0],Am:[57,1],A:[57,0],Bb:[46,0],Gm:[55,1],Cm:[48,1],Bm:[47,1],Fm:[53,1],Eb:[51,0],Ab:[56,0]};
 const TRK={
  lungomare:{spm:236,spb:8,swing:.16,lead:'square',lv:.04,cut:2300,
   chords:'C Am F G C Am Dm G',
@@ -623,6 +623,20 @@ const TRK={
   chords:'Am Am F G Am Am E E',
   mel:'A4 A4 C5 A4 E5 A4 D5 C5 | A4 A4 C5 A4 G5 E5 D5 E5 | F5 - E5 - C5 - A4 C5 | G5 - F5 - D5 - B4 D5 | A5 - - G5 - E5 - C5 | A5 - C6 - B5 - G5 - | G#5 - - E5 - B4 - E5 | G#5 - B5 - E6 - D6 B5',
   bass:{0:0,1:0,2:12,3:0,4:0,5:12,6:0,7:12},stab:[3,7],kick:[0,2,4,6],snare:[2,6],hat:[1,3,5,7]},
+ /* atto 2: oom-pah bavarese di giorno (2/4, tuba e fisarmonica), valzer più freddo di sera */
+ monaco:{spm:228,spb:4,swing:0,lead:'sawtooth',lv:.03,cut:2100,det:9,bw:'sawtooth',bc:420,bv:.2,
+  chords:'F C C F F Bb C F',
+  mel:'C5 F5 A5 F5 | G5 - E5 C5 | G4 C5 E5 G5 | A5 - F5 - | C5 F5 A5 C6 | D6 - Bb5 F5 | E5 G5 C6 Bb5 | A5 - F5 .',
+  bass:{0:0,2:7},stab:[1,3],kick:[0,2],snare:[],hat:[1,3]},
+ monacoNacht:{spm:168,spb:6,swing:0,lead:'triangle',lv:.05,cut:1500,det:6,bw:'sawtooth',bc:330,bv:.17,pad:.008,
+  chords:'Dm Am Bb A Dm Gm A Dm',
+  mel:'A4 - - D5 - F5 | E5 - - C5 - A4 | D5 - - F5 - Bb5 | A5 - - - C#5 E5 | F5 - - E5 - D5 | Bb4 - - D5 - G5 | E5 - - C#5 - A4 | D5 - - - - .',
+  bass:{0:0},stab:[2,4],kick:[],snare:[],hat:[]},
+ /* atto 3: italo disco della Riviera (basso in ottavi, cassa dritta, pad e arpeggio) */
+ italo:{spm:244,spb:8,swing:0,lead:'sawtooth',lv:.03,cut:3200,det:7,bw:'sawtooth',bc:900,bv:.15,pad:.009,arp:.013,
+  chords:'Am F C G Am F G E',
+  mel:'A5 - . A5 C6 - B5 A5 | A5 - G5 - F5 - E5 - | E5 - . E5 G5 - E5 C5 | D5 - - - B4 - D5 - | A5 - . A5 C6 - D6 E6 | F6 - E6 - C6 - A5 - | B5 - . B5 D6 - B5 G5 | G#5 - - - E5 - . .',
+  bass:{0:0,1:12,2:0,3:12,4:0,5:12,6:0,7:12},stab:[],kick:[0,2,4,6],snare:[2,6],hat:[1,3,5,7]},
  synth:{spm:480,spb:8,swing:0,lead:'square',lv:.04,cut:3000,
   chords:'Am Am F F G G Em Em',
   mel:'E5 - A5 - C6 - B5 A5 | E5 - A5 - G5 - E5 - | F5 - A5 - C6 - D6 C6 | A5 - - - - - - - | G5 - B5 - D6 - C6 B5 | G5 - B5 - D6 - E6 - | E5 - G5 - B5 - A5 G5 | E5 - - - B4 - - -',
@@ -642,17 +656,19 @@ function mNote(f,t,d,type,v,cut){const o=audioCtx.createOscillator(),g=audioCtx.
 function mNoise(t,d,v,hp){const s=audioCtx.createBufferSource(),g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=hp;s.connect(f);f.connect(g);g.connect(musGain);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.start(t);s.stop(t+d+0.02)}
 function mKick(t){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+0.12);g.gain.setValueAtTime(0.22,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);o.connect(g);g.connect(musGain);o.start(t);o.stop(t+0.18)}
 function mStep(tr,i,t,sd){const b=i%tr.spb,bar=Math.floor(i/tr.spb)%tr.ch.length,[root,minor]=CH[tr.ch[bar]];
- const e=tr.ev[i%tr.len];if(e){if(tr.trem&&e.l>1){for(let k=0;k<e.l*2;k++)mNote(e.f,t+k*sd/2,sd/2*0.9,tr.lead,tr.lv*0.85,tr.cut)}else mNote(e.f,t,sd*e.l*0.92,tr.lead,tr.lv,tr.cut)}
- if(tr.bass[b]!==undefined){let iv=tr.bass[b];if(minor&&iv===4)iv=3;mNote(MF(root-12+iv),t,sd*1.6,'triangle',0.16)}
+ const e=tr.ev[i%tr.len];if(e){if(tr.trem&&e.l>1){for(let k=0;k<e.l*2;k++)mNote(e.f,t+k*sd/2,sd/2*0.9,tr.lead,tr.lv*0.85,tr.cut)}else{mNote(e.f,t,sd*e.l*0.92,tr.lead,tr.lv,tr.cut);if(tr.det)mNote(e.f*Math.pow(2,tr.det/1200),t,sd*e.l*0.92,tr.lead,tr.lv*0.7,tr.cut)}}
+ if(tr.bass[b]!==undefined){let iv=tr.bass[b];if(minor&&iv===4)iv=3;mNote(MF(root-12+iv),t,sd*(tr.bw?0.9:1.6),tr.bw||'triangle',tr.bv||0.16,tr.bc||0)}
+ if(tr.pad&&b===0)[0,minor?3:4,7].forEach(iv=>mNote(MF(root+iv),t,sd*tr.spb*0.98,'sawtooth',tr.pad,900));
+ if(tr.arp){const A=[0,minor?3:4,7,12];mNote(MF(root+12+A[b%4]),t,sd*0.8,'square',tr.arp,2600)}
  if(tr.stab.includes(b))[0,minor?3:4,7].forEach(iv=>mNote(MF(root+12+iv),t,sd*0.55,'square',0.012,1800));
  if(tr.kick.includes(b))mKick(t);if(tr.snare.includes(b))mNoise(t,0.09,0.07,1500);if(tr.hat.includes(b))mNoise(t,0.035,b%3===0&&tr===TRK.bar?0.035:0.018,6500)}
 setInterval(()=>{if(!audioCtx||!mus.cur)return;musInit();const now=audioCtx.currentTime;if(mus.next<now-0.2)mus.next=now+0.05;
  const tr=TRK[mus.cur],sd=60/tr.spm;while(mus.next<now+0.2){if(musicOn)mStep(tr,mus.step,mus.next,sd);const sw=tr.swing?(mus.step%2===0?1+tr.swing:1-tr.swing):1;mus.next+=sd*sw;mus.step=(mus.step+1)%(tr.ch.length*tr.spb)}},40);
 function setMusic(n){if(mus.cur===n)return;mus.cur=n;mus.step=0;if(audioCtx)mus.next=audioCtx.currentTime+0.1}
-function toggleMusic(){musicOn=!musicOn;try{localStorage.setItem(MKEY,musicOn?'si':'no')}catch(e){}if(musGain)musGain.gain.value=musicOn?0.7*SET.mv:0;if(AMB)AMB.g.gain.value=musicOn?1:0}
+function toggleMusic(){musicOn=!musicOn;try{localStorage.setItem(MKEY,musicOn?'si':'no')}catch(e){}if(musGain)musGain.gain.value=musicOn?0.7*SET.mv:0}
 /* ================= SUONI AMBIENTALI (Web Audio, sotto lo stesso interruttore della musica) ================= */
 let AMB=null;
-function ambInit(){if(AMB||!audioCtx)return;const g=audioCtx.createGain();g.gain.value=musicOn?1:0;g.connect(sfxOut());
+function ambInit(){if(AMB||!audioCtx)return;const g=audioCtx.createGain();g.gain.value=1;g.connect(sfxOut());
  const n=audioCtx.sampleRate*2,buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=buf.getChannelData(0);let b=0;for(let i=0;i<n;i++){b=0.985*b+0.015*(Math.random()*2-1);d[i]=b*4}
  const src=audioCtx.createBufferSource();src.buffer=buf;src.loop=true;const filt=audioCtx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=600;const wg=audioCtx.createGain();wg.gain.value=0;src.connect(filt);filt.connect(wg);wg.connect(g);src.start();
  AMB={g,wg,filt,seaT:0,seaP:0,bellT:0,hornT:0}}
@@ -1109,7 +1125,7 @@ function render(dt){{const tt=performance.now()/300;for(const[m,n]of HEARTS){con
    beacon.position.set(tg.x+.5,4,tg.z+.5);beacon.material.opacity=0.25+0.15*Math.sin(performance.now()/250)}}
  renderer.render(scene,cam)}
 let last=performance.now();
-function frame(t){if(audioCtx)setMusic(CINE?'sigla':MGMUS?MGMUS:!$('#scopa').hidden||!$('#battle').hidden?'bar':S&&(SM||S.mission||S.hitch)?'missione':S&&S.inCar?'synth':'lungomare');const dt=Math.min(0.1,(t-last)/1000);last=t;try{ambTick(dt)}catch(e){}try{update(dt);render(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
+function frame(t){if(audioCtx)setMusic(CINE?'sigla':MGMUS?MGMUS:!$('#scopa').hidden||!$('#battle').hidden?'bar':S&&(SM||S.mission||S.hitch)?'missione':S&&S.inCar?'synth':'italo');const dt=Math.min(0.1,(t-last)/1000);last=t;try{ambTick(dt)}catch(e){}try{update(dt);render(dt)}catch(e){console.error(e)}requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 
 
@@ -1942,7 +1958,7 @@ try{const SK={1:'dinovolante-proto-1',2:'dinovolante-atto2',3:'dinovolante-atto3
  const co=localStorage.getItem('dv-cont');if(co){localStorage.removeItem('dv-cont');if(+co===ACT&&LOAD())setTimeout(()=>$('#bCont').onclick(),300)}
  const box=$('#contOther');if(box)for(const n of[1,2,3]){if(n===ACT||!localStorage.getItem(SK[n]))continue;const bt=document.createElement('button');bt.textContent='Continua Atto '+n+' · '+NM[n];bt.onclick=()=>{try{localStorage.setItem('dv-cont',String(n))}catch(_){}location.href=FN[n]};box.appendChild(bt)}}catch(_){}
 try{const j=localStorage.getItem('dv-jump');if(j){localStorage.removeItem('dv-jump');setTimeout(()=>testRun(j),400)}}catch(_){}
-window.__dv={outrun,get SMid(){return SM&&SM.id},puntoBanco,roulette,rigori,choose,say,get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5},get AMB(){return AMB},joy:()=>({joyV,sd:stickDir(),hd:heldDir(),busy:busy(),moving:P.moving})};
+window.__dv={outrun,get SMid(){return SM&&SM.id},puntoBanco,roulette,rigori,choose,say,get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5},get AMB(){return AMB},get mus(){return mus.cur},setMusic,joy:()=>({joyV,sd:stickDir(),hd:heldDir(),busy:busy(),moving:P.moving})};
 }
 </script>
 </body>
