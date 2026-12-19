@@ -260,8 +260,24 @@ HDX.safe('palazzi', () => {
     return out;
   };
 
+  // sotto il viadotto dell'Asse Attrezzato (atto 3) niente palazzi comuni: resta un lotto libero
+  const asseP = (ACT === 3 && typeof ASSE_VIADOTTO !== 'undefined' && Array.isArray(ASSE_VIADOTTO)) ? ASSE_VIADOTTO.map(([x, z]) => [x + 0.5, z + 0.5]) : null;
+  const nearAsse = b => {
+    if (!asseP) return false;
+    for (let z = b.z0; z <= b.z1; z++) for (let x = b.x0; x <= b.x1; x++) {
+      const px = x + 0.5, pz = z + 0.5;
+      for (let k = 0; k < asseP.length - 1; k++) {
+        const [ax, az] = asseP[k], [bx, bz] = asseP[k + 1], dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz || 1;
+        const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l2));
+        if (Math.hypot(px - ax - dx * t, pz - az - dz * t) < 1.25) return true;
+      }
+    }
+    return false;
+  };
+  hd.asseLotti = [];
   BUILD.forEach((b, i) => {
     if (b.id === 'stadio') return;
+    if (!b.id && nearAsse(b)) { hd.asseLotti.push(b); return; }
     if (b.id && LM.has(b.id)) { hd.landmarks.push({ b, i, tc: (() => { const t = tintOf(b, i); return [t.r, t.g, t.b]; })() }); return; }
     ({ fac, trim, roof, terr } = gbs((b.x0 + b.x1 + 1) / 2, (b.z0 + b.z1 + 1) / 2));
     const r = hd.rng(i * 7919 + 13), w = b.x1 - b.x0 + 1, d = b.z1 - b.z0 + 1, h = b.fl * FL, tint = tintOf(b, i), tc = [tint.r, tint.g, tint.b];
