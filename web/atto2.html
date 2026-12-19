@@ -379,7 +379,7 @@ outer.rotation.x=-Math.PI/2;outer.position.set(W/2,-0.02,H/2);scene.add(outer);
 const seaC=mkCanvas(128,128);{const g=seaC.getContext('2d');g.fillStyle='#1d6a93';g.fillRect(0,0,128,128);g.strokeStyle='#5fb3d6';g.lineWidth=2;for(let i=0;i<14;i++){const x=Math.random()*128,y=Math.random()*128;g.beginPath();g.arc(x,y,8,Math.PI*1.1,Math.PI*1.9);g.stroke()}}
 const seaT=tex(seaC);seaT.wrapS=seaT.wrapT=THREE.RepeatWrapping;seaT.repeat.set(40,(H+260)/4);
 const sea=new THREE.Mesh(new THREE.PlaneGeometry(160,H+260),new THREE.MeshLambertMaterial({map:seaT}));
-sea.rotation.x=-Math.PI/2;sea.position.set(W+80,0.01,H/2);scene.add(sea);
+sea.rotation.x=-Math.PI/2;sea.position.set(W+80,0.01,H/2);scene.add(sea);sea.visible=false;
 
 /* palazzi */
 const PAL=[['#d9b77e','#a77f4a'],['#e3a28a','#b36a55'],['#efe6d2','#b9ab8c'],['#c9c4bb','#8f877a'],['#f0d98c','#bd9f4f'],['#c97b5a','#8e4d36']];
@@ -962,7 +962,7 @@ async function enter_P1(k){if(dateGirl()&&(k==='bar'||k==='astoria'||k==='superi
   const i=await choose('CASA DI DINO. Il divano ti chiama.',o);const pick2=o[i];
   if(pick2&&pick2.startsWith('Cazzeggia')){S.min=Math.floor(S.min/1440)*1440+nx[0]*60;S.en=Math.min(100,S.en+15);return say(pick([['DINO si stende sul divano con la radio accesa e la Gazzetta sulla faccia.'],['Brillantina, specchio, prove di sorriso. Passano le ore.'],['Una partita a solitario, un pisolino, un\'altra partita a solitario.']]).concat([`Si è fatto ${nx[1]}. Energia +15.`]),'CASA DI DINO')}
   if(pick2==='Dormi fino a domattina'){if(h>=6&&h<18&&S.en>40)return say('È presto per dormire. Al massimo cazzeggia fino a sera.');return sleep(false)}return}
- if(k==='stazione')return say(['Il treno per la Germania? Non ancora, DINO_N.','Prima fatti un nome in città.'],'CAPOSTAZIONE');
+ if(k==='stazione'){if(S.ch1Done&&ACT===1){const c=await choose('Il treno per Monaco di Baviera è sul binario uno. «Hai cambiato idea, '+(S.nick||'DINO')+'? Sali sul treno per Monaco e parti, anche perché sennò il gioco che l\'ho fatto a fa\'!»',['Sì, parto per Monaco (Atto 2)','Resto ancora un po\''],'CAPOSTAZIONE');if(c===0){SAVE();try{localStorage.setItem('dv-go2','1')}catch(_){}location.href='atto2.html'}return}return say(['Il treno per la Germania? Non ancora, DINO_N.','Prima fatti un nome in città.'],'CAPOSTAZIONE')}
  if(k==='lina')return boutique();
  return say(`${POI[k].n}: chiuso per pranzo. O per antipatia.`)}
 
@@ -1939,7 +1939,7 @@ try{const SK={1:'dinovolante-proto-1',2:'dinovolante-atto2',3:'dinovolante-atto3
  const co=localStorage.getItem('dv-cont');if(co){localStorage.removeItem('dv-cont');if(+co===ACT&&LOAD())setTimeout(()=>$('#bCont').onclick(),300)}
  const box=$('#contOther');if(box)for(const n of[1,2,3]){if(n===ACT||!localStorage.getItem(SK[n]))continue;const bt=document.createElement('button');bt.textContent='Continua Atto '+n+' · '+NM[n];bt.onclick=()=>{try{localStorage.setItem('dv-cont',String(n))}catch(_){}location.href=FN[n]};box.appendChild(bt)}}catch(_){}
 try{const j=localStorage.getItem('dv-jump');if(j){localStorage.removeItem('dv-jump');setTimeout(()=>testRun(j),400)}}catch(_){}
-window.__dv={get mus(){return mus.cur},choose,say,sprachduell,spaziergang,bierdeckel,masskrug,asta,outrun,dogana,enter,get L(){return S.lire},get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5},get AMB(){return AMB},get mus(){return mus.cur},setMusic,joy:()=>({joyV,sd:stickDir(),hd:heldDir(),busy:busy(),moving:P.moving})};
+window.__dv={get mus(){return mus.cur},choose,say,sprachduell,spaziergang,bierdeckel,masskrug,asta,outrun,dogana,enter,get L(){return S.lire},get S(){return S},get SM(){return SM},POI,MX,MZ,tpo:(x,z)=>window.__dv.tp(Math.floor(MX(x)),Math.floor(MZ(z))),startStory,storyWin,drivable,NPCS,G,BUILD,press,trattativa,scopa,setteMezzo,tp:(x,z)=>{S.p.x=x;S.p.z=z;P.fx=x+.5;P.fz=z+.5},get AMB(){return AMB},get mus(){return mus.cur},setMusic,walk:(x,z)=>walkable(x,z),joy:()=>({joyV,sd:stickDir(),hd:heldDir(),busy:busy(),moving:P.moving})};
 }
 </script>
 </body>
