@@ -1793,12 +1793,13 @@ async function startStory3(id){
   SM={id,met:{},tg:POI.falegnameria,txt:'Fai un ultimo giro a Pescara: VINCENZO alla sua fabbrica, GRETA sulla spiaggia dei BAGNI ALBATRO, poi TONINO al BAR CORSO'};return}
  if(id==='bisca'){await say(['DINO... sono io, TONINO. Senti a me: stanotte, dopo le undici, al vecchio MAGAZZINO SUL LUNGOFIUME.','Bussa tre volte e di\' che ti manda il professore. Si gioca a punto e banco. Ci sta pure... vabbè, vieni e vedi.'],'TELEFONO');
   SM={id,tg:POI.magazzino,txt:'Dopo le 23, vai alla bisca nel MAGAZZINO SUL LUNGOFIUME'};return}}
-let asseT=0,villaT=0;
+let asseT=0,villaT=0,villaArm=false,asseArm=false;
 function storyTick(dt){asseT-=dt||0;villaT-=dt||0;if(!S||busy())return;
  {const h=Math.floor(S.min/60)%24;if((S.en<25||h>=23||h<5)&&S.toastDormi!==S.day&&S.min>9*60){S.toastDormi=S.day;toastMsg('Stanco? A dormire: VILLA in fondo al lungomare sud, oppure la VECCHIA CASA in centro.')}}
- if(S.inCar&&villaT<=0&&POI.villa&&Math.hypot(S.car.x-(POI.villa.x+.5),S.car.z-(POI.villa.z+.5))<1.5){villaT=6;car.spd=0;const q=POI.villa;S.inCar=false;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;parkNear(q);enter('villa');return}
- if(!S.inCar||asseT>0||!POI.asse)return;
- if(Math.hypot(S.car.x-(POI.asse.x+.5),S.car.z-(POI.asse.z+.5))<1.5){asseT=6;car.spd=0;
+ const dV=POI.villa?Math.hypot(S.car.x-(POI.villa.x+.5),S.car.z-(POI.villa.z+.5)):99,dA=POI.asse?Math.hypot(S.car.x-(POI.asse.x+.5),S.car.z-(POI.asse.z+.5)):99;if(!S.inCar){villaArm=asseArm=false}else{if(dV>3)villaArm=true;if(dA>3)asseArm=true}
+ if(S.inCar&&villaArm&&villaT<=0&&dV<1.5){villaT=6;villaArm=false;car.spd=0;const q=POI.villa;S.inCar=false;S.p={x:q.x,z:q.z,dir:'D'};P.fx=q.x+.5;P.fz=q.z+.5;P.moving=false;parkNear(q);enter('villa');return}
+ if(!S.inCar||asseT>0||!asseArm||!POI.asse)return;
+ if(dA<1.5){asseT=6;asseArm=false;car.spd=0;
   if(SM&&(SM.id==='montecarlo'||SM.id==='sanremo'))storyEnter('asse');
   else toastMsg('ASSE ATTREZZATO · A14 e A25. Per ora non hai dove andare: Pescara ti basta.')}}
 async function storyEnter(k){const id=SM.id;
