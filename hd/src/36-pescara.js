@@ -115,56 +115,81 @@ HDX.safe('luoghi di Pescara', () => {
   });
 
   /* ============================ PALAZZO DI CITTÀ ============================ */
+  // dalla foto: piano terra e ultimo piano in travertino bianco, fascia centrale in mattoni rossi con le finestre
+  // incorniciate; padiglioni d'angolo in mattoni con le lesene e i rilievi; torre in mattoni con gli spigoli in
+  // travertino, il grande arco alla base, la finestra a tre luci, gli orologi senza quadrante e il belvedere bianco
   hd.safe('Comune', () => {
     const L = LMS.comune; if (!L) return;
     const b = L.b, X0 = b.x0 + 0.02, X1 = b.x1 + 0.98, Z0 = b.z0 + 0.02, Z1 = b.z1 + 0.98;
     const H = 3.0, WW = Math.min(2.8, (X1 - X0) * 0.32), SW = Math.min(2.6, (Z1 - Z0) * 0.34);   // ala sul corso (ovest) e ala sul fiume (sud)
     const wx1 = X0 + WW, sz0 = Z1 - SW;
-    const BRICK = '#b8664b', JOINT = '#9d5540', TRAV = '#e7dfcd', TR = C(TRAV);
+    const BRICK = '#b04a33', JOINT = '#953c29', TRAV = '#ece6d8', TR = C(TRAV);
+    const G0 = 0.95, B1 = 2.05;      // fine del piano terra in travertino, fine della fascia in mattoni
     const facade = (len, door) => {
-      const p = painter(len, H, 120); p.fill(BRICK); p.blocks(0.05, 0.16, JOINT, 0.46);
-      p.rect(0, 0, len, 0.85, TRAV, 0.62); for (let v = 0.17; v < 0.85; v += 0.17) p.rect(0, v, len, 0.012, '#cfc5b0', 0.5);   // basamento in travertino
-      p.rect(0, H - 0.22, len, 0.22, TRAV, 0.74);
-      const n = Math.max(3, Math.round(len / 0.42));
+      const p = painter(len, H, 120); p.fill(TRAV); p.blocks(0.24, 0.6, '#dcd4c3', 0.5);
+      p.rect(0, G0, len, B1 - G0, BRICK, 0.5);
+      p.rect(0, G0 - 0.05, len, 0.07, '#f6f2ea', 0.74); p.rect(0, B1, len, 0.08, '#f6f2ea', 0.74); p.rect(0, H - 0.24, len, 0.24, '#f6f2ea', 0.78);
+      // padiglioni d'angolo in mattoni con le lesene bianche e i rilievi
+      const pw = Math.min(0.9, len * 0.14);
+      for (const a of [0, len - pw]) { p.rect(a, G0, pw, H - G0 - 0.24, BRICK, 0.5); for (const u of [a + 0.08, a + pw / 2 - 0.03, a + pw - 0.14]) p.rect(u, G0, 0.06, H - G0 - 0.24, TRAV, 0.7); for (const u of [a + 0.2, a + pw / 2 + 0.1]) p.rect(u, G0 + 0.9, 0.12, 0.5, '#e2dccd', 0.68); }
+      const n = Math.max(3, Math.round((len - 2 * pw) / 0.42));
       for (let k = 0; k < n; k++) {
-        const u = (k + 0.5) * len / n, big = door && Math.abs(u - len / 2) < len / n * 1.2;
-        if (big) { p.rect(u - 0.18, 0, 0.36, 0.78, '#3b2a1e', 0.3, '#ffcf86'); continue; }
-        p.rect(u - 0.1, 0.25, 0.2, 0.42, '#2d3036', 0.3, windowLights[k % 5]);
-        for (const [v, hh] of [[1.0, 0.62], [1.85, 0.5], [2.5, 0.28]]) { p.rect(u - 0.12, v - 0.04, 0.24, hh + 0.08, TRAV, 0.72); p.rect(u - 0.09, v, 0.18, hh, '#2d3036', 0.3, windowLights[(k + Math.round(v * 3)) % 5]); }
+        const u = pw + (k + 0.5) * (len - 2 * pw) / n, big = door && Math.abs(u - len / 2) < (len - 2 * pw) / n * 0.8;
+        if (big) { p.rect(u - 0.18, 0, 0.36, 0.8, '#4a3220', 0.35, '#ffcf86'); p.rect(u - 0.22, 0.8, 0.44, 0.06, '#f6f2ea', 0.74); }
+        else p.rect(u - 0.09, 0.25, 0.18, 0.45, '#2d3036', 0.3, windowLights[k % 5]);
+        p.rect(u - 0.12, 1.2, 0.24, 0.62, '#f6f2ea', 0.72); p.rect(u - 0.09, 1.24, 0.18, 0.54, '#2d3036', 0.3, windowLights[(k + 2) % 5]);
+        p.rect(u - 0.08, 2.3, 0.16, 0.36, '#2d3036', 0.3, windowLights[(k + 4) % 5]);
       }
-      p.grain(0.06); return p.material({ night: 1.6 });
+      p.grain(0.05); return p.material({ night: 1.6 });
     };
     // ala sul corso (facciata sulla piazza a ovest) e ala sul fiume (verso il lungofiume a sud)
     box4(X0, Z0, wx1, Z1, 0, H, { w: facade(Z1 - Z0, true), n: facade(WW, false), e: facade(sz0 - Z0, false) });
     box4(wx1, sz0, X1, Z1, 0, H, { s: facade(X1 - wx1, true), e: facade(SW, false), n: facade(X1 - wx1, false) });
-    tbox(X0 - 0.04, H - 0.06, Z0 - 0.04, wx1 + 0.04, H + 0.12, Z1 + 0.04, TR); tbox(wx1, H - 0.06, sz0 - 0.04, X1 + 0.04, H + 0.12, Z1 + 0.04, TR);
+    tbox(X0 - 0.06, H - 0.06, Z0 - 0.06, wx1 + 0.06, H + 0.12, Z1 + 0.06, TR); tbox(wx1, H - 0.06, sz0 - 0.06, X1 + 0.06, H + 0.12, Z1 + 0.06, TR);
     flatRoof(b.label, b.x0, b.z0, b.x1 + 1, b.z1 + 1, [[X0, Z0, wx1, sz0], [X0, sz0, X1, Z1]], H + 0.13, [0.3, 0.7, 0.95, 0.97]);
-    // portico d'ingresso sulla piazza: pilastri alti in travertino
-    const pz0 = Z0 + (Z1 - Z0) * 0.3, pz1 = Z1 - (Z1 - Z0) * 0.3;
-    for (let k = 0; k <= 4; k++) { const z = pz0 + k * (pz1 - pz0) / 4; tbox(X0 - 0.42, 0, z - 0.07, X0 - 0.28, 1.75, z + 0.07, TR); }
-    tbox(X0 - 0.48, 1.75, pz0 - 0.12, X0, 1.88, pz1 + 0.12, TR);
-    // Torre dell'Orologio all'angolo verso il ponte (sud-ovest)
-    const TWr = 1.05, tx0 = X0 - 0.2, tz1 = Z1 + 0.2, tx1 = tx0 + TWr, tz0 = tz1 - TWr, TH = 6.3, tcx = (tx0 + tx1) / 2, tcz = (tz0 + tz1) / 2;
-    const pt = painter(TWr, TH, 110); pt.fill(BRICK); pt.blocks(0.05, 0.16, JOINT, 0.46);
-    pt.rect(0, 0, TWr, 0.85, TRAV, 0.62); for (const u of [0, TWr - 0.1]) pt.rect(u, 0, 0.1, TH, TRAV, 0.7);
-    for (let v = 1.2; v < 4.2; v += 0.7) pt.rect(TWr / 2 - 0.05, v, 0.1, 0.4, '#2d3036', 0.3);
-    pt.rect(TWr / 2 - 0.32, 4.3, 0.64, 0.64, TRAV, 0.74); pt.circle(TWr / 2, 4.62, 0.26, '#f6f2ea', 0.76, '#fff3d0');
-    { const g = pt.g; g.strokeStyle = '#222'; g.lineWidth = Math.max(1, pt.S * 0.025); g.beginPath(); g.moveTo(pt.X(TWr / 2), pt.Y(4.62)); g.lineTo(pt.X(TWr / 2), pt.Y(4.82)); g.moveTo(pt.X(TWr / 2), pt.Y(4.62)); g.lineTo(pt.X(TWr / 2 + 0.13), pt.Y(4.57)); g.stroke(); }
-    pt.rect(0, 5.1, TWr, 1.2, TRAV, 0.74); for (const u of [0.1, TWr / 2 + 0.04]) pt.arch(u, 5.2, TWr / 2 - 0.14, 0.95, '#1e1f22', 0.25); // loggia in cima
-    pt.grain(0.06);
-    const tm = pt.material({ night: 1.1 });
+    // la Torre dell'Orologio all'angolo verso il ponte (sud-ovest)
+    const TWr = 1.25, tx0 = X0 - 0.25, tz1 = Z1 + 0.25, tx1 = tx0 + TWr, tz0 = tz1 - TWr, TH = 6.6, tcx = (tx0 + tx1) / 2, tcz = (tz0 + tz1) / 2;
+    const tower = () => {
+      const pt = painter(TWr, TH, 110); pt.fill(BRICK); pt.blocks(0.05, 0.16, JOINT, 0.46);
+      for (const u of [0, TWr - 0.17]) pt.rect(u, 0, 0.17, TH, TRAV, 0.72);           // spigoli in travertino
+      pt.rect(0, 0, TWr, 1.75, TRAV, 0.66); for (let v = 0.25; v < 1.75; v += 0.25) pt.rect(0, v, TWr, 0.012, '#dcd4c3', 0.5);
+      pt.arch(TWr / 2 - 0.3, 0, 0.6, 1.3, '#d9d2c2', 0.6); pt.arch(TWr / 2 - 0.25, 0, 0.5, 1.22, '#3a3530', 0.3, '#ffcf86');  // il grande arco
+      pt.rect(TWr / 2 - 0.36, 1.45, 0.72, 0.22, '#e2dccd', 0.68); for (let k = 0; k < 4; k++) pt.rect(TWr / 2 - 0.3, 1.49 + k * 0.045, 0.6, 0.015, '#8a7a5a', 0.6); // la lapide
+      pt.rect(TWr / 2 - 0.3, 3.0, 0.6, 1.3, '#f6f2ea', 0.74); for (let k = 0; k < 3; k++) pt.rect(TWr / 2 - 0.25 + k * 0.17, 3.05, 0.13, 1.2, '#2d3036', 0.3, '#ffcf86'); // finestra a tre luci
+      const cy = 5.5, cr = 0.32; // orologio: solo tacche e lancette sul mattone
+      { const g = pt.g; g.fillStyle = '#f6f2ea'; for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, r0 = cr * (k % 3 ? 0.86 : 0.78); g.save(); g.translate(pt.X(TWr / 2 + Math.cos(a) * cr * 0.92), pt.Y(cy + Math.sin(a) * cr * 0.92)); g.rotate(-a); g.fillRect(-pt.S * (cr - r0) / 2, -pt.S * 0.012, pt.S * (cr - r0), pt.S * 0.024); g.restore(); }
+        g.strokeStyle = '#f6f2ea'; g.lineWidth = Math.max(1, pt.S * 0.03); g.beginPath(); g.moveTo(pt.X(TWr / 2), pt.Y(cy)); g.lineTo(pt.X(TWr / 2), pt.Y(cy + cr * 0.75)); g.moveTo(pt.X(TWr / 2), pt.Y(cy)); g.lineTo(pt.X(TWr / 2 + cr * 0.5), pt.Y(cy - cr * 0.15)); g.stroke();
+        pt.ge.fillStyle = '#5a4a30'; pt.ge.beginPath(); pt.ge.arc(pt.X(TWr / 2), pt.Y(cy), cr * pt.S, 0, 7); pt.ge.fill(); }
+      pt.rect(0, TH - 0.14, TWr, 0.14, '#f6f2ea', 0.78);
+      pt.grain(0.05); return pt.material({ night: 1.1 });
+    };
+    const tm = tower();
     box4(tx0, tz0, tx1, tz1, 0, TH, { n: tm, s: tm, e: tm, w: tm });
-    tbox(tx0 - 0.06, TH, tz0 - 0.06, tx1 + 0.06, TH + 0.14, tz1 + 0.06, TR);
-    tgeo(new THREE.BoxGeometry(0.03, 0.9, 0.03), hd.mtx(tcx, TH + 0.6, tcz), C('#555'));       // asta della bandiera
-    tgeo(new THREE.PlaneGeometry(0.42, 0.28), hd.mtx(tcx + 0.22, TH + 0.86, tcz, 0, 0, 0), C('#2f8f4e'));
-    // cortile interno col giardino e qualche albero
+    tbox(tx0 - 0.07, TH, tz0 - 0.07, tx1 + 0.07, TH + 0.1, tz1 + 0.07, TR);                       // cornicione
+    for (let k = 0; k <= 8; k++) { const t = k / 8; for (const [a, c] of [[tx0 - 0.05 + t * (TWr + 0.1), tz0 - 0.05], [tx0 - 0.05 + t * (TWr + 0.1), tz1 + 0.05]]) tbox(a - 0.015, TH + 0.1, c - 0.015, a + 0.015, TH + 0.3, c + 0.015, TR); for (const [a, c] of [[tx0 - 0.05, tz0 - 0.05 + t * (TWr + 0.1)], [tx1 + 0.05, tz0 - 0.05 + t * (TWr + 0.1)]]) tbox(a - 0.015, TH + 0.1, c - 0.015, a + 0.015, TH + 0.3, c + 0.015, TR); }
+    tbox(tx0 - 0.06, TH + 0.3, tz0 - 0.06, tx1 + 0.06, TH + 0.34, tz0 - 0.03, TR); tbox(tx0 - 0.06, TH + 0.3, tz1 + 0.03, tx1 + 0.06, TH + 0.34, tz1 + 0.06, TR);
+    tbox(tx0 - 0.06, TH + 0.3, tz0 - 0.06, tx0 - 0.03, TH + 0.34, tz1 + 0.06, TR); tbox(tx1 + 0.03, TH + 0.3, tz0 - 0.06, tx1 + 0.06, TH + 0.34, tz1 + 0.06, TR);   // balaustra
+    // belvedere bianco con le arcate in cima
+    const bw = TWr * 0.78, bx0 = tcx - bw / 2, bz0 = tcz - bw / 2, BH = 0.75;
+    const pb = painter(bw, BH, 140); pb.fill('#f2ede2');
+    for (let k = 0; k < 3; k++) pb.arch(0.08 + k * (bw - 0.16) / 3 + 0.03, 0.08, (bw - 0.16) / 3 - 0.06, 0.5, '#26272b', 0.25);
+    pb.rect(0, BH - 0.1, bw, 0.1, '#faf7f0', 0.8); pb.grain(0.04);
+    const bm = pb.material({ night: 0.6 });
+    box4(bx0, bz0, bx0 + bw, bz0 + bw, TH + 0.1, TH + 0.1 + BH, { n: bm, s: bm, e: bm, w: bm });
+    tbox(bx0 - 0.05, TH + 0.1 + BH, bz0 - 0.05, bx0 + bw + 0.05, TH + 0.18 + BH, bz0 + bw + 0.05, TR);
+    const ft = TH + 0.18 + BH;                                                                     // asta e tricolore
+    tgeo(new THREE.CylinderGeometry(0.012, 0.016, 1.1, 6), hd.mtx(tcx, ft + 0.55, tcz), C('#777'));
+    for (let k = 0; k < 3; k++) tgeo(new THREE.PlaneGeometry(0.14, 0.28), hd.mtx(tcx + 0.08 + k * 0.14, ft + 0.92, tcz), C(['#1f8a4c', '#f4f4f0', '#c8323a'][k]));
+    // pini marittimi intorno e nel cortile
+    const rng = hd.rng(1935), crown = new THREE.SphereGeometry(0.5, 12, 6), trunk = new THREE.CylinderGeometry(0.035, 0.055, 1, 6);
+    const pine = (x, z, s, lean) => {
+      tgeo(trunk, hd.mtx(x, 0.55 * s, z, lean, rng() * 3, 0, s, 1.1 * s, s), C('#5a4330'));
+      const tx = x + Math.sin(lean) * 0.5 * s;
+      tgeo(crown, hd.mtx(tx, 1.15 * s, z, 0, rng() * 3, 0, 1.5 * s, 0.42 * s, 1.3 * s), C(rng() < 0.5 ? '#3d6a34' : '#47773a'));
+    };
     tbox(wx1 + 0.1, 0, Z0 + 0.1, X1 - 0.1, 0.05, sz0 - 0.1, C('#5f8a45'));
-    const rng = hd.rng(1935), crown = new THREE.SphereGeometry(0.42, 10, 8), trunk = new THREE.CylinderGeometry(0.05, 0.07, 0.6, 6);
-    for (let k = 0; k < 7; k++) {
-      const x = wx1 + 0.6 + rng() * (X1 - wx1 - 1.2), z = Z0 + 0.6 + rng() * (sz0 - Z0 - 1.2), s = 0.8 + rng() * 0.5;
-      tgeo(trunk, hd.mtx(x, 0.3 * s, z, 0, 0, 0, s, s, s), C('#5a4330'));
-      tgeo(crown, hd.mtx(x, 0.85 * s, z, 0, rng() * 3, 0, s, s * 0.9, s), C(k % 2 ? '#3f6e32' : '#4c7d38'));
-    }
+    for (let k = 0; k < 6; k++) pine(wx1 + 0.7 + rng() * (X1 - wx1 - 1.4), Z0 + 0.7 + rng() * (sz0 - Z0 - 1.4), 1 + rng() * 0.4, (rng() - 0.5) * 0.4);
+    for (let x = tx1 + 0.5; x < X1 - 0.3; x += 1.2) pine(x, Z1 + 0.22, 0.85 + rng() * 0.25, (rng() - 0.5) * 0.5); // sul marciapiede verso il fiume
   });
 
   /* ============================ PALAZZO DEL GOVERNO (PROVINCIA) ============================ */
