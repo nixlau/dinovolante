@@ -1971,12 +1971,99 @@ function testRun(k){const a3=(o)=>{unlock();S=Object.assign(newState(),{nick:'IL
  if(k==='3:rigori'){a3({story:2});return rigori().then(w=>toastMsg(w?'Coppa vinta!':'Persa ai rigori'))}}
 
 /* --- rigori di pallanuoto --- */
-async function rigori(){let mine=0,theirs=0;for(let k=0;k<5;k++){const i=await choose(`Rigore ${k+1} di 5 · Pescara ${mine} – Spandau ${theirs}. Dove tiri?`,['Angolo alto a sinistra','Pallonetto centrale','Angolo basso a destra','Finta e tiro sul primo palo'],'BERLINO 1987');
-  const dive=Math.floor(Math.random()*4),goal=i!==dive||Math.random()<0.25;if(goal){mine++;tone(880,0.15);await say(pick(['GOOOL! La palla entra come una sassata.','RETE! Il portiere tedesco si tuffa dalla parte sbagliata.','Dentro! La curva biancazzurra canta.']))}else{crash();await say('PARATO! Il portiere dello Spandau la toglie con la punta delle dita.')}
-  if(Math.random()<0.62){theirs++;await say('Lo Spandau segna. Il catino esplode.')}else{jingle();await say('Il nostro portiere para! I tifosi abruzzesi saltano sulle sedie.')}
-  if(mine>theirs+(4-k)||theirs>mine+(4-k))break}
- while(mine===theirs){const i=await choose(`Ancora pari ${mine}-${theirs}! Tiro a oltranza. Dove tiri?`,['Alto a sinistra','Centrale','Basso a destra']);const g=i!==Math.floor(Math.random()*3);const t=Math.random()<0.55;if(g)mine++;if(t)theirs++;await say((g?'Dentro! ':'Parato! ')+(t?'Loro segnano.':'Loro sbagliano!'))}
- return mine>theirs}
+async function rigori(){return new Promise(res=>{
+ // minigioco: la serie di rigori nella piscina dello Spandau, a scelta multipla ma con la scena disegnata
+ const b=mgOpen('BERLINO 1987 · RIGORI','Finale di Coppa dei Campioni · Pescara – Spandau 04');
+ b.innerHTML='<style>#rgO{display:grid;grid-template-columns:1fr 1fr;gap:6px}#rgO div{padding:8px 6px;font-size:16px}#rgO div:only-child{grid-column:1/3}@media (max-height:520px){#rgC{max-height:52vh!important}#mgS{display:none}#mgT{font-size:15px!important}#rgO div{padding:5px;font-size:14px}#rgM{font-size:12px}}</style><canvas id="rgC" width="960" height="540"></canvas><div class="mgs" id="rgM"></div><div class="mgo" id="rgO"></div>';
+ const cv=$('#rgC'),g=cv.getContext('2d');cv.style.imageRendering='auto';cv.style.background='transparent';
+ const GX0=330,GX1=630,GY0=170,GY1=272,zp=(u,v)=>[GX0+u*(GX1-GX0),GY0+v*(GY1-GY0)];
+ const TIRI=[['Angolo alto a sinistra',.13,.17,0],['Pallonetto centrale',.5,.12,1],['Angolo basso a destra',.87,.82,0],['Finta e tiro sul primo palo',.12,.8,0]];
+ const TIRI_SD=[['Alto a sinistra',.13,.17,0],['Centrale',.5,.5,0],['Basso a destra',.87,.82,0]];
+ const TUFFI=[['Tuffo a sinistra',.16,.42],['Resta al centro',.5,.3],['Tuffo a destra',.84,.42]];
+ let mine=0,theirs=0,k=0,sd=false,fase='tiro',sel=0,opts=[],hm=[],ht=[],A=null,msg='',big=null,parts=[],netShake=0,fine=false;
+ const crowd=[];{let r=7;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};for(let y=18;y<118;y+=9)for(let x=6;x<960;x+=11)crowd.push([x+rnd()*5,y+rnd()*3,['#ffffff','#2b6cff','#ffd166','#ff4f8b','#e9e2d0','#c0392b','#1fc7bf','#3a2a5a'][Math.floor(rnd()*8)],rnd()*6.28])}
+ const setOpts=()=>{opts=fase==='tiro'?(sd?TIRI_SD:TIRI):fase==='parata'?TUFFI:fase==='fine'?[['Continua']]:[];sel=Math.min(sel,Math.max(0,opts.length-1));
+  $('#rgO').innerHTML=opts.map((o,i)=>`<div data-i="${i}" class="${i===sel?'sel':''}">${o[0]}</div>`).join('');
+  $('#rgM').textContent=(msg&&fase!=='fine'?msg+' — ':'')+(fase==='fine'?msg:fase==='tiro'?(sd?`Ancora pari ${mine}-${theirs}! Tiro a oltranza: dove tiri?`:`Rigore ${k+1} di 5 · tocca a PESCARA: dove tiri? (puoi anche toccare la porta)`):fase==='parata'?'Rigore dello SPANDAU: dove si tuffa il nostro portiere?':'')};
+ const fischio=()=>{try{tone(2900,0.16,'square',0.03);setTimeout(()=>tone(2900,0.22,'square',0.03),190)}catch(e){}};
+ const schizzi=(x,y,n)=>{for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*7,vy:-Math.random()*7-2,l:1})};
+ // un tiro: chi tira (noi o loro), dove va la palla, dove va il portiere, se è gol
+ const tiro=(noi,bz,kz,gol,lob,corto)=>new Promise(done=>{fischio();A={t:0,noi,bz,kz,gol,lob,corto,done,T:lob?1.05:.78};fase='anim';msg='';setOpts()});
+ const scegli=async i=>{if(fase==='tiro'){const T=sd?TIRI_SD:TIRI,o=T[i],dive=Math.floor(Math.random()*T.length),gol=i!==dive||(!sd&&Math.random()<0.25);
+   const kz=T[dive];await tiro(true,[o[1],o[2]],[kz[1],kz[2]],gol,!!o[3],i===dive&&gol);if(gol){mine++;hm.push(1)}else hm.push(0);
+   msg=gol?pick(['GOOOL! La palla entra come una sassata.','RETE! Il portiere tedesco si tuffa dalla parte sbagliata.','Dentro! La curva biancazzurra canta.']):'PARATO! Il portiere dello Spandau la toglie con la punta delle dita.';
+   if(gol)jingle();else crash();fase='parata';setOpts();return}
+  if(fase==='parata'){const z=Math.floor(Math.random()*3),ok=Math.random()<(i===z?0.85:(sd?0.25:0.145)),bz=[[.16,.3],[.5,.25],[.84,.55]][z];
+   await tiro(false,bz,ok?bz:[TUFFI[i][1],TUFFI[i][2]],!ok,false,false);if(ok){ht.push(0);jingle()}else{theirs++;ht.push(1);crash()}
+   msg=ok?'Il nostro portiere para! I tifosi abruzzesi saltano sulle sedie.':'Lo Spandau segna. Il catino esplode.';
+   if(!sd){if(mine>theirs+(4-k)||theirs>mine+(4-k)||k>=4){if(mine===theirs)sd=true;else return chiudi()}k++}else if(mine!==theirs)return chiudi();
+   fase='tiro';setOpts();return}
+  if(fase==='fine')return esci()};
+ const chiudi=()=>{fine=true;fase='fine';msg=mine>theirs?`PESCARA ${mine} – ${theirs} SPANDAU · LA COPPA DEI CAMPIONI È DI PESCARA!`:`PESCARA ${mine} – ${theirs} SPANDAU · Vince lo Spandau.`;big={t:mine>theirs?'CAMPIONI!':'FINITA…',c:mine>theirs?'#ffd166':'#ff4f8b',l:99};if(mine>theirs)jingle();setOpts()};
+ let raf=0;const esci=()=>{cancelAnimationFrame(raf);handlers.pop();b.onpointerdown=null;mgClose();res(mine>theirs)};
+ // disegno
+ const testa=(x,y,r,cuffia,num,dietro)=>{g.fillStyle=dietro?'#4a3020':'#f0c9a0';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=cuffia;g.beginPath();g.arc(x,y-r*.15,r*1.02,Math.PI*1.02,Math.PI*1.98);g.lineTo(x+r,y+r*.1);g.lineTo(x-r,y+r*.1);g.fill();
+  g.fillStyle=cuffia;for(const s of[-1,1]){g.beginPath();g.arc(x+s*r*.95,y+r*.15,r*.32,0,7);g.fill()}g.fillStyle=cuffia==='#ffffff'?'#2b6cff':'#ffffff';g.font=`bold ${Math.round(r*.7)}px Bungee,sans-serif`;g.textAlign='center';g.textBaseline='middle';if(dietro||num)g.fillText(num,x,y-r*.35)};
+ const palla=(x,y,r)=>{g.fillStyle='#ffd84a';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#1f3a8a';g.lineWidth=Math.max(1,r*.18);g.beginPath();g.arc(x,y,r*.95,-.6,1.2);g.stroke();g.beginPath();g.arc(x,y,r*.95,2.4,4.1);g.stroke()};
+ const draw=now=>{const tt=now/1000;
+  // tribune e pubblico
+  g.fillStyle='#1a1430';g.fillRect(0,0,960,124);for(const[x,y,c,ph]of crowd){g.fillStyle=c;g.fillRect(x,y+Math.sin(tt*6+ph)*(big&&big.l>0?2.5:.8),6,6)}
+  g.fillStyle='#2b6cff';g.fillRect(70,86,120,26);g.fillStyle='#fff';g.fillRect(70,86,120,9);g.fillStyle='#c0392b';g.fillRect(770,86,120,26);g.fillStyle='#fff';g.fillRect(770,95,120,8);
+  g.fillStyle='#0d0a1e';g.fillRect(360,6,240,26);g.fillStyle='#ffd166';g.font='bold 15px Bungee,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('COPPA DEI CAMPIONI 1987',480,19);
+  // bordo vasca
+  g.fillStyle='#d9d4ca';g.fillRect(0,124,960,22);g.fillStyle='#bdb7ac';for(let x=0;x<960;x+=24)g.fillRect(x,124,1,22);
+  // acqua
+  const wg=g.createLinearGradient(0,146,0,540);wg.addColorStop(0,'#0f6f9a');wg.addColorStop(1,'#1cb6d6');g.fillStyle=wg;g.fillRect(0,146,960,394);
+  g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;for(let r=0;r<14;r++){const y=152+r*r*2.3+r*8;g.beginPath();for(let x=0;x<=960;x+=24){const yy=y+Math.sin(x/(40+r*6)+tt*1.6+r)*(1+r*.35);x?g.lineTo(x,yy):g.moveTo(x,yy)}g.stroke()}
+  // corsie
+  for(const[sx,ex]of[[40,300],[920,660]])for(let i=0;i<=22;i++){const p=i/22,x=ex+(sx-ex)*p*p,y=262+(540-262)*p*p,rr=2+p*9;g.fillStyle=i%2?'#ffffff':'#e74c3c';g.beginPath();g.arc(x,y,rr,0,7);g.fill()}
+  // portiere (dietro la palla se è un gol, davanti se para)
+  let kx=480,ky=GY1-6,tilt=0,arm=[[-1,-1],[1,-1]];
+  if(A){const p=Math.min(1,Math.max(0,(A.t-.1)/.34));const reach=A.corto?.72:1;const[tx,ty]=zp(A.kz[0],A.kz[1]);kx=480+(tx-480)*p*reach;ky=GY1-6+(Math.min(ty,GY1-10)-(GY1-6))*p*reach*.8;tilt=(tx-480)/220*p*.9;const s=Math.sign(tx-480)||0;arm=s?[[s*1.6,-.6],[s*.5,-1.3]]:[[-.8,-1.4],[.8,-1.4]]}
+  const keeperCap=A&&!A.noi||fase==='parata'?'#ffffff':'#13245e';
+  const drawKeeper=()=>{g.save();g.translate(kx,ky);g.rotate(tilt);g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(0,8,34,8,0,0,7);g.fill();
+   g.fillStyle='#f0c9a0';g.fillRect(-16,-14,32,22);g.strokeStyle='#f0c9a0';g.lineWidth=9;g.lineCap='round';for(const[ax,ay]of arm){g.beginPath();g.moveTo(Math.sign(ax)*12,-10);g.lineTo(ax*30,ay*34-8);g.stroke()}
+   g.restore();g.save();g.translate(kx,ky);g.rotate(tilt);testa(0,-30,15,keeperCap,'1');g.restore()};
+  // porta galleggiante e rete
+  const net=(off)=>{g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1;for(let i=0;i<=12;i++){const x=GX0+i*(GX1-GX0)/12;g.beginPath();g.moveTo(x,GY0);g.lineTo(x+(480-x)*.12+off*Math.sin(i),GY0-22+off);g.stroke();g.beginPath();g.moveTo(x,GY0);g.lineTo(x,GY1)}
+   for(let j=0;j<=6;j++){const y=GY0+j*(GY1-GY0)/6;g.beginPath();g.moveTo(GX0,y);g.lineTo(GX1,y+Math.sin(j+netShake*20)*netShake*6);g.stroke()}};
+  g.fillStyle='rgba(0,40,70,.35)';g.fillRect(GX0,GY0-22,GX1-GX0,GY1-GY0+22);net(netShake*8);
+  const golNow=A&&A.gol&&A.t>=A.T;if(!(A&&A.gol))drawKeeper();
+  // la palla
+  let bx=null,by=null,br=0;if(A){const p=Math.min(1,A.t/A.T),[tx,ty]=zp(A.bz[0],A.bz[1]),sx=A.noi?545:520,sy=A.noi?408:398;
+   if(A.gol||p<.62||A.t<A.T*.62){const q=A.gol?p:Math.min(p,.62)/.62;bx=sx+(tx-sx)*q;by=sy+(ty-sy)*q-(A.lob?125:55)*4*q*(1-q);br=17-10*q}
+   if(!A.gol&&A.t>=A.T*.62){const q=(A.t-A.T*.62)/(A.T*.5),sg=Math.sign(tx-480)||1;bx=tx+sg*(70*q+40*q*q);by=ty-90*q+150*q*q;br=9}}
+  if(bx!==null&&A&&A.gol)palla(bx,by,br);
+  if(A&&A.gol)drawKeeper();
+  if(bx!==null&&!(A&&A.gol))palla(bx,by,br);
+  // pali e traversa sopra la rete
+  g.strokeStyle='#ffffff';g.lineWidth=7;g.lineCap='square';g.beginPath();g.moveTo(GX0,GY1+4);g.lineTo(GX0,GY0);g.lineTo(GX1,GY0);g.lineTo(GX1,GY1+4);g.stroke();
+  g.fillStyle='#ff9f1c';g.fillRect(GX0-10,GY1,GX1-GX0+20,8);
+  // chi tira, di spalle, in basso
+  if(!fine){const capT=(A?A.noi:fase!=='parata')?'#ffffff':'#c0392b',numT=(A?A.noi:fase!=='parata')?'7':'4';
+   g.fillStyle='#d9a57a';g.beginPath();g.ellipse(500,540,120,58,0,Math.PI,0);g.fill();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;g.beginPath();g.ellipse(500,536,136,18,0,Math.PI,2*Math.PI);g.stroke();
+   const sw=A?Math.min(1,A.t/.18):0;g.strokeStyle='#d9a57a';g.lineWidth=20;g.lineCap='round';g.beginPath();g.moveTo(560,500);g.lineTo(560+10-sw*40,420+sw*30);g.stroke();
+   testa(500,470,40,capT,numT,true);if(!A)palla(572,404,17)}
+  // schizzi
+  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=.45;q.l-=.025;g.fillStyle=`rgba(220,245,255,${Math.max(0,q.l)})`;g.beginPath();g.arc(q.x,q.y,3,0,7);g.fill()}parts=parts.filter(q=>q.l>0);
+  // mira
+  if((fase==='tiro'||fase==='parata')&&opts[sel]){const o=opts[sel];const[tx,ty]=fase==='tiro'?zp(o[1],o[2]):zp(o[1],o[2]);g.strokeStyle=fase==='tiro'?'#ffd166':'#1fc7bf';g.lineWidth=3;g.setLineDash([6,5]);g.beginPath();g.arc(tx,ty,18+Math.sin(tt*6)*2,0,7);g.stroke();g.setLineDash([]);
+   if(fase==='tiro'&&o[3]){g.beginPath();g.moveTo(545,400);g.quadraticCurveTo(510,150,tx,ty);g.strokeStyle='rgba(255,209,102,.45)';g.stroke()}}
+  // tabellone
+  g.fillStyle='rgba(10,8,24,.85)';g.fillRect(12,132,250,64);g.strokeStyle='#ffd166';g.lineWidth=2;g.strokeRect(12,132,250,64);g.textAlign='left';g.fillStyle='#fff';g.font='bold 18px Bungee,sans-serif';g.fillText(`PESCARA ${mine} – ${theirs} SPANDAU`,22,152);
+  for(const[row,arr,y]of[['P',hm,178],['S',ht,190]]){g.font='bold 11px sans-serif';g.fillStyle='#bbb';g.fillText(row,22,y);for(let i=0;i<Math.max(5,arr.length);i++){g.fillStyle=arr[i]===undefined?'#555':arr[i]?'#1fc7bf':'#ff4f8b';g.beginPath();g.arc(42+i*16,y,5,0,7);g.fill()}}
+  // scritta grande
+  if(big&&big.l>0){g.save();g.globalAlpha=Math.min(1,big.l);g.font='bold 76px Bungee,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=10;g.strokeStyle='#14112b';g.strokeText(big.t,480,330);g.fillStyle=big.c;g.fillText(big.t,480,330);g.restore();if(big.l<90)big.l-=.02}
+ };
+ let last=performance.now();const loop=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;netShake=Math.max(0,netShake-dt);
+  if(A){A.t+=dt;const end=A.T+(A.gol?.55:.75);if(A.t>=A.T&&!A.hit){A.hit=1;const[tx,ty]=zp(A.bz[0],A.bz[1]);if(A.gol){netShake=.6;schizzi(tx,GY1,14);big={t:A.noi?'GOOOL!':'GOL SPANDAU',c:A.noi?'#ffd166':'#ff4f8b',l:1.4}}else{schizzi(tx,Math.min(ty+12,GY1),24);big={t:A.noi?'PARATA!':'PARATA PESCARA!',c:A.noi?'#ff4f8b':'#1fc7bf',l:1.4}}}
+   if(A.t>=end){const d=A.done;A=null;d()}}
+  draw(now);raf=requestAnimationFrame(loop)};
+ handlers.push(key=>{if(fase==='anim')return;if(key==='U'||key==='L'){sel=(sel+opts.length-1)%opts.length;setOpts();blip()}else if(key==='D'||key==='R'){sel=(sel+1)%opts.length;setOpts();blip()}else if(key==='A')scegli(sel)});
+ b.onpointerdown=e=>{if(fase==='anim')return;const d=e.target.closest('#rgO [data-i]');if(d){e.preventDefault();sel=+d.dataset.i;setOpts();return scegli(sel)}
+  if(e.target===cv&&(fase==='tiro'||fase==='parata')){e.preventDefault();const r=cv.getBoundingClientRect(),sc=Math.min(r.width/960,r.height/540),ox=r.left+(r.width-960*sc)/2,oy=r.top+(r.height-540*sc)/2,x=(e.clientX-ox)/sc,y=(e.clientY-oy)/sc;
+   let bi=0,bd=1e9;opts.forEach((o,i)=>{const[tx,ty]=zp(o[1],o[2]),d=Math.hypot(tx-x,ty-y);if(d<bd){bd=d;bi=i}});sel=bi;setOpts();scegli(sel)}};
+ setOpts();raf=requestAnimationFrame(loop)})}
 /* --- roulette --- */
 function roulette(cfg){return new Promise(res=>{const b=mgOpen('ROULETTE · '+cfg.t,cfg.sub);b.innerHTML='<div class="mgw" id="rw">—</div><div class="mgs" id="rm"></div><div class="mgo" id="ro"></div>';
  const RED=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];let stake=cfg.stakes[0],bet=2,sel=0,busyS=false,net=0,spins=0;const BETS=['Prima dozzina (1-12)','Seconda dozzina (13-24)','Ultimi dodici (25-36)','Rosso','Nero','Pieno sul 32 rosso (paga 36 volte)'];
