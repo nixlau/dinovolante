@@ -1709,11 +1709,11 @@ async function chapterEnd(){if(S.ch2Done)return;S.ch2Done=true;big('ATTO 2');jin
 function eventTick(){}
 function giornoSpeciale(){if(S.giornoVisto===S.day)return;S.giornoVisto=S.day;const d=new Date(1964,4,4+S.day);if(d.getDay()===0)toastMsg('Sonntag: i negozi sono chiusi, ma i Biergarten sono pieni')}
 function radioList(){return RADIO.slice()}
-/* ===== VIKTUALIENMARKT: i banchi del mercato (sempre) e il palco dell'asta (durante la missione) · THERESIENWIESE: i tendoni dell'Oktoberfest (19 settembre - 4 ottobre 1964 e durante la missione) ===== */
+/* ===== VIKTUALIENMARKT: i banchi del mercato e il palco dell'asta · THERESIENWIESE: i tendoni dell'Oktoberfest · si vedono solo durante la loro missione ===== */
 const BANCHI=new THREE.Group(),PALCO_ASTA=new THREE.Group(),WIESN=new THREE.Group();BANCHI.userData.mercato=1;PALCO_ASTA.userData.asta=1;WIESN.userData.oktoberfest=1;
 const BLOCCO_M=new Set(),BLOCCO_A=new Set(),BLOCCO_W=new Set();
-const oktoberfest=()=>!!(S&&((SM&&SM.id==='wiesn')||(S.day>=138&&S.day<=153)));
-window.__blocca=(x,z)=>{const k=z*W+x;return BLOCCO_M.has(k)||(PALCO_ASTA.visible&&BLOCCO_A.has(k))||(WIESN.visible&&BLOCCO_W.has(k))};
+const oktoberfest=()=>!!(S&&SM&&SM.id==='wiesn');
+window.__blocca=(x,z)=>{const k=z*W+x;return(BANCHI.visible&&BLOCCO_M.has(k))||(PALCO_ASTA.visible&&BLOCCO_A.has(k))||(WIESN.visible&&BLOCCO_W.has(k))};
 {const M=c=>new THREE.MeshLambertMaterial({color:c}),luce=c=>{const m=new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:0});facMats.push(m);return m};
  const tela=(c1,c2,n,w,h,scritta)=>{const c=mkCanvas(w||64,h||64),g=c.getContext('2d'),W2=c.width,H2=c.height,st=W2/(n||8);for(let i=0;i<(n||8);i++){g.fillStyle=i%2?c2:c1;g.fillRect(i*st,0,st,H2)}
   if(scritta){g.fillStyle='#fdfaf2';g.fillRect(0,H2*.36,W2,H2*.28);g.fillStyle='#1d3f8a';g.font=`bold ${Math.floor(H2*.2)}px Bungee,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(scritta,W2/2,H2*.5+1)}
@@ -1730,7 +1730,7 @@ window.__blocca=(x,z)=>{const k=z*W+x;return BLOCCO_M.has(k)||(PALCO_ASTA.visibl
   if(best){const c=mkCanvas(32,128),g=c.getContext('2d');for(let i=-4;i<12;i++){g.fillStyle=i%2?'#2b6cb0':'#f4f1ea';g.beginPath();g.moveTo(0,i*16);g.lineTo(32,i*16-12);g.lineTo(32,i*16+4);g.lineTo(0,i*16+16);g.fill()}
    const t=tex(c);t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,3);const[bx,bz]=best;metti(BANCHI,new THREE.CylinderGeometry(.09,.13,7,10),new THREE.MeshLambertMaterial({map:t}),bx+.5,3.5,bz+.5);
    const cor=metti(BANCHI,new THREE.TorusGeometry(.45,.09,6,16),M(0x2f6e2c),bx+.5,6.2,bz+.5);cor.rotation.x=Math.PI/2;for(let k=0;k<4;k++){const sg=metti(BANCHI,new THREE.BoxGeometry(.5,.28,.04),M(0xf4f1ea),bx+.5,4.2+k*.5,bz+.5+.14);sg.rotation.y=k*Math.PI/2}BLOCCO_M.add(bz*W+bx)}}
- BANCHI.traverse(o=>o.userData.mercato=1);scene.add(BANCHI);
+ BANCHI.traverse(o=>o.userData.mercato=1);BANCHI.visible=false;scene.add(BANCHI);
  // --- il palco dell'asta, accanto al punto della missione
  {const px=q.x+2,pz=q.z-2;metti(PALCO_ASTA,new THREE.BoxGeometry(2,.35,1),legno,px+1,.17,pz+.5);metti(PALCO_ASTA,new THREE.BoxGeometry(.4,.7,.3),legnoS,px+1,.7,pz+.4);
   const c=mkCanvas(256,48),g=c.getContext('2d');g.fillStyle='#c0392b';g.fillRect(0,0,256,48);g.fillStyle='#fff';g.font='bold 26px Bungee,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('VERSTEIGERUNG',128,26);
@@ -1756,7 +1756,7 @@ window.__blocca=(x,z)=>{const k=z*W+x;return BLOCCO_M.has(k)||(PALCO_ASTA.visibl
   for(let k=0;k<5;k++)metti(g,new THREE.BoxGeometry(.22,.22,.04),M(0xc0392b),-.7+k*.35,.82,-.2);metti(g,new THREE.BoxGeometry(2,.04,.9),tela('#c0392b','#f4f1ea'),0,1.05,0).rotation.x=.18;WIESN.add(g);BLOCCO_W.add(z*W+x);BLOCCO_W.add(z*W+x+1)}
  WIESN.traverse(o=>o.userData.oktoberfest=1);WIESN.visible=false;scene.add(WIESN)}
 function fameTick(){if(!S)return;const on=oktoberfest(),asta=!!(SM&&SM.id==='asta');
- if(WIESN.visible!==on||PALCO_ASTA.visible!==asta){WIESN.visible=on;PALCO_ASTA.visible=asta;
+ if(WIESN.visible!==on||PALCO_ASTA.visible!==asta||BANCHI.visible!==asta){WIESN.visible=on;PALCO_ASTA.visible=asta;BANCHI.visible=asta;
   if(window.__blocca(S.p.x,S.p.z)){let b=null;for(let r=1;r<9&&!b;r++)for(let dz=-r;dz<=r&&!b;dz++)for(let dx=-r;dx<=r;dx++)if(walkable(S.p.x+dx,S.p.z+dz)){b=[S.p.x+dx,S.p.z+dz];break}if(b){S.p.x=b[0];S.p.z=b[1];P.fx=b[0]+.5;P.fz=b[1]+.5}}
   if(typeof unstickCar==='function')unstickCar()}
  if(on&&WIESN.userData.giostra)WIESN.userData.giostra.rotation.y=performance.now()/900}
