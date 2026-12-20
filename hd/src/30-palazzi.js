@@ -281,7 +281,7 @@ HDX.safe('palazzi', () => {
   hd.asseLotti = BUILD.filter(b => !b.id && (nearAsse(b) || b.gone));
   const lotti = new Set(hd.asseLotti);
   for (const b of hd.asseLotti) for (let z = b.z0; z <= b.z1; z++) for (let x = b.x0; x <= b.x1; x++) if (x >= 0 && z >= 0 && x < W && z < H) { bid[z * W + x] = -1; bht[z * W + x] = 0; }
-  BUILD.forEach((b, i) => {
+  const build1 = (b, i) => {
     if (b.id === 'stadio') return;
     if (lotti.has(b)) return;
     if (b.id && LM.has(b.id)) { hd.landmarks.push({ b, i, tc: (() => { const t = tintOf(b, i); return [t.r, t.g, t.b]; })() }); return; }
@@ -321,7 +321,9 @@ HDX.safe('palazzi', () => {
     const pitched = !b.label && ((b.fl <= 2 ? 0.72 : b.fl <= 4 ? 0.48 : 0.25) * (w * d > 20 ? 0.45 : 1) * (ACT === 2 ? 1.7 : 1)) > r();
     if (pitched) hipRoof(x0 - 0.06, z0 - 0.06, x1 + 0.06, z1 + 0.06, h - 0.005, r, i);
     else terrace(b, i, x0, z0, x1, z1, h, tc, r);
-  });
+  };
+  BUILD.forEach((b, i) => build1(b, i));
+  hd.builtLots = new Set(BUILD.filter(b => !lotti.has(b)));
 
   function hipRoof(X0, Z0, X1, Z1, y, r, i) {
     const Wd = X1 - X0, Dd = Z1 - Z0, rh = Math.min(ACT === 2 ? 2.1 : 99, Math.min(Wd, Dd) * (0.26 + r() * 0.08) * (ACT === 2 ? 1.9 : 1)), yr = y + rh, Zm = (Z0 + Z1) / 2, Xm = (X0 + X1) / 2;
@@ -406,45 +408,50 @@ HDX.safe('palazzi', () => {
   })();
   hd.kindMat.rail = new THREE.MeshStandardMaterial({ map: railTex, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.45, metalness: 0.6, vertexColors: true });
   const slabC = C('#d9d1bf');
-  for (const [x, y, z, a] of BAL) {
-    hd.chunkGB('trim', x, z).add(balSlab, Mx(x, y, z, 0, a, 0), slabC);
-    hd.chunkGB('rail', x, z).add(railGeo, Mx(x, y + 0.017, z, 0, a, 0), [1, 1, 1]);
-  }
   // tende da sole: un atlante con 5 righe di strisce colorate
   const AWC = ['#c0392b', '#1f7a4d', '#1f4e8c', '#d9822b', '#7b2d5e'];
   const awnTex = (() => { const c = hd.canvas(64, 40), x = c.getContext('2d'); AWC.forEach((cc0, k) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#f1ece0' : cc0; x.fillRect(i * 8, k * 8, 8, 8); } }); const t = hd.texture(c); t.wrapT = THREE.ClampToEdgeWrapping; return t; })();
   hd.kindMat.awn = new THREE.MeshStandardMaterial({ map: awnTex, roughness: 0.9, side: THREE.DoubleSide, vertexColors: true });
   const awnGeo = (() => { const gb = new hd.GB(), w = 0.4, dd = 0.34, drop = 0.13, fl = 0.06; gb.quad([-w, -drop, dd], [w, -drop, dd], [w, 0, 0], [-w, 0, 0], [0, 0.93, 0.36], [0, 0, 5, 1]); gb.quad([-w, -drop - fl, dd], [w, -drop - fl, dd], [w, -drop, dd], [-w, -drop, dd], [0, 0, 1], [0, 0, 5, 1]); return gb.geometry(); })();
-  for (const [x, y, z, a, k] of AWN) {
-    if (hd.hash(Math.round(x * 10), Math.round(z * 10)) >= 0.75) continue;
-    const vv = 1 - (k + 0.5) / 5;
-    hd.chunkGB('awn', x, z).add(awnGeo, Mx(x, y, z, 0, a, 0), [1, 1, 1], (u) => [u, vv]);
-  }
   // cisterne, comignoli, vasi e piante (nel "trim"), antenne e fili per i panni (metallo), panni (stoffa)
   const tankGeo = (() => { const a = new THREE.CylinderGeometry(0.11, 0.11, 0.2, 14); a.translate(0, 0.14, 0); return a; })();
-  for (const [x, y, z, q] of DET.tank) hd.chunkGB('trim', x, z).add(tankGeo, Mx(x, y, z, 0, 0, 0, 1 + q * 0.4, 1 + q * 0.3, 1 + q * 0.4), C(q < 0.4 ? '#a8a69e' : q < 0.7 ? '#8b6a4f' : '#d8d6cf'));
   const chimGeo = (() => { const gb = new hd.GB(); gb.box(-0.05, 0, -0.05, 0.05, 0.2, 0.05, [1, 1, 1]); gb.box(-0.075, 0.2, -0.075, 0.075, 0.225, 0.075, [1, 1, 1]); return gb.geometry(); })();
   const chimC = C('#b8a48c');
-  for (const [x, y, z, q] of DET.chim) hd.chunkGB('trim', x, z).add(chimGeo, Mx(x, y, z, 0, q, 0), chimC);
   hd.kindMat.metal = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.7, vertexColors: true });
   const antGeo = (() => { const gb = new hd.GB(); gb.box(-0.008, 0, -0.008, 0.008, 0.62, 0.008, [1, 1, 1]); for (const [yy, l] of [[0.5, 0.26], [0.56, 0.2], [0.44, 0.3], [0.38, 0.22]]) gb.box(-0.006, yy, -l / 2, 0.006, yy + 0.008, l / 2, [1, 1, 1]); gb.box(-0.1, 0.6, -0.006, 0.1, 0.608, 0.006, [1, 1, 1]); return gb.geometry(); })();
   const antC = C('#8f9396');
-  for (const [x, y, z, q] of DET.ant) hd.chunkGB('metal', x, z).add(antGeo, Mx(x, y, z, 0, q, 0), antC);
   const lineGeo = (() => { const gb = new hd.GB(); for (const zz of [-0.25, 0.25]) gb.box(-0.007, 0, zz - 0.007, 0.007, 0.28, zz + 0.007, [1, 1, 1]); gb.box(-0.003, 0.272, -0.25, 0.003, 0.276, 0.25, [1, 1, 1]); return gb.geometry(); })();
   const clothGeo = (() => { const g2 = new THREE.PlaneGeometry(0.09, 0.11); g2.translate(0, -0.055, 0); return g2; })();
   const clothCols = ['#f4f1ea', '#f4f1ea', '#d9534f', '#5bc0de', '#f0ad4e', '#ffffff', '#9b59b6', '#7fb069', '#e8d9b5'].map(C);
   hd.kindMat.cloth = new THREE.MeshStandardMaterial({ roughness: 0.95, side: THREE.DoubleSide, vertexColors: true });
   hd.kindOpt.cloth = { cast: true };
   const lineC = C('#777777');
-  for (const [x, y, z, ang, n, seed] of DET.cloth) {
+  const potGeo = (() => { const a = new THREE.CylinderGeometry(0.035, 0.028, 0.05, 8); a.translate(0, 0.025, 0); return a; })();
+  const plantGeo = (() => { const a = new THREE.IcosahedronGeometry(0.06, 0); a.translate(0, 0.08, 0); return a; })();
+  const potC = C('#a0522d');
+
+  // balconi, tende e oggetti sui tetti: svuota le liste (così si può richiamare per i palazzi costruiti dopo)
+  const emitDet = () => {
+  for (const [x, y, z, a] of BAL.splice(0)) {
+    hd.chunkGB('trim', x, z).add(balSlab, Mx(x, y, z, 0, a, 0), slabC);
+    hd.chunkGB('rail', x, z).add(railGeo, Mx(x, y + 0.017, z, 0, a, 0), [1, 1, 1]);
+  }
+  for (const [x, y, z, a, k] of AWN.splice(0)) {
+    if (hd.hash(Math.round(x * 10), Math.round(z * 10)) >= 0.75) continue;
+    const vv = 1 - (k + 0.5) / 5;
+    hd.chunkGB('awn', x, z).add(awnGeo, Mx(x, y, z, 0, a, 0), [1, 1, 1], (u) => [u, vv]);
+  }
+  for (const [x, y, z, q] of DET.tank.splice(0)) hd.chunkGB('trim', x, z).add(tankGeo, Mx(x, y, z, 0, 0, 0, 1 + q * 0.4, 1 + q * 0.3, 1 + q * 0.4), C(q < 0.4 ? '#a8a69e' : q < 0.7 ? '#8b6a4f' : '#d8d6cf'));
+  for (const [x, y, z, q] of DET.chim.splice(0)) hd.chunkGB('trim', x, z).add(chimGeo, Mx(x, y, z, 0, q, 0), chimC);
+  for (const [x, y, z, q] of DET.ant.splice(0)) hd.chunkGB('metal', x, z).add(antGeo, Mx(x, y, z, 0, q, 0), antC);
+  for (const [x, y, z, ang, n, seed] of DET.cloth.splice(0)) {
     const rr2 = hd.rng(seed), L = 0.5, c = Math.cos(ang), s2 = Math.sin(ang);
     hd.chunkGB('metal', x, z).add(lineGeo, Mx(x, y, z, 0, Math.PI / 2 - ang, 0), lineC);
     for (let k = 0; k < n; k++) { const t = (k + 0.5) / n - 0.5, sz = 0.7 + rr2() * 0.6; hd.chunkGB('cloth', x, z).add(clothGeo, Mx(x + c * t * L, y + 0.27, z + s2 * t * L, 0, -ang + (rr2() - 0.5) * 0.2, 0, sz, sz, 1), clothCols[Math.floor(rr2() * clothCols.length)]); }
   }
-  const potGeo = (() => { const a = new THREE.CylinderGeometry(0.035, 0.028, 0.05, 8); a.translate(0, 0.025, 0); return a; })();
-  const plantGeo = (() => { const a = new THREE.IcosahedronGeometry(0.06, 0); a.translate(0, 0.08, 0); return a; })();
-  const potC = C('#a0522d');
-  for (const [x, y, z, q] of DET.pot) { const g3 = hd.chunkGB('trim', x, z); g3.add(potGeo, Mx(x, y, z), potC); g3.add(plantGeo, Mx(x, y, z, 0, 0, 0, 0.8 + q * 0.6), C(q < 0.3 ? '#d6457a' : q < 0.5 ? '#e74c3c' : '#3f7d3a')); }
+  for (const [x, y, z, q] of DET.pot.splice(0)) { const g3 = hd.chunkGB('trim', x, z); g3.add(potGeo, Mx(x, y, z), potC); g3.add(plantGeo, Mx(x, y, z, 0, 0, 0, 0.8 + q * 0.6), C(q < 0.3 ? '#d6457a' : q < 0.5 ? '#e74c3c' : '#3f7d3a')); }
+  };
+  emitDet();
 
   /* ---------- tetti con il nome (luoghi del gioco): terrazzo con la scritta, che di notte si accende ---------- */
   const NEON = ['#ff4f8b', '#1fc7bf', '#ffb347'];
@@ -489,6 +496,25 @@ HDX.safe('palazzi', () => {
     const geo = new THREE.PlaneGeometry(w, d); geo.rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(geo, m); mesh.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); mesh.receiveShadow = true; mesh.userData.hd = 1; scene.add(mesh);
   });
+
+  /* ---------- 1988 (atto 3): case di Portanuova sui vecchi binari ----------
+     il gioco le aggiunge a BUILD (portanuova:1) e le disegna a scatola in CASE_PORTANUOVA: qui si rifanno in stile HD */
+  hd.buildNew = (list) => {
+    const nuovi = (list || []).filter(b => b && !hd.builtLots.has(b) && !b.gone && BUILD.includes(b));
+    if (!nuovi.length) return 0;
+    for (const b of nuovi) { const i = BUILD.indexOf(b); for (let z = b.z0; z <= b.z1; z++) for (let x = b.x0; x <= b.x1; x++) if (x >= 0 && z >= 0 && x < W && z < H) { bid[z * W + x] = i; bht[z * W + x] = b.fl * FL; } }
+    for (const b of nuovi) { build1(b, BUILD.indexOf(b)); hd.builtLots.add(b); }
+    emitDet(); hd.flushChunks();
+    return nuovi.length;
+  };
+  const nascondiCase = () => { if (typeof CASE_PORTANUOVA !== 'undefined' && CASE_PORTANUOVA) CASE_PORTANUOVA.visible = false; };
+  if (ACT === 3) {
+    nascondiCase();
+    addEventListener('dv-1988', e => {
+      const d = e.detail || {};
+      hd.safe('Portanuova HD', () => { hd.buildNew(d.nuove && d.nuove.length ? d.nuove : BUILD.filter(b => b.portanuova)); nascondiCase(); });
+    });
+  }
 
   /* ---------- via i palazzi a scatola del gioco ---------- */
   const roofTex = new Set(ROOFS.map(r => r[2])), kill = [];

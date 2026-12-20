@@ -12,6 +12,8 @@ HDX.safe('suolo', () => {
     const t = G[z][x], i = (z * W + x) * 4;
     td[i] = (DET[t] != null ? DET[t] : 4) * 32; td[i + 1] = isWater(t) ? 255 : 0; td[i + 2] = t === 'V' ? 255 : 0; td[i + 3] = 255;
   }
+  // salvataggio già nel 1988: l'Ex Ponte Ferroviario (Q sui vecchi binari, sopra il fiume) è cemento
+  if (ACT === 3 && typeof RAILX !== 'undefined') for (let z = 0; z < H; z++) for (let x = RAILX; x <= RAILX + 1; x++) if (G[z][x] === 'Q' && (T(RAILX - 1, z) === 'V' || T(RAILX + 2, z) === 'V')) td[(z * W + x) * 4] = 32;
   const tType = new THREE.DataTexture(td, W, H, THREE.RGBAFormat);
   tType.magFilter = tType.minFilter = THREE.NearestFilter; tType.needsUpdate = true;
 
@@ -134,6 +136,9 @@ HDX.safe('suolo', () => {
     for (const [x0, z0, x1, z1] of dem) for (const b of BUILD) if (!b.id && b.x0 >= x0 && b.x1 <= x1 && b.z0 >= z0 && b.z1 <= z1) b.gone = 1;
     if (hd.world && hd.world.bid) for (const b of BUILD) if (b.gone) for (let z = b.z0; z <= b.z1; z++) for (let x = b.x0; x <= b.x1; x++) { hd.world.bid[z * W + x] = -1; if (hd.world.bht) hd.world.bht[z * W + x] = 0; }
     paintAO(); tAO.needsUpdate = true;
+    // Ex Ponte Ferroviario: il piano è cemento, non le assi del molo → dettaglio "lastre" (come i marciapiedi)
+    const pz = e.detail && e.detail.ponte;
+    if (pz) { const d = tType.image.data; for (let z = pz.z0; z <= pz.z1; z++) for (let x = pz.x0; x <= pz.x1; x++) if (x >= 0 && z >= 0 && x < W && z < H) d[(z * W + x) * 4] = 1 * 32; tType.needsUpdate = true; }
   });
 
   /* ---------- materiale del suolo ---------- */
