@@ -261,4 +261,39 @@ HDX.safe('Pescara anni 80', () => {
     sign.position.set(X0 + (kx1 - X0) / 2, H + 0.42, Z1 + 0.02); scene.add(sign);
     if (L.labelRoof) L.labelRoof(b.label, b.x0, b.z0, b.x1 + 1, b.z1 + 1, [[[X0 - 0.1, H + 0.36, Z0 - 0.1], [X0 - 0.1, H + 0.36, Z1 + 0.1], [X1 + 0.15, H + 0.06, Z1 + 0.1], [X1 + 0.15, H + 0.06, Z0 - 0.1]]], 'rgb(60,120,150)', [0.05, 0.15, 0.95, 0.85]);
   });
+
+  /* ============================ LUNGOFIUME (ringhiere e lampioni del gioco base, rifatti) ============================ */
+  // il gioco base mette in LUNGOFIUME_RIVE (userData.lungofiume) ringhiere a scatola grigie e 10 lampioni lampMat:
+  // qui ringhiere in ghisa verniciata (montanti con pomolo, corrimano, colonnine fitte) e pali in ghisa sotto i globi
+  hd.safe('Lungofiume', () => {
+    if (typeof LUNGOFIUME_RIVE === 'undefined' || !LUNGOFIUME_RIVE) return;
+    const IRON = C('#33403b'), IRON2 = C('#2a332f'), segs = [], poles = [];
+    LUNGOFIUME_RIVE.traverse(o => {
+      if (!o.isMesh || o.material === lampMat) return;
+      const pa = o.geometry && o.geometry.parameters; if (!pa) { o.visible = false; return; }
+      if (Math.abs(pa.width - 0.05) < 1e-3 && Math.abs(pa.height - 0.05) < 1e-3 && pa.depth > 0.05 && Math.abs(o.position.y - 0.5) < 0.01) {
+        const l = pa.depth, dx = Math.sin(o.rotation.y) * l / 2, dz = Math.cos(o.rotation.y) * l / 2;
+        segs.push([o.position.x - dx, o.position.z - dz, o.position.x + dx, o.position.z + dz]);
+      } else if (Math.abs(pa.height - 1.15) < 1e-3) poles.push([o.position.x, o.position.z]);
+      o.visible = false;
+    });
+    const M = hd.chunkGB, post = new THREE.BoxGeometry(0.045, 0.52, 0.045), knob = new THREE.SphereGeometry(0.035, 8, 6), bal = new THREE.BoxGeometry(0.016, 0.38, 0.016);
+    post.translate(0, 0.26, 0); bal.translate(0, 0.25, 0);
+    for (const [xa, za, xb, zb] of segs) {
+      const l = Math.hypot(xb - xa, zb - za); if (l < 0.02) continue;
+      const ry = Math.atan2(xb - xa, zb - za), cx = (xa + xb) / 2, cz = (za + zb) / 2;
+      const rail = (y, t, h, col) => M('metal', cx, cz).add(new THREE.BoxGeometry(t, h, l), hd.mtx(cx, y, cz, 0, ry, 0), col);
+      rail(0.54, 0.06, 0.03, IRON); rail(0.45, 0.03, 0.02, IRON2); rail(0.07, 0.03, 0.02, IRON2);
+      const n = Math.max(1, Math.round(l / 1.5));
+      for (let k = 0; k <= n; k++) { const x = xa + (xb - xa) * k / n, z = za + (zb - za) * k / n; M('metal', x, z).add(post, hd.mtx(x, 0, z, 0, ry, 0), IRON); M('metal', x, z).add(knob, hd.mtx(x, 0.57, z), IRON); }
+      const nb = Math.max(2, Math.round(l / 0.12));
+      for (let k = 1; k < nb; k++) { const x = xa + (xb - xa) * k / nb, z = za + (zb - za) * k / nb; M('metal', x, z).add(bal, hd.mtx(x, 0.06, z, 0, ry, 0), IRON2); }
+    }
+    // pali dei lampioni: basamento in ghisa, fusto rastremato, collarino sotto il globo
+    const base = new THREE.CylinderGeometry(0.07, 0.09, 0.22, 10); base.translate(0, 0.11, 0);
+    const shaft = new THREE.CylinderGeometry(0.025, 0.04, 0.85, 8); shaft.translate(0, 0.22 + 0.425, 0);
+    const ring = new THREE.CylinderGeometry(0.06, 0.035, 0.06, 10); ring.translate(0, 1.07, 0);
+    for (const [x, z] of poles) for (const geo of [base, shaft, ring]) M('metal', x, z).add(geo, hd.mtx(x, 0, z), IRON);
+    hd.lungofiume = { segs: segs.length, poles: poles.length };
+  });
 });
