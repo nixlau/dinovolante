@@ -10,6 +10,11 @@ on:
   push:
     branches: [hd]
   workflow_dispatch:
+    inputs:
+      mac:
+        description: 'Costruisci anche la versione Mac (costa ~10x minuti Actions)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -48,10 +53,12 @@ jobs:
             | **Android** | [DinoVolante-${{ steps.v.outputs.tag }}.apk](https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}/DinoVolante-${{ steps.v.outputs.tag }}.apk) |
             | **Windows (da installare)** | [DinoVolante-HD-Setup-${{ steps.v.outputs.ver }}.exe](https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}/DinoVolante-HD-Setup-${{ steps.v.outputs.ver }}.exe) |
             | **Windows (senza installare)** | [DinoVolante-HD-Portable-${{ steps.v.outputs.ver }}.exe](https://github.com/${{ github.repository }}/releases/download/${{ steps.v.outputs.tag }}/DinoVolante-HD-Portable-${{ steps.v.outputs.ver }}.exe) |
+            ${{ inputs.mac && format('| **Mac (Intel e Apple Silicon)** | [DinoVolante-HD-{0}-universal.dmg](https://github.com/{1}/releases/download/{2}/DinoVolante-HD-{0}-universal.dmg) |', steps.v.outputs.ver, github.repository, steps.v.outputs.tag) || '' }}
 
             I file compaiono qui sotto in **Assets** pochi minuti dopo la pubblicazione (Windows e Android si costruiscono in parallelo).
 
             - Grafica: Impostazioni → Grafica (Ultra / Alta / Media), oppure F9. Contatore FPS: tasto P.
+            ${{ inputs.mac && '- Mac: al primo avvio tasto destro sull''app → *Apri* → *Apri* (l''app non è firmata da Apple).' || '' }}
             - Windows può mostrare "PC protetto da Windows": *Ulteriori informazioni* → *Esegui comunque*.
             - Si installa accanto al gioco normale: i salvataggi delle due app sono separati.
 
@@ -88,8 +95,47 @@ jobs:
           files: dist/*.exe
           fail_on_unmatched_files: true
 
-  # macOS sospeso finché la HD non è finita (costa 10x minuti Actions).
-  # Per riattivarlo: recuperare il job "macos" dalla history git.
+  # macOS solo a richiesta (costa ~10x minuti Actions): Actions → Build HD → Run workflow → spunta "mac"
+  macos:
+    needs: prepare
+    if: github.event_name == 'workflow_dispatch' && inputs.mac
+    runs-on: macos-15-intel
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unisci main e prepara la versione HD
+        run: |
+          git -c user.name="Dino Volante HD" -c user.email="hd@dinovolante.invalid" merge --no-edit origin/main
+          cp hd/build/icon.ico hd/build/icon.png hd/build/icon-1024.png build/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Pagine HD
+        run: python tools/make_app.py && python tools/make_hd.py --app
+      - name: App universale (Intel + Apple Silicon)
+        run: npx electron-builder --config hd/electron-builder.hd.js --mac dir --universal --publish never
+      - name: Firma ad-hoc
+        run: |
+          APP="dist/mac-universal/Dino Volante HD.app"
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+      - name: DMG + zip
+        run: npx electron-builder --config hd/electron-builder.hd.js --mac dmg zip --universal --prepackaged "dist/mac-universal/Dino Volante HD.app" --publish never
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          files: |
+            dist/*.dmg
+            dist/*.zip
+          fail_on_unmatched_files: true
 
   android:
     needs: prepare
