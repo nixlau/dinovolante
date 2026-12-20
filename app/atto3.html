@@ -326,6 +326,9 @@ fill(28,106,28,107,'R');fill(33,108,33,108,'R');
 // lungofiume sud percorribile, dal ponte più a ovest alla Casa del Vate: passeggiata sulla riva (riga 111 dopo il passaggio a livello, riga 112 fino al ponte x=17-18)
 fill(9,111,13,111,'W');fill(14,112,16,112,'W');
 STREETS.push(['LUNGOFIUME SUD',12,111.5,'h']);
+// in macchina servono due corsie: niente strozzature da una casella sulle due rive
+fill(9,105,13,105,'R');fill(19,106,19,106,'R');            // riva nord: tra il ponte ferroviario e il ponte x=17, e accanto al ponte x=17
+fill(7,112,8,112,'X');for(const c of CROSS)if(c[0]<=111&&c[1]>=111)c[1]=Math.max(c[1],112); // riva sud: il passaggio a livello largo due righe come gli altri
 // PORTO CANALE (banchine a piedi sulle due rive della foce, tra il ponte e il mare) e MARINA DI PESCARA (darsena sul lato sud, Bandiera Blu dal 1990)
 const PORTO_BANCHINE=[[41,112,46,112],[47,113,51,113],[55,114,60,114],[41,118,46,118],[47,119,51,119],[52,121,60,121]];
 const MARINA_PONTILI=[[53,118,53,120],[56,118,56,120],[59,118,59,120]];
@@ -1824,8 +1827,8 @@ const LUNGOFIUME_RIVE=new THREE.Group();LUNGOFIUME_RIVE.userData.lungofiume=1;
   const n=Math.max(1,Math.round(l/.5));for(let i=0;i<=n;i++)add(new THREE.BoxGeometry(.05,.5,.05),met,xa+(xb-xa)*i/n,.25,za+(zb-za)*i/n)};
  ringhiera(5,111.06,7,111.06);ringhiera(9,111.06,13.94,111.06);ringhiera(13.94,111.06,13.94,112.06);ringhiera(13.94,112.06,17,112.06);
  // riva nord, dal ponte più a ovest a Via Paolucci fino al Porto Canale (le banchine dei pescherecci restano libere)
- for(const[xa,za,xb,zb]of[[5,103.94,7,103.94],[9,104.94,14.06,104.94],[14.06,104.94,14.06,105.94],[14.06,105.94,17,105.94],[19,105.94,20.06,105.94],[20.06,105.94,20.06,107.94],[20.06,107.94,28.06,107.94],[28.06,107.94,28.06,108.94],[28.06,108.94,33.06,108.94],[33.06,108.94,33.06,110.94],[33.06,110.94,39,110.94]])ringhiera(xa,za,xb,zb);
- for(const[x,z]of[[5.6,111.25],[10.4,111.25],[12.9,111.25],[15.6,112.25],[6,103.72],[11,104.72],[15.6,105.72],[23.5,107.72],[30.5,108.72],[36,110.72]]){add(new THREE.BoxGeometry(.05,1.15,.05),met,x,.58,z);add(new THREE.SphereGeometry(.1,8,6),lampMat,x,1.17,z)}
+ for(const[xa,za,xb,zb]of[[5,103.94,7,103.94],[9,105.94,17,105.94],[19,106.94,20.06,106.94],[20.06,106.94,20.06,107.94],[20.06,107.94,28.06,107.94],[28.06,107.94,28.06,108.94],[28.06,108.94,33.06,108.94],[33.06,108.94,33.06,110.94],[33.06,110.94,39,110.94]])ringhiera(xa,za,xb,zb);
+ for(const[x,z]of[[5.6,111.25],[10.4,111.25],[12.9,111.25],[15.6,112.25],[6,103.72],[11,105.72],[15.6,105.72],[23.5,107.72],[30.5,108.72],[36,110.72]]){add(new THREE.BoxGeometry(.05,1.15,.05),met,x,.58,z);add(new THREE.SphereGeometry(.1,8,6),lampMat,x,1.17,z)}
  scene.add(LUNGOFIUME_RIVE)}
 let done1988=false;
 const CASE_PORTANUOVA=new THREE.Group(),PONTE_CICLO=new THREE.Group();CASE_PORTANUOVA.userData.portanuova=1;PONTE_CICLO.userData.ciclopedonale=1;
