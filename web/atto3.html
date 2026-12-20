@@ -1807,11 +1807,9 @@ const VIADOTTO_FS=new THREE.Group(),NUOVA_STAZIONE=new THREE.Group();VIADOTTO_FS
 window.__groundExtra=(g,TS)=>{if(!S||S.day<940)return;const x0=RAILX*TS,w=2*TS;
  for(let z=0;z<H;z++){const Z=z*TS;
   if(G[z][RAILX]==='P'&&G[z][RAILX+1]==='P'){g.fillStyle='#5d6066';g.fillRect(x0,Z,w,TS);g.fillStyle='#e9e6df';g.fillRect(x0+3,Z,w-6,2);g.fillRect(x0+TS-1,Z,2,TS)}
-  else if(G[z][RAILX]==='Q'&&G[z][RAILX+1]==='Q'){                       // il vecchio ponte della ferrovia: metà pedonale in assi, metà ciclabile rossa
-   g.fillStyle='#a8784a';g.fillRect(x0,Z,TS,TS);g.fillStyle='#8a5e36';for(let i=0;i<TS;i+=5)g.fillRect(x0,Z+i,TS,1);
-   g.fillStyle='#b0483a';g.fillRect(x0+TS,Z,TS,TS);g.fillStyle='#ffffff';g.fillRect(x0+TS-1,Z+(z%2?0:TS/2),2,TS/2);g.fillStyle='#d8d0c2';g.fillRect(x0,Z,3,TS);g.fillRect(x0+w-3,Z,3,TS);
-   if(z%3===0){const cx=x0+TS*1.5,cy=Z+TS*.55,r=TS*.15;g.strokeStyle='#ffffff';g.lineWidth=Math.max(1.5,TS/14);for(const dx of[-1,1]){g.beginPath();g.arc(cx+dx*TS*.2,cy,r,0,7);g.stroke()}
-    g.beginPath();g.moveTo(cx-TS*.2,cy);g.lineTo(cx-TS*.02,cy-TS*.2);g.lineTo(cx+TS*.2,cy);g.moveTo(cx-TS*.02,cy-TS*.2);g.lineTo(cx+TS*.12,cy-TS*.2);g.stroke()}}}};
+  else if(G[z][RAILX]==='Q'&&G[z][RAILX+1]==='Q'){                       // l'ex ponte ferroviario: piano grigio, ciclopedonale
+   g.fillStyle='#8c8984';g.fillRect(x0,Z,w,TS);g.fillStyle='#9a9792';for(let k=0;k<10;k++)g.fillRect(x0+((k*37+z*11)%(w-4)),Z+((k*23+z*7)%(TS-2)),3,2);g.fillStyle='#74716c';g.fillRect(x0,Z,w,1);
+   g.fillStyle='#4a4d52';g.fillRect(x0,Z,4,TS);g.fillRect(x0+w-4,Z,4,TS)}}};
 let done1988=false;
 const CASE_PORTANUOVA=new THREE.Group(),PONTE_CICLO=new THREE.Group();CASE_PORTANUOVA.userData.portanuova=1;PONTE_CICLO.userData.ciclopedonale=1;
 function costruisciPortanuova(nuove){if(!nuove.length)return;const BF=PAL.map(()=>({sp:[],sn:[],su:[],tp:[],tn:[],tu:[]}));
@@ -1822,14 +1820,24 @@ function costruisciPortanuova(nuove){if(!nuove.length)return;const BF=PAL.map(()
  BF.forEach((B,i)=>{if(!B.sp.length)return;const g=new THREE.BufferGeometry(),P=B.sp.concat(B.tp),N=B.sn.concat(B.tn),U=B.su.concat(B.tu);
   g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
   g.addGroup(0,B.sp.length/3,0);g.addGroup(B.sp.length/3,B.tp.length/3,1);const m=new THREE.Mesh(g,[SIDE[i],TOPM[i]]);m.userData.portanuova=1;CASE_PORTANUOVA.add(m)});scene.add(CASE_PORTANUOVA)}
-function costruisciPonteCiclo(z0,z1){if(z1<z0)return;z1+=1;const met=new THREE.MeshLambertMaterial({color:0x8fa0ad}),add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.userData.ciclopedonale=1;PONTE_CICLO.add(o);return o};
- for(const x of[RAILX+.04,RAILX+1.96]){for(const y of[.36,.64])add(new THREE.BoxGeometry(.06,.06,z1-z0),met,x,y,(z0+z1)/2);for(let z=z0;z<=z1+.01;z+=.7)add(new THREE.BoxGeometry(.06,.66,.06),met,x,.33,z);
-  for(const z of[z0+.35,z1-.35]){add(new THREE.BoxGeometry(.05,1.15,.05),met,x,.58,z);add(new THREE.SphereGeometry(.11,8,6),lampMat,x,1.17,z)}}
+function costruisciPonteCiclo(z0,z1){if(z1<z0)return;z1+=1;const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.userData.ciclopedonale=1;PONTE_CICLO.add(o);return o};
+ const ferro=new THREE.MeshLambertMaterial({color:0x33373b}),bianco=new THREE.MeshLambertMaterial({color:0xf2f2ee}),azzurro=new THREE.MeshLambertMaterial({color:0x5ab4e5}),tavole=new THREE.MeshLambertMaterial({color:0xb27a48});
+ const trave=(x,ya,za,yb,zb,s)=>{const dy=yb-ya,dz=zb-za,l=Math.hypot(dy,dz),o=add(new THREE.BoxGeometry(s,s,l),ferro,x,(ya+yb)/2,(za+zb)/2);o.rotation.x=-Math.atan2(dy,dz);return o};
+ const Ht=1.75,P=.7,n=Math.max(3,Math.round((z1-z0)/P)),p=(z1-z0)/n,xs=[RAILX+.07,RAILX+1.93];
+ for(const x of xs){trave(x,.06,z0,.06,z1,.13);trave(x,Ht,z0+p,Ht,z1-p,.15);trave(x,.06,z0,Ht,z0+p,.15);trave(x,.06,z1,Ht,z1-p,.15);   // correnti e montanti di testata inclinati
+  for(let k=1;k<n;k++){const zk=z0+k*p;trave(x,.06,zk,Ht,zk,.08);if(k<n/2)trave(x,Ht,zk,.06,zk+p,.07);else if(k>n/2)trave(x,Ht,zk,.06,zk-p,.07)}
+  if(n%2===0){const zc=z0+n/2*p;trave(x,Ht,zc-p,.06,zc,.07);trave(x,Ht,zc+p,.06,zc,.07)}}
+ for(let k=1;k<n;k++){const zk=z0+k*p;add(new THREE.BoxGeometry(1.86,.08,.08),ferro,RAILX+1,Ht,zk);                          // traversi e controventi in alto
+  if(k<n-1){const o=add(new THREE.BoxGeometry(.05,.05,Math.hypot(1.86,p)),ferro,RAILX+1,Ht+.02,zk+p/2);o.rotation.y=Math.atan2(1.86,p);const o2=o.clone();o2.rotation.y=-o.rotation.y;o2.userData.ciclopedonale=1;PONTE_CICLO.add(o2)}}
+ for(const zk of[z0+p,z1-p])add(new THREE.BoxGeometry(1.86,.34,.1),ferro,RAILX+1,Ht-.2,zk);                                    // i portali alle due teste
+ for(const x of[RAILX+.24,RAILX+1.76]){add(new THREE.BoxGeometry(.05,.05,z1-z0+1.2),azzurro,x,.58,(z0+z1)/2);add(new THREE.BoxGeometry(.03,.26,z1-z0+1.2),tavole,x,.32,(z0+z1)/2);
+  for(let z=z0-.6;z<=z1+.61;z+=.42)add(new THREE.BoxGeometry(.07,.58,.07),bianco,x,.29,z)}
+ for(const[x,z]of[[RAILX-.35,z0-.4],[RAILX+2.35,z1+.4]]){add(new THREE.BoxGeometry(.06,2.1,.06),ferro,x,1.05,z);add(new THREE.SphereGeometry(.12,8,6),lampMat,x,2.12,z)}
  const pelle=new THREE.MeshLambertMaterial({color:0xf0c9a0}),nero=new THREE.MeshLambertMaterial({color:0x222222});
  const bici=c=>{const b=new THREE.Group(),cm=new THREE.MeshLambertMaterial({color:c});for(const dz of[-.21,.21]){const w=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,6,14),nero);w.rotation.y=Math.PI/2;w.position.set(0,.13,dz);b.add(w)}
   const f=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,.42),cm);f.position.y=.26;b.add(f);const corpo=new THREE.Mesh(new THREE.BoxGeometry(.17,.3,.15),cm);corpo.position.set(0,.47,-.02);b.add(corpo);const t=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),pelle);t.position.set(0,.69,.02);b.add(t);return b};
  const passante=c=>{const b=new THREE.Group(),cm=new THREE.MeshLambertMaterial({color:c});const corpo=new THREE.Mesh(new THREE.BoxGeometry(.2,.42,.14),cm);corpo.position.y=.42;b.add(corpo);const gb=new THREE.Mesh(new THREE.BoxGeometry(.16,.22,.1),nero);gb.position.y=.11;b.add(gb);const t=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),pelle);t.position.y=.72;b.add(t);return b};
- const gente=[[bici(0xe03c3c),RAILX+1.5,1,1.7,0],[bici(0x2b6cff),RAILX+1.5,-1,1.5,.45],[passante(0x6a8a3a),RAILX+.5,1,.55,.2],[passante(0xd9a03a),RAILX+.5,-1,.5,.7]];
+ const gente=[[bici(0xe03c3c),RAILX+1.35,1,1.7,0],[bici(0x2b6cff),RAILX+1.35,-1,1.5,.45],[passante(0x6a8a3a),RAILX+.65,1,.55,.2],[passante(0xd9a03a),RAILX+.65,-1,.5,.7]];
  const L=z1-z0+1.4;for(const[o,x,dir]of gente){o.position.x=x;o.rotation.y=dir>0?0:Math.PI;o.traverse(c=>c.userData.ciclopedonale=1);PONTE_CICLO.add(o)}scene.add(PONTE_CICLO);
  const muovi=()=>{const t=performance.now()/1000;for(const[o,,dir,v,ph]of gente){const k=(t*v/L+ph)%1;o.position.z=dir>0?z0-.7+k*L:z1+.7-k*L;o.position.y=0}requestAnimationFrame(muovi)};requestAnimationFrame(muovi)}
 function aggiorna1988(){if(done1988||!S||S.day<940)return;done1988=true;const cambiate=[],nuove=[];
@@ -1854,7 +1862,7 @@ function aggiorna1988(){if(done1988||!S||S.day<940)return;done1988=true;const ca
  costruisciPortanuova(nuove);costruisciPonteCiclo(pz0,pz1);
  VIADOTTO_FS.visible=NUOVA_STAZIONE.visible=true;train.visible=true;train.position.x=-1.5;train.position.y=2.6;
  const q=POI.stazione;q.x=3;q.z=FS_Z;q.n='PESCARA CENTRALE (NUOVA)';if(markers.stazione)markers.stazione.position.set(q.x+.5,1.3,q.z+.5);MAPN.stazione='Pescara Centrale';
- if(!STREETS.some(s=>s[0]==='AREA DI RISULTA'))STREETS.push(['AREA DI RISULTA',RAILX+1,FS_Z-7,'v']);if(pz1>=pz0&&!STREETS.some(s=>s[0]==='PONTE CICLOPEDONALE'))STREETS.push(['PONTE CICLOPEDONALE',RAILX+1,(pz0+pz1+1)/2,'v']);
+ if(!STREETS.some(s=>s[0]==='AREA DI RISULTA'))STREETS.push(['AREA DI RISULTA',RAILX+1,FS_Z-7,'v']);if(pz1>=pz0&&!STREETS.some(s=>s[0]==='EX PONTE FERROVIARIO'))STREETS.push(['EX PONTE FERROVIARIO',RAILX+1,(pz0+pz1+1)/2,'v']);
  const m=ground.material.map;if(m){m.image=paintGround();m.needsUpdate=true}
  window.__senzaBinari=true;mapBase=null;
  try{const tt=window.__hd&&window.__hd.HDX&&window.__hd.HDX.world&&window.__hd.HDX.world.tType;if(tt&&tt.image&&tt.image.data){const DET={R:0,X:0,W:1,K:1,P:2,B:3,G:4,F:4,O:4,T:5,Q:6,V:7,S:7},d=tt.image.data;for(const[x,z,t]of cambiate){const i=(z*W+x)*4;d[i]=DET[t]*32;d[i+1]=0;d[i+2]=0}tt.needsUpdate=true}}catch(e){}
