@@ -110,8 +110,9 @@ HDX.safe('natura', () => {
   const palmKill = [];
   scene.traverse(o => { if (o.isMesh && !o.userData.hd && (o.material === palmLeaf || (o.material === trunk && o.geometry.parameters && o.geometry.parameters.height === 2))) palmKill.push(o); });
   for (const o of palmKill) o.parent.remove(o);
-  for (const [x, z] of PALMS) {
-    const r = hd.rng(x * 131 + z * 7), grp = new THREE.Group(), hgt = 2.3 + r() * 0.5, bend = (r() - 0.5) * 0.5;
+  // una palma in (px, pz), con la base a quota y0 (riusata anche dalla villa)
+  hd.palm = (px, pz, seed, y0, hmul) => {
+    const r = hd.rng(seed), grp = new THREE.Group(), hgt = (2.3 + r() * 0.5) * (hmul || 1), bend = (r() - 0.5) * 0.5;
     const tg = new THREE.CylinderGeometry(0.06, 0.1, hgt, 10, 16, true), p = tg.attributes.position, cols = [];
     for (let i = 0; i < p.count; i++) { const y = p.getY(i) + hgt / 2, t = y / hgt; p.setX(i, p.getX(i) + bend * t * t); p.setY(i, y); const ring = (Math.floor(y * 14) % 2) ? 0.82 : 1; cols.push(ring, ring, ring); }
     tg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); tg.computeVertexNormals();
@@ -119,6 +120,7 @@ HDX.safe('natura', () => {
     const nf = 13, top = new THREE.Group(); top.position.set(bend, hgt, 0); grp.add(top);
     for (let i = 0; i < nf; i++) { const f = new THREE.Mesh(frondGeo, frondMat); f.rotation.set(-0.15 + r() * 0.3, i / nf * 6.28 + r() * 0.3, 0, 'YXZ'); f.scale.setScalar(0.9 + r() * 0.35); f.castShadow = true; top.add(f); }
     const nut = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshStandardMaterial({ color: hd.col('#6b5a2a'), roughness: 0.8 })); nut.position.y = -0.05; top.add(nut);
-    grp.position.set(x + 0.5, 0, z + 0.5); grp.userData.hd = 1; scene.add(grp);
-  }
+    grp.position.set(px, y0 || 0, pz); grp.userData.hd = 1; scene.add(grp); return grp;
+  };
+  for (const [x, z] of PALMS) hd.palm(x + 0.5, z + 0.5, x * 131 + z * 7, 0);
 });
