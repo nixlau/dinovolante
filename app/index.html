@@ -480,7 +480,7 @@ train.position.set(RAILX+1,0,-40);scene.add(train);
 const TRAIN_LEN=15;let trainZ=-40;
 const barMat=(()=>{const c=mkCanvas(8,64),g=c.getContext('2d');for(let i=0;i<8;i++){g.fillStyle=i%2?'#fff':'#d62d2d';g.fillRect(0,i*8,8,8)}return new THREE.MeshLambertMaterial({map:tex(c)})})();
 const bars=[];for(const[a,b]of CROSS)for(const x of[RAILX-0.45,RAILX+2.45]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,2),barMat);m.position.set(x,0.7,(a+b+1)/2);scene.add(m);bars.push(m)}
-const crossClosed=z=>{for(const[a,b]of CROSS)if(z>=a&&z<=b)return Math.abs(trainZ-TRAIN_LEN/2-(a+b+1)/2)<TRAIN_LEN/2+7;return false};
+const crossClosed=z=>{if(window.__senzaBinari)return false;for(const[a,b]of CROSS)if(z>=a&&z<=b)return Math.abs(trainZ-TRAIN_LEN/2-(a+b+1)/2)<TRAIN_LEN/2+7;return false};
 
 /* marcatori */
 const markerMat=new THREE.MeshBasicMaterial({color:0xffb347}),goalMat=new THREE.MeshBasicMaterial({color:0x1fc7bf});

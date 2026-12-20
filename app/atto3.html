@@ -528,7 +528,7 @@ train.position.set(RAILX+1,0,-40);scene.add(train);
 const TRAIN_LEN=15;let trainZ=-40;
 const barMat=(()=>{const c=mkCanvas(8,64),g=c.getContext('2d');for(let i=0;i<8;i++){g.fillStyle=i%2?'#fff':'#d62d2d';g.fillRect(0,i*8,8,8)}return new THREE.MeshLambertMaterial({map:tex(c)})})();
 const bars=[];for(const[a,b]of CROSS)for(const x of[RAILX-0.45,RAILX+2.45]){const m=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,2),barMat);m.position.set(x,0.7,(a+b+1)/2);scene.add(m);bars.push(m)}
-const crossClosed=z=>{if(S&&S.day>=940)return false;for(const[a,b]of CROSS)if(z>=a&&z<=b)return Math.abs(trainZ-TRAIN_LEN/2-(a+b+1)/2)<TRAIN_LEN/2+7;return false};
+const crossClosed=z=>{if(S&&S.day>=940)return false;if(window.__senzaBinari)return false;for(const[a,b]of CROSS)if(z>=a&&z<=b)return Math.abs(trainZ-TRAIN_LEN/2-(a+b+1)/2)<TRAIN_LEN/2+7;return false};
 
 /* marcatori */
 const markerMat=new THREE.MeshBasicMaterial({color:0xffb347}),goalMat=new THREE.MeshBasicMaterial({color:0x1fc7bf});
@@ -1809,11 +1809,43 @@ const VIADOTTO_FS=new THREE.Group(),NUOVA_STAZIONE=new THREE.Group();VIADOTTO_FS
  VIADOTTO_FS.traverse(o=>{o.userData.fs=1});NUOVA_STAZIONE.traverse(o=>{o.userData.fs=1});scene.add(VIADOTTO_FS,NUOVA_STAZIONE)}
 // strisce bianche dei parcheggi lungo la vecchia fascia dei binari (dentro paintGround, solo dal 1988)
 window.__groundExtra=(g,TS)=>{if(!S||S.day<940)return;const x0=RAILX*TS,w=2*TS;
- for(let z=0;z<H;z++){if(G[z][RAILX]!=='P'||G[z][RAILX+1]!=='P')continue;const Z=z*TS;g.fillStyle='#5d6066';g.fillRect(x0,Z,w,TS);g.fillStyle='#e9e6df';g.fillRect(x0+3,Z,w-6,2);g.fillRect(x0+TS-1,Z,2,TS)}};
+ for(let z=0;z<H;z++){const Z=z*TS;
+  if(G[z][RAILX]==='P'&&G[z][RAILX+1]==='P'){g.fillStyle='#5d6066';g.fillRect(x0,Z,w,TS);g.fillStyle='#e9e6df';g.fillRect(x0+3,Z,w-6,2);g.fillRect(x0+TS-1,Z,2,TS)}
+  else if(G[z][RAILX]==='Q'&&G[z][RAILX+1]==='Q'){                       // il vecchio ponte della ferrovia: metà pedonale in assi, metà ciclabile rossa
+   g.fillStyle='#a8784a';g.fillRect(x0,Z,TS,TS);g.fillStyle='#8a5e36';for(let i=0;i<TS;i+=5)g.fillRect(x0,Z+i,TS,1);
+   g.fillStyle='#b0483a';g.fillRect(x0+TS,Z,TS,TS);g.fillStyle='#ffffff';g.fillRect(x0+TS-1,Z+(z%2?0:TS/2),2,TS/2);g.fillStyle='#d8d0c2';g.fillRect(x0,Z,3,TS);g.fillRect(x0+w-3,Z,3,TS);
+   if(z%3===0){const cx=x0+TS*1.5,cy=Z+TS*.55,r=TS*.15;g.strokeStyle='#ffffff';g.lineWidth=Math.max(1.5,TS/14);for(const dx of[-1,1]){g.beginPath();g.arc(cx+dx*TS*.2,cy,r,0,7);g.stroke()}
+    g.beginPath();g.moveTo(cx-TS*.2,cy);g.lineTo(cx-TS*.02,cy-TS*.2);g.lineTo(cx+TS*.2,cy);g.moveTo(cx-TS*.02,cy-TS*.2);g.lineTo(cx+TS*.12,cy-TS*.2);g.stroke()}}}};
 let done1988=false;
-function aggiorna1988(){if(done1988||!S||S.day<940)return;done1988=true;const cambiate=[];
- for(let z=0;z<H;z++){const fiume=T(RAILX-1,z)==='V'||T(RAILX+2,z)==='V';for(let x=0;x<W;x++){const t=G[z][x];
-  if(t==='T'){const n=fiume?'W':'P';G[z][x]=n;cambiate.push([x,z,n])}else if(t==='X'){G[z][x]='R';cambiate.push([x,z,'R'])}}} // sul fiume il vecchio ponte dei binari diventa una passerella
+const CASE_PORTANUOVA=new THREE.Group(),PONTE_CICLO=new THREE.Group();CASE_PORTANUOVA.userData.portanuova=1;PONTE_CICLO.userData.ciclopedonale=1;
+function costruisciPortanuova(nuove){if(!nuove.length)return;const BF=PAL.map(()=>({sp:[],sn:[],su:[],tp:[],tn:[],tu:[]}));
+ for(const b of nuove){BUILD.push(b);const B=BF[b.col],w=b.x1-b.x0+1,d=b.z1-b.z0+1,h=b.fl*FL,x0=b.x0+.02,x1=b.x1+.98,z0=b.z0+.02,z1=b.z1+.98,fl=b.fl;
+  quad(B.tp,B.tn,B.tu,[x0,h,z1],[x1,h,z1],[x1,h,z0],[x0,h,z0],[0,1,0],w/2,d/2);
+  quad(B.sp,B.sn,B.su,[x0,0,z1],[x1,0,z1],[x1,h,z1],[x0,h,z1],[0,0,1],w,fl);quad(B.sp,B.sn,B.su,[x1,0,z0],[x0,0,z0],[x0,h,z0],[x1,h,z0],[0,0,-1],w,fl);
+  quad(B.sp,B.sn,B.su,[x1,0,z1],[x1,0,z0],[x1,h,z0],[x1,h,z1],[1,0,0],d,fl);quad(B.sp,B.sn,B.su,[x0,0,z0],[x0,0,z1],[x0,h,z1],[x0,h,z0],[-1,0,0],d,fl)}
+ BF.forEach((B,i)=>{if(!B.sp.length)return;const g=new THREE.BufferGeometry(),P=B.sp.concat(B.tp),N=B.sn.concat(B.tn),U=B.su.concat(B.tu);
+  g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));
+  g.addGroup(0,B.sp.length/3,0);g.addGroup(B.sp.length/3,B.tp.length/3,1);const m=new THREE.Mesh(g,[SIDE[i],TOPM[i]]);m.userData.portanuova=1;CASE_PORTANUOVA.add(m)});scene.add(CASE_PORTANUOVA)}
+function costruisciPonteCiclo(z0,z1){if(z1<z0)return;z1+=1;const met=new THREE.MeshLambertMaterial({color:0x8fa0ad}),add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.userData.ciclopedonale=1;PONTE_CICLO.add(o);return o};
+ for(const x of[RAILX+.04,RAILX+1.96]){for(const y of[.36,.64])add(new THREE.BoxGeometry(.06,.06,z1-z0),met,x,y,(z0+z1)/2);for(let z=z0;z<=z1+.01;z+=.7)add(new THREE.BoxGeometry(.06,.66,.06),met,x,.33,z);
+  for(const z of[z0+.35,z1-.35]){add(new THREE.BoxGeometry(.05,1.15,.05),met,x,.58,z);add(new THREE.SphereGeometry(.11,8,6),lampMat,x,1.17,z)}}
+ const pelle=new THREE.MeshLambertMaterial({color:0xf0c9a0}),nero=new THREE.MeshLambertMaterial({color:0x222222});
+ const bici=c=>{const b=new THREE.Group(),cm=new THREE.MeshLambertMaterial({color:c});for(const dz of[-.21,.21]){const w=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,6,14),nero);w.rotation.y=Math.PI/2;w.position.set(0,.13,dz);b.add(w)}
+  const f=new THREE.Mesh(new THREE.BoxGeometry(.04,.04,.42),cm);f.position.y=.26;b.add(f);const corpo=new THREE.Mesh(new THREE.BoxGeometry(.17,.3,.15),cm);corpo.position.set(0,.47,-.02);b.add(corpo);const t=new THREE.Mesh(new THREE.SphereGeometry(.075,8,6),pelle);t.position.set(0,.69,.02);b.add(t);return b};
+ const passante=c=>{const b=new THREE.Group(),cm=new THREE.MeshLambertMaterial({color:c});const corpo=new THREE.Mesh(new THREE.BoxGeometry(.2,.42,.14),cm);corpo.position.y=.42;b.add(corpo);const gb=new THREE.Mesh(new THREE.BoxGeometry(.16,.22,.1),nero);gb.position.y=.11;b.add(gb);const t=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6),pelle);t.position.y=.72;b.add(t);return b};
+ const gente=[[bici(0xe03c3c),RAILX+1.5,1,1.7,0],[bici(0x2b6cff),RAILX+1.5,-1,1.5,.45],[passante(0x6a8a3a),RAILX+.5,1,.55,.2],[passante(0xd9a03a),RAILX+.5,-1,.5,.7]];
+ const L=z1-z0+1.4;for(const[o,x,dir]of gente){o.position.x=x;o.rotation.y=dir>0?0:Math.PI;o.traverse(c=>c.userData.ciclopedonale=1);PONTE_CICLO.add(o)}scene.add(PONTE_CICLO);
+ const muovi=()=>{const t=performance.now()/1000;for(const[o,,dir,v,ph]of gente){const k=(t*v/L+ph)%1;o.position.z=dir>0?z0-.7+k*L:z1+.7-k*L;o.position.y=0}requestAnimationFrame(muovi)};requestAnimationFrame(muovi)}
+function aggiorna1988(){if(done1988||!S||S.day<940)return;done1988=true;const cambiate=[],nuove=[];
+ // i vecchi binari: a nord l'area di risulta, sul fiume il ponte diventa ciclopedonale, a Portanuova case, marciapiedi e strade
+ const sulFiume=z=>T(RAILX-1,z)==='V'||T(RAILX+2,z)==='V';let pz0=H,pz1=-1;for(let z=0;z<H;z++)if(G[z][RAILX]==='T'&&sulFiume(z)){pz0=Math.min(pz0,z);pz1=Math.max(pz1,z)}
+ const metti=(x,z,n)=>{G[z][x]=n;cambiate.push([x,z,n])};
+ for(let z=0;z<H;z++)for(let x=0;x<W;x++){const t=G[z][x];if(t==='X'){metti(x,z,'R');continue}if(t!=='T')continue;
+  if(z>=pz0&&z<=pz1){metti(x,z,'Q');continue}if(z<pz0){metti(x,z,'P');continue}
+  const l=T(RAILX-1,z),r=T(RAILX+2,z);metti(x,z,/[RX]/.test(l+r)?'R':l==='W'&&r==='W'?'W':'K')}
+ {const hh=a=>{let h=Math.imul(a+977,2654435761)>>>0;h^=h>>>13;h=Math.imul(h,1540483477)>>>0;return(h^(h>>>15))>>>0};
+  for(let z=pz1+1;z<H;){if(G[z][RAILX]!=='K'||G[z][RAILX+1]!=='K'){z++;continue}let e=z;while(e+1<H&&G[e+1][RAILX]==='K'&&G[e+1][RAILX+1]==='K')e++;
+   for(let a=z;a<=e;){let b=Math.min(e,a+1+hh(a)%3);if(e-b===1)b=e;nuove.push({x0:RAILX,z0:a,x1:RAILX+1,z1:b,fl:2+hh(a*7)%4,col:hh(a*13)%PAL.length,portanuova:1});a=b+1}z=e+1}}
  // slargo davanti a Pescara Centrale: via i palazzi comuni tra la strada x=3-4 e il viadotto (lotti dentro z=35-41)
  const demoliti=[];{let lots=BUILD.filter(b=>!b.label&&!b.gone&&b.x0<=2&&b.z0>=35&&b.z1<=41);if(!lots.length)lots=BUILD.filter(b=>!b.label&&!b.gone&&b.x0<=2&&b.z1>=35&&b.z0<=41);
   for(const b of lots){b.gone=1;demoliti.push([b.x0,b.z0,b.x1,b.z1])}
@@ -1823,13 +1855,14 @@ function aggiorna1988(){if(done1988||!S||S.day<940)return;done1988=true;const ca
     for(let i=0;i<v.length;i+=3){const x=v[i],z=v[i+2];for(const[bx0,bz0,bx1,bz1]of demoliti)if(x>=bx0-.01&&x<=bx1+1.01&&z>=bz0-.01&&z<=bz1+1.01){v[i]=bx0;v[i+1]=-2;v[i+2]=bz0;ch=true;break}}
     if(ch){a.needsUpdate=true;o.geometry.computeBoundingSphere()}})}}
  for(const b of bars)b.visible=false;
+ costruisciPortanuova(nuove);costruisciPonteCiclo(pz0,pz1);
  VIADOTTO_FS.visible=NUOVA_STAZIONE.visible=true;train.visible=true;train.position.x=-1.5;train.position.y=2.6;
  const q=POI.stazione;q.x=3;q.z=FS_Z;q.n='PESCARA CENTRALE (NUOVA)';if(markers.stazione)markers.stazione.position.set(q.x+.5,1.3,q.z+.5);MAPN.stazione='Pescara Centrale';
- if(!STREETS.some(s=>s[0]==='AREA DI RISULTA'))STREETS.push(['AREA DI RISULTA',RAILX+1,FS_Z-7,'v']);
+ if(!STREETS.some(s=>s[0]==='AREA DI RISULTA'))STREETS.push(['AREA DI RISULTA',RAILX+1,FS_Z-7,'v']);if(pz1>=pz0&&!STREETS.some(s=>s[0]==='PONTE CICLOPEDONALE'))STREETS.push(['PONTE CICLOPEDONALE',RAILX+1,(pz0+pz1+1)/2,'v']);
  const m=ground.material.map;if(m){m.image=paintGround();m.needsUpdate=true}
  window.__senzaBinari=true;mapBase=null;
- try{const tt=window.__hd&&window.__hd.HDX&&window.__hd.HDX.world&&window.__hd.HDX.world.tType;if(tt&&tt.image&&tt.image.data){const DET={R:0,X:0,W:1,P:2},d=tt.image.data;for(const[x,z,t]of cambiate){const i=(z*W+x)*4;d[i]=DET[t]*32;d[i+1]=0;d[i+2]=0}tt.needsUpdate=true}}catch(e){}
- try{window.dispatchEvent(new CustomEvent('dv-1988',{detail:{cambiate,demoliti}}))}catch(e){}}
+ try{const tt=window.__hd&&window.__hd.HDX&&window.__hd.HDX.world&&window.__hd.HDX.world.tType;if(tt&&tt.image&&tt.image.data){const DET={R:0,X:0,W:1,K:1,P:2,B:3,G:4,F:4,O:4,T:5,Q:6,V:7,S:7},d=tt.image.data;for(const[x,z,t]of cambiate){const i=(z*W+x)*4;d[i]=DET[t]*32;d[i+1]=0;d[i+2]=0}tt.needsUpdate=true}}catch(e){}
+ try{window.dispatchEvent(new CustomEvent('dv-1988',{detail:{cambiate,demoliti,nuove,ponte:pz1>=pz0?{x0:RAILX,x1:RAILX+1,z0:pz0,z1:pz1}:null}}))}catch(e){}}
 // soglie di ricchezza degli anni '80 (quelle del 1961 scattavano tutte al primo secondo con 80 milioni in tasca)
 const RICH85=[[200000000,3,'200 milioni in tasca'],[500000000,5,'Mezzo miliardo: il re della riviera'],[1000000000,10,'Un miliardo! Il re di Pescara']];
 let annoMappa=0;
