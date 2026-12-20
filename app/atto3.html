@@ -1818,15 +1818,15 @@ window.__groundExtra=(g,TS)=>{if(!S||S.day<940)return;const x0=RAILX*TS,w=2*TS;
    g.fillStyle='#8c8984';g.fillRect(x0,Z,w,TS);g.fillStyle='#9a9792';for(let k=0;k<10;k++)g.fillRect(x0+((k*37+z*11)%(w-4)),Z+((k*23+z*7)%(TS-2)),3,2);g.fillStyle='#74716c';g.fillRect(x0,Z,w,1);
    g.fillStyle='#4a4d52';g.fillRect(x0,Z,4,TS);g.fillRect(x0+w-4,Z,4,TS)}}};
 // LUNGOFIUME SUD e NORD: ringhiere sul fiume e lampioni, dal ponte più a ovest alla Casa del Vate (sud) e a Via Paolucci (nord)
-const LUNGOFIUME_SUD=new THREE.Group();LUNGOFIUME_SUD.userData.lungofiume=1;
-{const met=new THREE.MeshLambertMaterial({color:0x6f7a82}),add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.userData.lungofiume=1;LUNGOFIUME_SUD.add(o);return o};
+const LUNGOFIUME_RIVE=new THREE.Group();LUNGOFIUME_RIVE.userData.lungofiume=1;
+{const met=new THREE.MeshLambertMaterial({color:0x6f7a82}),add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.userData.lungofiume=1;LUNGOFIUME_RIVE.add(o);return o};
  const ringhiera=(xa,za,xb,zb)=>{const l=Math.hypot(xb-xa,zb-za),cx=(xa+xb)/2,cz=(za+zb)/2,ry=Math.atan2(xb-xa,zb-za);for(const[y,s]of[[.5,.05],[.28,.04]]){const o=add(new THREE.BoxGeometry(s,s,l),met,cx,y,cz);o.rotation.y=ry}
   const n=Math.max(1,Math.round(l/.5));for(let i=0;i<=n;i++)add(new THREE.BoxGeometry(.05,.5,.05),met,xa+(xb-xa)*i/n,.25,za+(zb-za)*i/n)};
  ringhiera(5,111.06,7,111.06);ringhiera(9,111.06,13.94,111.06);ringhiera(13.94,111.06,13.94,112.06);ringhiera(13.94,112.06,17,112.06);
  // riva nord, dal ponte più a ovest a Via Paolucci fino al Porto Canale (le banchine dei pescherecci restano libere)
  for(const[xa,za,xb,zb]of[[5,103.94,7,103.94],[9,104.94,14.06,104.94],[14.06,104.94,14.06,105.94],[14.06,105.94,17,105.94],[19,105.94,20.06,105.94],[20.06,105.94,20.06,107.94],[20.06,107.94,28.06,107.94],[28.06,107.94,28.06,108.94],[28.06,108.94,33.06,108.94],[33.06,108.94,33.06,110.94],[33.06,110.94,39,110.94]])ringhiera(xa,za,xb,zb);
  for(const[x,z]of[[5.6,111.25],[10.4,111.25],[12.9,111.25],[15.6,112.25],[6,103.72],[11,104.72],[15.6,105.72],[23.5,107.72],[30.5,108.72],[36,110.72]]){add(new THREE.BoxGeometry(.05,1.15,.05),met,x,.58,z);add(new THREE.SphereGeometry(.1,8,6),lampMat,x,1.17,z)}
- scene.add(LUNGOFIUME_SUD)}
+ scene.add(LUNGOFIUME_RIVE)}
 let done1988=false;
 const CASE_PORTANUOVA=new THREE.Group(),PONTE_CICLO=new THREE.Group();CASE_PORTANUOVA.userData.portanuova=1;PONTE_CICLO.userData.ciclopedonale=1;
 function costruisciPortanuova(nuove){if(!nuove.length)return;const BF=PAL.map(()=>({sp:[],sn:[],su:[],tp:[],tn:[],tu:[]}));
