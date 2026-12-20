@@ -832,8 +832,8 @@ function setteMezzo(){return new Promise(async res=>{const el=$('#scopa');el.cla
  el.hidden=true;el.classList.remove('sm');$('#sBtns').innerHTML='';res(net)})}
 
 /* ================= MONDO ================= */
-const walkable=(x,z)=>{const t=T(x,z);if(TREES.has(z*W+x))return false;if(t==='X')return!crossClosed(z);return'RPWBGQF'.includes(t)};
-const drivable=(x,z)=>{if(closedRoad(x,z))return false;const t=T(x,z);if(t==='X')return!crossClosed(z);return'RPW'.includes(t)};
+const walkable=(x,z)=>{if(window.__blocca&&window.__blocca(x,z))return false;const t=T(x,z);if(TREES.has(z*W+x))return false;if(t==='X')return!crossClosed(z);return'RPWBGQF'.includes(t)};
+const drivable=(x,z)=>{if(closedRoad(x,z))return false;if(window.__blocca&&window.__blocca(x,z))return false;const t=T(x,z);if(t==='X')return!crossClosed(z);return'RPW'.includes(t)};
 const DV={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},DA={U:0,R:-Math.PI/2,D:Math.PI,L:Math.PI/2};
 function facing(){const[dx,dz]=DV[S.p.dir];return[S.p.x+dx,S.p.z+dz]}
 const fascia=m=>{const h=Math.floor(m/60)%24;return h>=6&&h<12?'Mattina':h>=12&&h<18?'Pomeriggio':h>=18&&h<22?'Sera':'Notte'};
@@ -1660,7 +1660,7 @@ async function startStory2(id){
   SM={id,phase:0,left:200,tg:POI.bahnhof,txt:'Ritira il COFFER-CAMPIONARIO al deposito della HAUPTBAHNHOF'};return}
  if(id==='garten'){await say(['{Hallo}, Dino! Ich bin\'s, Greta!','Oggi c\'è sole, {schön}! Ci vediamo al CHINESISCHER TURM, nel giardino inglese? Ti insegno a girare per Monaco. A piedi, ja?'],'TELEFONO');
   SM={id,phase:0,tg:POI.turm,txt:'Raggiungi GRETA al CHINESISCHER TURM, nell\'Englischer Garten'};return}
- if(id==='wiesn'){S.day=Math.max(S.day,80);S.min=11*60;await say(['Qualche settimana dopo... è settembre. È l\'OKTOBERFEST.','Dino, ascolta: alla Wiesn, nel tendone della Hacker, c\'è HERR BONETTI. Italiano, tessuti, ricco sfondato.','Non riceve nessuno. Ma i camerieri li guarda tutti. Ho un amico che ti fa lavorare come Kellner per un giorno...'],'SALVATORE');
+ if(id==='wiesn'){S.day=Math.max(S.day,138);S.min=11*60;await say(['Qualche settimana dopo... è settembre. È l\'OKTOBERFEST.','Dino, ascolta: alla Wiesn, nel tendone della Hacker, c\'è HERR BONETTI. Italiano, tessuti, ricco sfondato.','Non riceve nessuno. Ma i camerieri li guarda tutti. Ho un amico che ti fa lavorare come Kellner per un giorno...'],'SALVATORE');
   SM={id,phase:0,tg:POI.wiesn,txt:'Vai alla THERESIENWIESE e lavora come cameriere per arrivare a HERR BONETTI'};return}
  if(id==='brenner'){await say(['Signor Volante. Lei mi è simpatico. Voglio trenta maglioni di Pescara, di quelli buoni, entro dieci giorni.','Però al BRENNERO i doganieri sono cani da guardia. Lei il tedesco della dogana lo sa? No? Impari.'],'HERR BONETTI');
   SM={id,phase:0,tg:POI.italia,txt:'Prima del viaggio: al BAR ITALIA SALVATORE ti insegna le parole della dogana'};return}
@@ -1709,7 +1709,57 @@ async function chapterEnd(){if(S.ch2Done)return;S.ch2Done=true;big('ATTO 2');jin
 function eventTick(){}
 function giornoSpeciale(){if(S.giornoVisto===S.day)return;S.giornoVisto=S.day;const d=new Date(1964,4,4+S.day);if(d.getDay()===0)toastMsg('Sonntag: i negozi sono chiusi, ma i Biergarten sono pieni')}
 function radioList(){return RADIO.slice()}
-function fameTick(){}
+/* ===== VIKTUALIENMARKT: i banchi del mercato (sempre) e il palco dell'asta (durante la missione) · THERESIENWIESE: i tendoni dell'Oktoberfest (19 settembre - 4 ottobre 1964 e durante la missione) ===== */
+const BANCHI=new THREE.Group(),PALCO_ASTA=new THREE.Group(),WIESN=new THREE.Group();BANCHI.userData.mercato=1;PALCO_ASTA.userData.asta=1;WIESN.userData.oktoberfest=1;
+const BLOCCO_M=new Set(),BLOCCO_A=new Set(),BLOCCO_W=new Set();
+const oktoberfest=()=>!!(S&&((SM&&SM.id==='wiesn')||(S.day>=138&&S.day<=153)));
+window.__blocca=(x,z)=>{const k=z*W+x;return BLOCCO_M.has(k)||(PALCO_ASTA.visible&&BLOCCO_A.has(k))||(WIESN.visible&&BLOCCO_W.has(k))};
+{const M=c=>new THREE.MeshLambertMaterial({color:c}),luce=c=>{const m=new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:0});facMats.push(m);return m};
+ const tela=(c1,c2,n,w,h,scritta)=>{const c=mkCanvas(w||64,h||64),g=c.getContext('2d'),W2=c.width,H2=c.height,st=W2/(n||8);for(let i=0;i<(n||8);i++){g.fillStyle=i%2?c2:c1;g.fillRect(i*st,0,st,H2)}
+  if(scritta){g.fillStyle='#fdfaf2';g.fillRect(0,H2*.36,W2,H2*.28);g.fillStyle='#1d3f8a';g.font=`bold ${Math.floor(H2*.2)}px Bungee,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(scritta,W2/2,H2*.5+1)}
+  return new THREE.MeshLambertMaterial({map:tex(c)})};
+ const metti=(grp,geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);grp.add(o);return o};
+ // --- i banchi del Viktualienmarkt
+ const legno=M(0x8a5a32),legnoS=M(0x6b4423),TELE=[tela('#c0392b','#f4f1ea'),tela('#1f6f3a','#f4f1ea'),tela('#2b6cb0','#f4f1ea'),tela('#e0a800','#f4f1ea')],FRUTTA=[0xd63031,0xf39c12,0x27ae60,0xf1c40f,0x8e44ad,0xe67e22].map(M);
+ const q=POI.markt,P=(x,z)=>T(x,z)==='P';let n=0;
+ for(const z of[101,104,107,110])for(let x=68;x<104;x++){if(!(P(x,z)&&P(x+1,z)&&P(x,z-1)&&P(x+1,z-1)&&P(x,z+1)&&P(x+1,z+1)))continue;if(Math.hypot(x+1-q.x,z+.5-q.z)<3.5)continue;
+  const g=new THREE.Group();g.position.set(x+1,0,z+.5);metti(g,new THREE.BoxGeometry(1.8,.5,.55),legno,0,.25,.05);for(let k=0;k<6;k++)metti(g,new THREE.BoxGeometry(.26,.12,.22),FRUTTA[(n+k)%6],-.66+k*.265,.56,.12);
+  metti(g,new THREE.BoxGeometry(1.8,.9,.08),legnoS,0,.45,-.36);for(const px of[-.86,.86])for(const pz of[-.36,.42])metti(g,new THREE.BoxGeometry(.05,1.05,.05),legnoS,px,.52,pz);
+  metti(g,new THREE.BoxGeometry(2.0,.04,1.0),TELE[n%4],0,1.08,.04).rotation.x=-.18;BANCHI.add(g);BLOCCO_M.add(z*W+x);BLOCCO_M.add(z*W+x+1);n++;x+=2}
+ {let best=null;for(let z=100;z<115;z++)for(let x=68;x<104;x++)if(P(x,z)&&!BLOCCO_M.has(z*W+x)){const d=Math.hypot(x-82,z-105);if(!best||d<best[2])best=[x,z,d]}      // il Maibaum bianco e blu
+  if(best){const c=mkCanvas(32,128),g=c.getContext('2d');for(let i=-4;i<12;i++){g.fillStyle=i%2?'#2b6cb0':'#f4f1ea';g.beginPath();g.moveTo(0,i*16);g.lineTo(32,i*16-12);g.lineTo(32,i*16+4);g.lineTo(0,i*16+16);g.fill()}
+   const t=tex(c);t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,3);const[bx,bz]=best;metti(BANCHI,new THREE.CylinderGeometry(.09,.13,7,10),new THREE.MeshLambertMaterial({map:t}),bx+.5,3.5,bz+.5);
+   const cor=metti(BANCHI,new THREE.TorusGeometry(.45,.09,6,16),M(0x2f6e2c),bx+.5,6.2,bz+.5);cor.rotation.x=Math.PI/2;for(let k=0;k<4;k++){const sg=metti(BANCHI,new THREE.BoxGeometry(.5,.28,.04),M(0xf4f1ea),bx+.5,4.2+k*.5,bz+.5+.14);sg.rotation.y=k*Math.PI/2}BLOCCO_M.add(bz*W+bx)}}
+ BANCHI.traverse(o=>o.userData.mercato=1);scene.add(BANCHI);
+ // --- il palco dell'asta, accanto al punto della missione
+ {const px=q.x+2,pz=q.z-2;metti(PALCO_ASTA,new THREE.BoxGeometry(2,.35,1),legno,px+1,.17,pz+.5);metti(PALCO_ASTA,new THREE.BoxGeometry(.4,.7,.3),legnoS,px+1,.7,pz+.4);
+  const c=mkCanvas(256,48),g=c.getContext('2d');g.fillStyle='#c0392b';g.fillRect(0,0,256,48);g.fillStyle='#fff';g.font='bold 26px Bungee,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('VERSTEIGERUNG',128,26);
+  for(const dx of[.1,1.9])metti(PALCO_ASTA,new THREE.BoxGeometry(.06,1.5,.06),legnoS,px+dx,.75,pz+.1);const b=metti(PALCO_ASTA,new THREE.PlaneGeometry(1.9,.36),new THREE.MeshLambertMaterial({map:tex(c),side:THREE.DoubleSide}),px+1,1.4,pz+.1);b.rotation.x=-.5;
+  PALCO_ASTA.traverse(o=>o.userData.asta=1);PALCO_ASTA.visible=false;scene.add(PALCO_ASTA);for(const dx of[0,1])BLOCCO_A.add(pz*W+px+dx)}
+ // --- i tendoni dell'Oktoberfest sulla Theresienwiese, lungo la strada degli osti
+ const w=POI.wiesn,bianco=M(0xf4f1ea),lampadine=luce(0xffd27a);
+ const tendone=(x0,z0,x1,z1,nome,c1,c2,porta)=>{const g=new THREE.Group(),wd=x1-x0+1,dp=z1-z0+1,cx=x0+wd/2,cz=z0+dp/2,h=1.5;
+  metti(g,new THREE.BoxGeometry(wd-.1,h,dp-.1),bianco,cx,h/2,cz);const r=metti(g,new THREE.BoxGeometry(wd+.2,.32,dp+.2),[bianco,bianco,tela(c1,c2,Math.round(wd*2),512,Math.round(512*dp/wd),nome),bianco,bianco,bianco],cx,h+.16,cz);
+  const zf=porta>0?z1+1.06:z0-.06;metti(g,new THREE.BoxGeometry(2.2,1.1,.12),M(0x6b4423),cx,.55,zf);                                                    // il portone
+  const cs=mkCanvas(256,64),gs=cs.getContext('2d');gs.fillStyle='#fdfaf2';gs.fillRect(0,0,256,64);gs.fillStyle='#1d3f8a';gs.font='bold 30px Bungee,sans-serif';gs.textAlign='center';gs.textBaseline='middle';gs.fillText(nome,128,34);
+  const ins=metti(g,new THREE.PlaneGeometry(Math.min(wd-1,5),1.1),new THREE.MeshLambertMaterial({map:tex(cs),side:THREE.DoubleSide}),cx,h+.75,zf);ins.rotation.x=porta>0?-.35:.35;
+  {const bx0=x0-.08,bx1=x1+1.08,bz0=z0-.08,bz1=z1+1.08,bg=new THREE.SphereGeometry(.07,6,4);for(let x=bx0;x<=bx1+.01;x+=.7){metti(g,bg,lampadine,x,h+.36,bz0);metti(g,bg,lampadine,x,h+.36,bz1)}for(let z=bz0+.7;z<bz1-.3;z+=.7){metti(g,bg,lampadine,bx0,h+.36,z);metti(g,bg,lampadine,bx1,h+.36,z)}}   // le lucine sul bordo del tetto
+  for(const fx of[x0+.3,x1+.7]){metti(g,new THREE.BoxGeometry(.05,2.6,.05),M(0xdddddd),fx,1.3,porta>0?z1+.95:z0+.05);const fl=metti(g,new THREE.PlaneGeometry(.7,.45),tela('#2b6cb0','#f4f1ea',6),fx+.36,2.35,porta>0?z1+.95:z0+.05);fl.material.side=THREE.DoubleSide}
+  WIESN.add(g);for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++)BLOCCO_W.add(z*W+x)};
+ const S0=w.z;                                                                                         // la strada degli osti corre su S0 e S0+1
+ tendone(w.x-5,S0-7,w.x+5,S0-1,'HACKER','#f4f1ea','#5dade2',1);tendone(w.x-18,S0-7,w.x-9,S0-1,'HOFBRÄU','#f4f1ea','#2b6cb0',1);tendone(w.x+8,S0-7,w.x+17,S0-1,'LÖWENBRÄU','#f4f1ea','#e0a800',1);
+ tendone(w.x-16,S0+3,w.x-7,S0+9,'SCHOTTENHAMEL','#f4f1ea','#c0392b',-1);tendone(w.x+8,S0+3,w.x+17,S0+9,'AUGUSTINER','#f4f1ea','#1f6f3a',-1);
+ {const cx=w.x+.5,cz=S0+6,g=new THREE.Group();g.position.set(cx,0,cz);metti(g,new THREE.CylinderGeometry(.12,.12,2.4,8),M(0xdddddd),0,1.2,0);           // la giostra a catene
+  const tetto=metti(g,new THREE.ConeGeometry(1.5,.8,16),tela('#c0392b','#f1c40f',16),0,2.6,0);for(let k=0;k<8;k++){const a=k/8*Math.PI*2,s=metti(g,new THREE.BoxGeometry(.18,.12,.18),FRUTTA[k%6],Math.cos(a)*1.6,1.2,Math.sin(a)*1.6)}
+  g.userData.giostra=1;WIESN.add(g);WIESN.userData.giostra=g;for(let z=cz-2;z<cz+2;z++)for(let x=cx-2;x<cx+2;x++)BLOCCO_W.add(Math.floor(z)*W+Math.floor(x))}
+ for(const dx of[-15,-3,6,15]){const x=w.x+dx,z=S0+2;const g=new THREE.Group();g.position.set(x+1,0,z+.5);metti(g,new THREE.BoxGeometry(1.8,.6,.5),legno,0,.3,0);          // i banchi dei cuori di panpepato
+  for(let k=0;k<5;k++)metti(g,new THREE.BoxGeometry(.22,.22,.04),M(0xc0392b),-.7+k*.35,.82,-.2);metti(g,new THREE.BoxGeometry(2,.04,.9),tela('#c0392b','#f4f1ea'),0,1.05,0).rotation.x=.18;WIESN.add(g);BLOCCO_W.add(z*W+x);BLOCCO_W.add(z*W+x+1)}
+ WIESN.traverse(o=>o.userData.oktoberfest=1);WIESN.visible=false;scene.add(WIESN)}
+function fameTick(){if(!S)return;const on=oktoberfest(),asta=!!(SM&&SM.id==='asta');
+ if(WIESN.visible!==on||PALCO_ASTA.visible!==asta){WIESN.visible=on;PALCO_ASTA.visible=asta;
+  if(window.__blocca(S.p.x,S.p.z)){let b=null;for(let r=1;r<9&&!b;r++)for(let dz=-r;dz<=r&&!b;dz++)for(let dx=-r;dx<=r;dx++)if(walkable(S.p.x+dx,S.p.z+dz)){b=[S.p.x+dx,S.p.z+dz];break}if(b){S.p.x=b[0];S.p.z=b[1];P.fx=b[0]+.5;P.fz=b[1]+.5}}
+  if(typeof unstickCar==='function')unstickCar()}
+ if(on&&WIESN.userData.giostra)WIESN.userData.giostra.rotation.y=performance.now()/900}
 function dataStr(){const d=new Date(1964,4,4+S.day);return `${GSETT[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()]} 1964`}
 function newState(){return{day:0,min:8*60,lire:150,en:100,fama:0,ft:60,nick:'',corretti:0,hang:false,step:3,ruggeri:-1,ruggFinito:true,ch1Done:true,vok:{},
  p:{x:POI.bahnhof.x,z:POI.bahnhof.z,dir:'D'},car:{x:33,z:6.5,ang:0},story:0,inCar:false,mission:null,done:0}}

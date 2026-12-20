@@ -831,8 +831,8 @@ function setteMezzo(){return new Promise(async res=>{const el=$('#scopa');el.cla
  el.hidden=true;el.classList.remove('sm');$('#sBtns').innerHTML='';res(net)})}
 
 /* ================= MONDO ================= */
-const walkable=(x,z)=>{const t=T(x,z);if(TREES.has(z*W+x))return false;if(t==='X')return!crossClosed(z);return'RPWBGQF'.includes(t)};
-const drivable=(x,z)=>{if(closedRoad(x,z))return false;const t=T(x,z);if(t==='X')return!crossClosed(z);return'RPW'.includes(t)};
+const walkable=(x,z)=>{if(window.__blocca&&window.__blocca(x,z))return false;const t=T(x,z);if(TREES.has(z*W+x))return false;if(t==='X')return!crossClosed(z);return'RPWBGQF'.includes(t)};
+const drivable=(x,z)=>{if(closedRoad(x,z))return false;if(window.__blocca&&window.__blocca(x,z))return false;const t=T(x,z);if(t==='X')return!crossClosed(z);return'RPW'.includes(t)};
 const DV={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},DA={U:0,R:-Math.PI/2,D:Math.PI,L:Math.PI/2};
 function facing(){const[dx,dz]=DV[S.p.dir];return[S.p.x+dx,S.p.z+dz]}
 const fascia=m=>{const h=Math.floor(m/60)%24;return h>=6&&h<12?'Mattina':h>=12&&h<18?'Pomeriggio':h>=18&&h<22?'Sera':'Notte'};
