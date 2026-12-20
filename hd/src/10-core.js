@@ -160,7 +160,7 @@ const HDX = (() => {
     let tris = 0, n = 0;
     for (const [key, gb] of CHK) {
       if (!gb.size) continue; const kind = key.split('@')[0], mat = H.kindMat[kind], o = H.kindOpt[kind] || {}; if (!mat) continue;
-      const m = new THREE.Mesh(gb.geometry(), mat); m.castShadow = o.cast !== false; m.receiveShadow = o.recv !== false; m.matrixAutoUpdate = false; m.userData.hd = 1; scene.add(m);
+      const m = new THREE.Mesh(gb.geometry(), mat); m.castShadow = o.cast !== false; m.receiveShadow = o.recv !== false; m.matrixAutoUpdate = false; m.userData.hd = 1; scene.add(m); if (key.includes('@dem:')) { m.userData.dem = 1; H.demMeshes.push(m); }
       tris += gb.size / 3; n++;
     }
     CHK.clear(); return { tris: Math.round(tris), meshes: n };
@@ -185,7 +185,12 @@ const HDX = (() => {
 
   /* blocchi di città: ogni oggetto ripetuto viene diviso per quartiere, così si disegna solo quello che si vede */
   H.CH = 16;
-  H.chunkKey = (x, z) => Math.floor(x / H.CH) + ',' + Math.floor(z / H.CH);
+  // zona che il gioco può demolire più avanti (atto 3, 1988: lo slargo davanti a Pescara Centrale nuova):
+  // quello che ci cade dentro finisce in mesh a parte, che si possono nascondere
+  H.demZone = null;   // la imposta 30-palazzi (qui ACT non è ancora definito)
+  H.demMeshes = [];
+  const inDem = (x, z) => { const d = H.demZone; return !!d && x >= d.x0 && x < d.x1 && z >= d.z0 && z < d.z1; };
+  H.chunkKey = (x, z) => (inDem(x, z) ? 'dem:' : '') + Math.floor(x / H.CH) + ',' + Math.floor(z / H.CH);
   H.inst = (scene, geo, mat, items, pos, setM, opt) => {
     opt = opt || {}; const groups = new Map(), out = [];
     items.forEach(it => { const [x, z] = pos(it), k = H.chunkKey(x, z); let a = groups.get(k); if (!a) groups.set(k, a = []); a.push(it); });

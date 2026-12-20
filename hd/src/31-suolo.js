@@ -115,15 +115,26 @@ HDX.safe('suolo', () => {
 
   /* ---------- ombre di contatto (occlusione ambientale) ---------- */
   const AOP = 8, ac = hd.canvas(W * AOP, H * AOP), ax = ac.getContext('2d');
-  ax.fillStyle = '#fff'; ax.fillRect(0, 0, ac.width, ac.height);
-  ax.fillStyle = '#000';
-  for (const b of BUILD) ax.fillRect(b.x0 * AOP, b.z0 * AOP, (b.x1 - b.x0 + 1) * AOP, (b.z1 - b.z0 + 1) * AOP);
-  ax.fillStyle = 'rgba(0,0,0,0.45)';
-  for (const k of TREES) { const x = k % W, z = Math.floor(k / W); ax.beginPath(); ax.arc((x + 0.5) * AOP, (z + 0.5) * AOP, AOP * 0.55, 0, 7); ax.fill(); }
   const ac2 = hd.canvas(ac.width, ac.height), ax2 = ac2.getContext('2d');
-  ax2.fillStyle = '#fff'; ax2.fillRect(0, 0, ac2.width, ac2.height);
-  ax2.filter = `blur(${AOP * 0.55}px)`; ax2.drawImage(ac, 0, 0); ax2.filter = 'none';
+  const paintAO = () => {
+    ax.fillStyle = '#fff'; ax.fillRect(0, 0, ac.width, ac.height);
+    ax.fillStyle = '#000';
+    for (const b of BUILD) if (!b.gone && !(hd.asseLotti || []).includes(b)) ax.fillRect(b.x0 * AOP, b.z0 * AOP, (b.x1 - b.x0 + 1) * AOP, (b.z1 - b.z0 + 1) * AOP);
+    ax.fillStyle = 'rgba(0,0,0,0.45)';
+    for (const k of TREES) { const x = k % W, z = Math.floor(k / W); ax.beginPath(); ax.arc((x + 0.5) * AOP, (z + 0.5) * AOP, AOP * 0.55, 0, 7); ax.fill(); }
+    ax2.fillStyle = '#fff'; ax2.fillRect(0, 0, ac2.width, ac2.height);
+    ax2.filter = `blur(${AOP * 0.55}px)`; ax2.drawImage(ac, 0, 0); ax2.filter = 'none';
+  };
+  paintAO();
   const tAO = hd.texture(ac2, { linear: true, repeat: false, flipY: false });
+  // 1988 (atto 3): il gioco demolisce i lotti davanti a Pescara Centrale nuova: via palazzi, cordoli e ombre di contatto
+  addEventListener('dv-1988', e => {
+    for (const m of hd.demMeshes || []) m.visible = false;
+    const dem = (e.detail && e.detail.demoliti) || [];
+    for (const [x0, z0, x1, z1] of dem) for (const b of BUILD) if (!b.id && b.x0 >= x0 && b.x1 <= x1 && b.z0 >= z0 && b.z1 <= z1) b.gone = 1;
+    if (hd.world && hd.world.bid) for (const b of BUILD) if (b.gone) for (let z = b.z0; z <= b.z1; z++) for (let x = b.x0; x <= b.x1; x++) { hd.world.bid[z * W + x] = -1; if (hd.world.bht) hd.world.bht[z * W + x] = 0; }
+    paintAO(); tAO.needsUpdate = true;
+  });
 
   /* ---------- materiale del suolo ---------- */
   const gmap = ground.material.map;

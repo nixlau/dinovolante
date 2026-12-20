@@ -10,6 +10,7 @@ HDX.safe('palazzi', () => {
   const bid = new Int32Array(W * H).fill(-1), bht = new Float32Array(W * H);
   BUILD.forEach((b, i) => { for (let z = b.z0; z <= b.z1; z++) for (let x = b.x0; x <= b.x1; x++) if (x >= 0 && z >= 0 && x < W && z < H) { bid[z * W + x] = i; bht[z * W + x] = b.fl * FL; } });
   hd.world = { bid, bht };
+  hd.demZone = ACT === 3 ? { x0: -9, x1: 3.0, z0: 35.9, z1: 42.1 } : null;
   const tileAt = (x, z) => T(x, z);
   const street = t => t === 'W' || t === 'R' || t === 'X' || t === 'P' || t === 'B';
 
@@ -276,7 +277,8 @@ HDX.safe('palazzi', () => {
   };
   // i lotti liberi si decidono prima: così i palazzi accanto disegnano la parete che dà sul lotto, e la sagoma
   // di Dino (o della macchina) non scatta per palazzi che non ci sono più
-  hd.asseLotti = BUILD.filter(b => !b.id && nearAsse(b));
+  // lotti dell'Asse + lotti già demoliti dal gioco (es. slargo 1988 caricando un salvataggio)
+  hd.asseLotti = BUILD.filter(b => !b.id && (nearAsse(b) || b.gone));
   const lotti = new Set(hd.asseLotti);
   for (const b of hd.asseLotti) for (let z = b.z0; z <= b.z1; z++) for (let x = b.x0; x <= b.x1; x++) if (x >= 0 && z >= 0 && x < W && z < H) { bid[z * W + x] = -1; bht[z * W + x] = 0; }
   BUILD.forEach((b, i) => {
