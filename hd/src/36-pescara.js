@@ -121,8 +121,7 @@ HDX.safe('luoghi di Pescara', () => {
   hd.safe('Comune', () => {
     const L = LMS.comune; if (!L) return;
     const b = L.b, X0 = b.x0 + 0.02, X1 = b.x1 + 0.98, Z0 = b.z0 + 0.02, Z1 = b.z1 + 0.98;
-    const H = 3.0, WW = Math.min(2.8, (X1 - X0) * 0.32), SW = Math.min(2.6, (Z1 - Z0) * 0.34);   // ala sul corso (ovest) e ala sul fiume (sud)
-    const wx1 = X0 + WW, sz0 = Z1 - SW;
+    const H = 3.0;   // blocco pieno su tutta l'impronta del lotto
     const BRICK = '#b04a33', JOINT = '#953c29', TRAV = '#ece6d8', TR = C(TRAV);
     const G0 = 0.95, B1 = 2.05;      // fine del piano terra in travertino, fine della fascia in mattoni
     const facade = (len, door) => {
@@ -142,11 +141,10 @@ HDX.safe('luoghi di Pescara', () => {
       }
       p.grain(0.05); return p.material({ night: 1.6 });
     };
-    // ala sul corso (facciata sulla piazza a ovest) e ala sul fiume (verso il lungofiume a sud)
-    box4(X0, Z0, wx1, Z1, 0, H, { w: facade(Z1 - Z0, true), n: facade(WW, false), e: facade(sz0 - Z0, false) });
-    box4(wx1, sz0, X1, Z1, 0, H, { s: facade(X1 - wx1, true), e: facade(SW, false), n: facade(X1 - wx1, false) });
-    tbox(X0 - 0.06, H - 0.06, Z0 - 0.06, wx1 + 0.06, H + 0.12, Z1 + 0.06, TR); tbox(wx1, H - 0.06, sz0 - 0.06, X1 + 0.06, H + 0.12, Z1 + 0.06, TR);
-    flatRoof(b.label, b.x0, b.z0, b.x1 + 1, b.z1 + 1, [[X0, Z0, wx1, sz0], [X0, sz0, X1, Z1]], H + 0.13, [0.3, 0.7, 0.95, 0.97]);
+    // facciata sulla piazza (ovest) e sul fiume (sud) con il portone, le altre due chiuse
+    box4(X0, Z0, X1, Z1, 0, H, { w: facade(Z1 - Z0, true), s: facade(X1 - X0, true), n: facade(X1 - X0, false), e: facade(Z1 - Z0, false) });
+    tbox(X0 - 0.06, H - 0.06, Z0 - 0.06, X1 + 0.06, H + 0.12, Z1 + 0.06, TR);
+    flatRoof(b.label, b.x0, b.z0, b.x1 + 1, b.z1 + 1, [[X0, Z0, X1, Z1]], H + 0.13, [0.1, 0.15, 0.9, 0.85]);
     // la Torre dell'Orologio all'angolo verso il ponte (sud-ovest)
     const TWr = 1.25, tx0 = X0 - 0.25, tz1 = Z1 + 0.25, tx1 = tx0 + TWr, tz0 = tz1 - TWr, TH = 6.6, tcx = (tx0 + tx1) / 2, tcz = (tz0 + tz1) / 2;
     const tower = () => {
@@ -180,16 +178,13 @@ HDX.safe('luoghi di Pescara', () => {
     const ft = TH + 0.18 + BH;                                                                     // asta e tricolore
     tgeo(new THREE.CylinderGeometry(0.012, 0.016, 1.1, 6), hd.mtx(tcx, ft + 0.55, tcz), C('#777'));
     for (let k = 0; k < 3; k++) tgeo(new THREE.PlaneGeometry(0.14, 0.28), hd.mtx(tcx + 0.08 + k * 0.14, ft + 0.92, tcz), C(['#1f8a4c', '#f4f4f0', '#c8323a'][k]));
-    // pini marittimi intorno e nel cortile
-    const rng = hd.rng(1935), crown = new THREE.SphereGeometry(0.5, 12, 6), trunk = new THREE.CylinderGeometry(0.035, 0.055, 1, 6);
-    const pine = (x, z, s, lean) => {
-      tgeo(trunk, hd.mtx(x, 0.55 * s, z, lean, rng() * 3, 0, s, 1.1 * s, s), C('#5a4330'));
-      const tx = x + Math.sin(lean) * 0.5 * s;
-      tgeo(crown, hd.mtx(tx, 1.15 * s, z, 0, rng() * 3, 0, 1.5 * s, 0.42 * s, 1.3 * s), C(rng() < 0.5 ? '#3d6a34' : '#47773a'));
-    };
-    tbox(wx1 + 0.1, 0, Z0 + 0.1, X1 - 0.1, 0.05, sz0 - 0.1, C('#5f8a45'));
-    for (let k = 0; k < 6; k++) pine(wx1 + 0.7 + rng() * (X1 - wx1 - 1.4), Z0 + 0.7 + rng() * (sz0 - Z0 - 1.4), 1 + rng() * 0.4, (rng() - 0.5) * 0.4);
-    for (let x = tx1 + 0.5; x < X1 - 0.3; x += 1.2) pine(x, Z1 + 0.22, 0.85 + rng() * 0.25, (rng() - 0.5) * 0.5); // sul marciapiede verso il fiume
+    // pini marittimi sul bordo esterno del marciapiede verso il fiume (riga z1+1): gli stessi alberi HD di 32-natura,
+    // con la chioma tutta fuori dal palazzo (hd.alberi la sposta o la rimpicciolisce se serve)
+    if (hd.alberi) {
+      const zr = b.z1 + 1, list = [];
+      if (zr < G.length && G[zr]) for (let x = Math.ceil(tx1 + 0.6); x <= b.x1; x += 2) if ('WK'.includes(G[zr][x])) list.push([x + 0.5, zr + 0.82, 1935 + x, true]);
+      hd.alberi(list);
+    }
   });
 
   /* ============================ LA VECCHIA STAZIONE (1863-1988) ============================ */

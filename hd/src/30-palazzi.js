@@ -485,6 +485,8 @@ HDX.safe('palazzi', () => {
     draw();
     const tm = hd.texture(c, { repeat: false }), te = hd.texture(e, { repeat: false });
     const m = new THREE.MeshStandardMaterial({ map: tm, emissiveMap: te, emissive: hd.col(NEON[nLab++ % 3]), emissiveIntensity: 0, roughness: o.rough || 0.8, normalMap: o.normal === undefined ? terrTex.normal : o.normal, side: o.side || THREE.FrontSide });
+    // di sera si accendono al neon solo le insegne dei locali (come nel gioco base); gli altri nomi restano spenti
+    m.userData.neon = /BAR CORSO|CINEMA SUPERIOR|BARETTO/.test(String(label).toUpperCase());
     hd.labelMats.push(m);
     document.fonts && document.fonts.ready.then(() => { draw(); tm.needsUpdate = true; te.needsUpdate = true; });
     return m;
@@ -520,9 +522,11 @@ HDX.safe('palazzi', () => {
   const roofTex = new Set(ROOFS.map(r => r[2])), kill = [];
   scene.traverse(o => {
     if (!o.isMesh || o.userData.hd) return;
+    const u = o.userData; if (u.mercato || u.asta || u.oktoberfest || u.villa || u.lungofiume || u.seraLuci) return; // oggetti delle missioni e della sera: li gestisce il gioco
     const ms = Array.isArray(o.material) ? o.material : [o.material];
     if (ms.some(m => SIDE.includes(m) || TOPM.includes(m) || (m && m.map && roofTex.has(m.map)))) kill.push(o);
   });
   for (const o of kill) { o.parent.remove(o); o.geometry.dispose(); }
   hd.buildStats.removed = kill.length;
+  if (ACT === 2 && typeof BANCHI !== 'undefined') hd.missioni = { BANCHI, PALCO_ASTA, WIESN };
 });

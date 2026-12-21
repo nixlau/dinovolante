@@ -235,7 +235,7 @@ HDX.safe('villa', () => {
     const tm = hd.texture(cv, { repeat: false }), te = hd.texture(em, { repeat: false });
     const sm = new THREE.MeshStandardMaterial({ map: tm, emissiveMap: te, emissive: C('#ffd890'), emissiveIntensity: 0, roughness: 0.6 });
     document.fonts && document.fonts.ready.then(() => { draw(); drawE(); tm.needsUpdate = te.needsUpdate = true; });
-    hd.onTick(() => { sm.emissiveIntensity = hd.night * 1.4; });
+    /* niente neon: di sera la illuminano i globi del cancello */
     const sg = new THREE.PlaneGeometry(2.6, 0.52), sign = new THREE.Mesh(sg, sm);
     sign.position.set(59.5, 1.7, 195.4); sign.rotation.x = -Math.PI / 2.6; /* come nel gioco: si legge dalla telecamera dall'alto */ sign.castShadow = true; sign.userData.hd = 1; scene.add(sign); hd.villaSign = sign;
     for (const x of [58.25, 60.75]) tgeo(new THREE.BoxGeometry(0.03, 0.42, 0.03), hd.mtx(x + (x < 59.5 ? 0.12 : -0.12), 1.5, 195.5), IRON);

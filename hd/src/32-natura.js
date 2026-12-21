@@ -52,24 +52,57 @@ HDX.safe('natura', () => {
   // attorno ai luoghi piccoli in mezzo al verde (il Baretto in Pineta) niente chiome che li coprano dall'alto
   const clear = (hd.landmarks || []).filter(l => l.b && l.b.id === 'baretto').map(l => l.b);
   const nearClear = (x, z) => clear.some(b => x >= b.x0 - 2 && x <= b.x1 + 2 && z >= b.z0 - 2 && z <= b.z1 + 3);
+  // distanza dal palazzo di BUILD più vicino (griglia bid di 30-palazzi): nessuna chioma deve entrare in un'impronta
+  const bidG = hd.world && hd.world.bid;
+  const dB = (px, pz) => {
+    if (!bidG) return 9; let d = 9;
+    const ix = Math.floor(px), iz = Math.floor(pz);
+    for (let j = iz - 3; j <= iz + 3; j++) for (let i = ix - 3; i <= ix + 3; i++) {
+      if (i < 0 || j < 0 || i >= W || j >= H || bidG[j * W + i] < 0) continue;
+      const ddx = Math.max(i - px, 0, px - i - 1), ddz = Math.max(j - pz, 0, pz - j - 1); d = Math.min(d, Math.hypot(ddx, ddz));
+    }
+    return d;
+  };
+  hd.distPalazzo = dB;
+  // un albero (pino marittimo a ombrello o latifoglia) in (cx, cz): se la chioma toccherebbe un palazzo
+  // la sposta un po' (il tronco si inclina) e, se serve, la rimpicciolisce; se non c'è spazio, niente albero
+  const makeTree = (cx, cz, r, isPine, B, T, y0) => {
+    y0 = y0 || 0;
+    const bl = []; let tr, tx = cx, tz = cz, th;
+    if (isPine) {
+      th = 1.7 + r() * 0.7; const lean = (r() - 0.5) * 0.25, ang = r() * 6.28; tx = cx + Math.sin(ang) * lean * th * 0.5; tz = cz + Math.cos(ang) * lean * th * 0.5;
+      const n = Math.max(3, Math.round((5 + r() * 3) * q)), rad = 0.75 + r() * 0.25;
+      const base = new THREE.Color().setHSL(0.27 + r() * 0.04, 0.42, 0.17 + r() * 0.05);
+      for (let i = 0; i < n; i++) { const a = i / n * 6.28 + r(), dr = rad * (0.35 + r() * 0.45); bl.push([tx + Math.cos(a) * dr, th + 0.12 + r() * 0.12, tz + Math.sin(a) * dr, 0.42 + r() * 0.2, 0.17 + r() * 0.06, base, r()]); }
+      bl.push([tx, th + 0.22, tz, rad * 0.75, 0.2, base, r()]);
+    } else {
+      th = 0.75 + r() * 0.5;
+      const n = Math.max(3, Math.round((6 + r() * 4) * q)), rad = 0.5 + r() * 0.25;
+      const base = new THREE.Color().setHSL(0.22 + r() * 0.08, 0.45 + r() * 0.15, 0.2 + r() * 0.08);
+      for (let i = 0; i < n; i++) { const a = r() * 6.28, el = r() * 1.2, dr = rad * (0.3 + r() * 0.55); bl.push([cx + Math.cos(a) * dr * Math.cos(el), th + 0.45 + Math.sin(el) * rad * 0.7, cz + Math.sin(a) * dr * Math.cos(el), 0.34 + r() * 0.2, 0.3 + r() * 0.15, base, r()]); }
+    }
+    let ext = 0.05; for (const b of bl) ext = Math.max(ext, Math.hypot(b[0] - tx, b[2] - tz) + b[3]);
+    let best = null;
+    for (const sh of [0, 0.18, 0.32]) for (let k = 0; k < (sh ? 8 : 1); k++) {
+      const a = k / 8 * 6.28, nx = tx + Math.cos(a) * sh, nz = tz + Math.sin(a) * sh;
+      if (Math.hypot(nx - cx, nz - cz) > 0.45) continue;
+      const f = Math.min(1, (dB(nx, nz) - 0.04) / ext) - sh * 0.15;
+      if (!best || f > best.f) best = { f, nx, nz, sh };
+    }
+    const f = best.f + best.sh * 0.15;
+    if (f < 0.42) return false;
+    const fy = 0.75 + 0.25 * f;
+    for (const b of bl) B.push([best.nx + (b[0] - tx) * f, y0 + b[1] * fy, best.nz + (b[2] - tz) * f, b[3] * f, b[4], b[5], b[6]]);
+    const ht = isPine ? th : th, lx = (best.nx - cx) / (ht * 0.5), lz = (best.nz - cz) / (ht * 0.5);
+    T.push([cx, y0, cz, isPine ? 0.85 : 1, ht * fy, lx, lz]);
+    return true;
+  };
   for (const k of TREES) {
     const x = k % W, z = Math.floor(k / W), r = hd.rng(k * 17 + 3);
     if (nearClear(x, z)) continue;
     const cx = x + 0.5 + (r() - 0.5) * 0.3, cz = z + 0.5 + (r() - 0.5) * 0.3;
     const isPine = pineta && (z > H * 0.62 ? r() < 0.85 : r() < 0.3);
-    if (isPine) {
-      const th = 1.7 + r() * 0.7, lean = (r() - 0.5) * 0.25, ang = r() * 6.28, tx = cx + Math.sin(ang) * lean * th * 0.5, tz = cz + Math.cos(ang) * lean * th * 0.5;
-      trunks.push([cx, 0, cz, 0.85, th, Math.sin(ang) * lean, Math.cos(ang) * lean]);
-      const n = Math.max(3, Math.round((5 + r() * 3) * q)), rad = 0.75 + r() * 0.25;
-      const base = new THREE.Color().setHSL(0.27 + r() * 0.04, 0.42, 0.17 + r() * 0.05);
-      for (let i = 0; i < n; i++) { const a = i / n * 6.28 + r(), dr = rad * (0.35 + r() * 0.45); blobs.push([tx + Math.cos(a) * dr, th + 0.12 + r() * 0.12, tz + Math.sin(a) * dr, 0.42 + r() * 0.2, 0.17 + r() * 0.06, base, r()]); }
-      blobs.push([tx, th + 0.22, tz, rad * 0.75, 0.2, base, r()]);
-    } else {
-      const th = 0.75 + r() * 0.5; trunks.push([cx, 0, cz, 1, th, 0, 0]);
-      const n = Math.max(3, Math.round((6 + r() * 4) * q)), rad = 0.5 + r() * 0.25;
-      const base = new THREE.Color().setHSL(0.22 + r() * 0.08, 0.45 + r() * 0.15, 0.2 + r() * 0.08);
-      for (let i = 0; i < n; i++) { const a = r() * 6.28, el = r() * 1.2, dr = rad * (0.3 + r() * 0.55); blobs.push([cx + Math.cos(a) * dr * Math.cos(el), th + 0.45 + Math.sin(el) * rad * 0.7, cz + Math.sin(a) * dr * Math.cos(el), 0.34 + r() * 0.2, 0.3 + r() * 0.12, base, r()]); }
-    }
+    makeTree(cx, cz, r, isPine, blobs, trunks);
   }
   // oleandri e siepi fiorite nei giardini
   const FLOW = ['#e56b9a', '#f2efe6', '#d23a55', '#e98fb3'];
@@ -81,12 +114,17 @@ HDX.safe('natura', () => {
     blobs.push([cx, 0.16, cz, 0.2 + r() * 0.1, 0.16, col, r(), true]);
   }
 
+  const plant = (blobs, trunks) => {
   if (blobs.length) {
     const C = new THREE.Color();
     hd.inst(scene, blobGeo, foliage, blobs, it => [it[0], it[2]], ([x, y, z, s, sy, base, v], p, e, sc) => { e.set(v * 3, v * 7, v * 2); p.set(x, y, z); sc.set(s, s * (sy / 0.3) * 0.75 + 0.05, s); },
       { color: ([x, y, z, s, sy, base, v, raw]) => { C.copy(base); if (!raw) C.offsetHSL((v - 0.5) * 0.03, 0, (v - 0.5) * 0.06); return C.clone().convertSRGBToLinear(); } });
   }
   if (trunks.length) hd.inst(scene, barkGeo, bark, trunks, it => [it[0], it[2]], ([x, y, z, w, h, lx, lz], p, e, s) => { e.set(lz * 0.5, 0, -lx * 0.5); p.set(x, y, z); s.set(w, h, w); });
+  };
+  plant(blobs, trunks);
+  // alberi per i luoghi fatti su misura: stessi pini e latifoglie, stesse regole (lista di [x, z, seme, pino])
+  hd.alberi = (list, y0) => { const B = [], T = []; let n = 0; for (const [x, z, seed, pine] of list) if (makeTree(x, z, hd.rng(seed), !!pine, B, T, y0)) n++; plant(B, T); return n; };
 
   /* ---------- via le palline verdi del gioco ---------- */
   const kill = [];
@@ -111,16 +149,16 @@ HDX.safe('natura', () => {
   scene.traverse(o => { if (o.isMesh && !o.userData.hd && (o.material === palmLeaf || (o.material === trunk && o.geometry.parameters && o.geometry.parameters.height === 2))) palmKill.push(o); });
   for (const o of palmKill) o.parent.remove(o);
   // una palma in (px, pz), con la base a quota y0 (riusata anche dalla villa)
-  hd.palm = (px, pz, seed, y0, hmul) => {
+  hd.palm = (px, pz, seed, y0, hmul, fs) => {
     const r = hd.rng(seed), grp = new THREE.Group(), hgt = (2.3 + r() * 0.5) * (hmul || 1), bend = (r() - 0.5) * 0.5;
     const tg = new THREE.CylinderGeometry(0.06, 0.1, hgt, 10, 16, true), p = tg.attributes.position, cols = [];
     for (let i = 0; i < p.count; i++) { const y = p.getY(i) + hgt / 2, t = y / hgt; p.setX(i, p.getX(i) + bend * t * t); p.setY(i, y); const ring = (Math.floor(y * 14) % 2) ? 0.82 : 1; cols.push(ring, ring, ring); }
     tg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); tg.computeVertexNormals();
     const tm = new THREE.Mesh(tg, palmBark); tm.castShadow = true; tm.receiveShadow = true; grp.add(tm);
     const nf = 13, top = new THREE.Group(); top.position.set(bend, hgt, 0); grp.add(top);
-    for (let i = 0; i < nf; i++) { const f = new THREE.Mesh(frondGeo, frondMat); f.rotation.set(-0.15 + r() * 0.3, i / nf * 6.28 + r() * 0.3, 0, 'YXZ'); f.scale.setScalar(0.9 + r() * 0.35); f.castShadow = true; top.add(f); }
+    for (let i = 0; i < nf; i++) { const f = new THREE.Mesh(frondGeo, frondMat); f.rotation.set(-0.15 + r() * 0.3, i / nf * 6.28 + r() * 0.3, 0, 'YXZ'); f.scale.setScalar((0.9 + r() * 0.35) * (fs || 1)); f.castShadow = true; top.add(f); }
     const nut = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 6), new THREE.MeshStandardMaterial({ color: hd.col('#6b5a2a'), roughness: 0.8 })); nut.position.y = -0.05; top.add(nut);
     grp.position.set(px, y0 || 0, pz); grp.userData.hd = 1; scene.add(grp); return grp;
   };
-  for (const [x, z] of PALMS) hd.palm(x + 0.5, z + 0.5, x * 131 + z * 7, 0);
+  for (const [x, z] of PALMS) { const fs = Math.min(1, (dB(x + 0.5, z + 0.5) - 0.05) / 1.4); if (fs >= 0.45) hd.palm(x + 0.5, z + 0.5, x * 131 + z * 7, 0, 1, fs); }
 });

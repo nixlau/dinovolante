@@ -345,7 +345,7 @@ HDX.safe('resa', () => {
     const hh = ((h % 24) + 24) % 24, late = hh < 5 ? hh + 24 : hh;
     const winLit = fade(late, 18.6, 20.8) * (0.62 - 0.38 * fade(late, 23.5, 26));
     if (hd.facadeU) { hd.facadeU.uWin.value = winLit; hd.facadeU.uShop.value = (late >= 18 && late < 22.5) ? 1 : 0; hd.facadeU.uNightE.value = night * 1.7; }
-    if (hd.labelMats) for (const lm of hd.labelMats) lm.emissiveIntensity = night * (1.5 + Math.sin(hd.t * 3 + lm.id) * 0.08);
+    if (hd.labelMats) for (const lm of hd.labelMats) lm.emissiveIntensity = lm.userData.neon ? night * (1.5 + Math.sin(hd.t * 3 + lm.id) * 0.08) : 0;
     if (hd.lampBulb) hd.lampBulb.emissiveIntensity = night * 3.2;
     if (lampMat) lampMat.emissiveIntensity = night * 3.2;
     if (hd.poolMat) hd.poolMat.opacity = night * 0.26;
