@@ -769,6 +769,16 @@ const busy=()=>CINE||!$('#mg').hidden||!$('#tm').hidden||!$('#ctrl').hidden||han
 function face(cv,o){const g=cv.getContext('2d');g.clearRect(0,0,32,32);g.fillStyle=o.shirt||'#555';g.fillRect(6,24,20,8);g.fillStyle='#e0b088';g.fillRect(9,7,14,16);g.fillStyle=o.hair||'#222';g.fillRect(8,4,16,5);g.fillRect(8,4,3,10);g.fillRect(21,4,3,10);
  g.fillStyle='#222';g.fillRect(12,13,2,2);g.fillRect(18,13,2,2);if(o.must){g.fillRect(12,18,8,2)}else{g.fillStyle=o.lip||'#a0522d';g.fillRect(14,19,4,1)}if(o.glasses){g.strokeStyle='#111';g.strokeRect(11,12,4,4);g.strokeRect(17,12,4,4)}}
 const MOVES=[['LUSINGA',18],['SCONTO',26],['BLUFF',38],['PUGNO SUL TAVOLO',30]];
+/* SEGRETI: [quello che ti raccontano, quello che DINO sussurra, di chi si parla]. Un segreto vale solo con la persona che riguarda e solo nella sua città (SEGRETI[ACT]) */
+const SEGRETI={1:{
+ diblasio:['Te lo dico perché sei un signore: DON DI BLASIO firma cambiali in via Firenze e poi non le paga. Il notaio ha già pronte le carte del protesto.','Don Di Blasio, in via Firenze certe cambiali tornano sempre indietro... Ma io sono un uomo discreto.','DON DI BLASIO'],
+ campione:['Il PASTICCERE CAMPIONE, la notte, si gioca l\'incasso a carte coi ferrovieri. E perde sempre.','Maestro, le carte coi ferrovieri, la notte... costano più dei miei maglioni, no?','il PASTICCERE CAMPIONE'],
+ ciampoli:['La SIGNORA CIAMPOLI va a farsi la tinta a Chieti, così a Pescara nessuno lo sa. A tutti dice che è il suo colore.','Che bel colore, signora. Tutto naturale... lo dice anche il parrucchiere di Chieti.','la SIGNORA CIAMPOLI'],
+ lina:['MADAME LINA dice che viene da Parigi. È di Tollo: a Parigi c\'è stata una volta, in gita con la parrocchia.','Madame, che accento parigino... si sente da Tollo fino a qui.','MADAME LINA'],
+ astoria:['IL GELATAIO giura che la crema è siciliana. La compra già fatta da un grossista di Chieti, in latte da cinque chili.','Che buona questa crema... siciliana, vero? Di Chieti, in latta da cinque chili.','il GELATAIO']}};
+function segretiInit(){if(S.segreti)return;S.segreti=[];if(ACT===1&&(S.soffiate||0)>0)S.segreti=Object.keys(SEGRETI[1]).sort(()=>Math.random()-.5).slice(0,Math.min(3,S.soffiate)).map(k=>'1:'+k)}
+function nuovoSegreto(){segretiInit();const T=SEGRETI[ACT]||{},pool=Object.keys(T).filter(k=>!S.segreti.includes(ACT+':'+k));if(!pool.length||S.segreti.filter(x=>x.startsWith(ACT+':')).length>=3)return null;const k=pick(pool);S.segreti.push(ACT+':'+k);return k}
+const avvisoSegreto=k=>`Hai un SEGRETO: riguarda ${SEGRETI[ACT][k][2]}. Solo quando tratterai con questa persona avrai la mossa RICATTO VELATO (tasto B): fortissima, ma ti fa diventare un po' più squalo.`;
 const CHART={vanitosa:{LUSINGA:2,'PUGNO SUL TAVOLO':0.5},tirchio:{SCONTO:2,LUSINGA:0.5},permaloso:{BLUFF:2,'PUGNO SUL TAVOLO':0.5}};
 const FOES={
  mister:{name:'MISTER GALEANO',tipo:'permaloso',hp:120,face:{shirt:'#5d4037',hair:'#6b6b6b',must:1},att:[['«IL CALCIO È UN\'EMOZIONE»',13],['ACCENDE UN\'ALTRA SIGARETTA',9],['«A PESCARA CI SONO GIÀ STATO»',15]],base:0},
@@ -783,11 +793,12 @@ function trattativa(key,mod){return new Promise(async res=>{const o=Object.assig
  $('#battle').hidden=false;$('#foeName').textContent=o.name;$('#foeType').textContent='· '+o.tipo;{const fk=FOEPORT[key]||PORTN[(o.name||'').toUpperCase()];if(!fk&&!PORT['foe:'+key])PORT['foe:'+key]=portFrom(Object.assign({kind:o.face&&o.face.lip?'donna':''},o.face||{}),'f'+key);$('#foeImg').src=portURL(fk||'foe:'+key);$('#meImg').src=portURL('dino')}
  const upd=()=>{$('#foeBar').style.width=Math.max(0,foe/o.hp*100)+'%';$('#meBar').style.width=Math.max(0,me/maxMe*100)+'%';$('#meNum').textContent=Math.max(0,Math.round(me))+'/'+maxMe};upd();
  await say([`${o.name} vuole trattare!`]);
- let ricUsed=false;while(true){const MV=MOVES.concat((S.soffiate||0)>0&&!ricUsed?[['RICATTO VELATO (B)',55]]:[]);const mi=await new Promise(r=>{const mv=$('#moves');let s=0;const draw=()=>{mv.innerHTML=MV.map((m,i)=>`<div class="${i===s?'sel':''}" data-i="${i}">${m[0]}</div>`).join('')};draw();mv.hidden=false;
+ let ricUsed=false;segretiInit();const sg=o.segreto||(S.segreti.includes(ACT+':'+key)&&SEGRETI[ACT]&&SEGRETI[ACT][key]?{k:ACT+':'+key,sussurro:SEGRETI[ACT][key][1]}:null);
+ while(true){const MV=MOVES.concat(sg&&!ricUsed?[['RICATTO VELATO (B)',55]]:[]);const mi=await new Promise(r=>{const mv=$('#moves');let s=0;const draw=()=>{mv.innerHTML=MV.map((m,i)=>`<div class="${i===s?'sel':''}" data-i="${i}">${m[0]}</div>`).join('')};draw();mv.hidden=false;
    const done=i=>{mv.hidden=true;handlers.pop();mv.onpointerdown=null;r(i)};mv.onpointerdown=e=>{const d=e.target.closest('[data-i]');if(d){e.preventDefault();done(+d.dataset.i)}};
    handlers.push(b=>{const five=MV.length>4;if(s===4){if(b==='U'){s=2;draw();blip()}else if(b==='A'||b==='B')done(4);return}if(b==='L'||b==='R'){s^=1;draw();blip()}else if(b==='D'&&five&&s>=2){s=4;draw();blip()}else if(b==='U'||b==='D'){s^=2;draw();blip()}else if(b==='A')done(s);else if(b==='B'&&five)done(4)})});
   const[mn,pw]=MV[mi];const eff=(CHART[o.tipo]||{})[mn]||1;let dmg=pw*eff,lines=[`DINO usa ${mn}!`];
-  if(mi===4){ricUsed=true;S.soffiate=Math.max(0,(S.soffiate||0)-1);S.squalo=(S.squalo||0)+1;lines=['DINO si avvicina e sussurra: «Certe cose, a Pescara, si sanno... una certa signorina alla stazione, certe cambiali...»','La faccia dell\'avversario diventa grigia. È superefficace!']}
+  if(mi===4){ricUsed=true;if(sg.k){S.segreti=S.segreti.filter(x=>x!==sg.k);if(ACT===1)S.soffiate=Math.max(0,(S.soffiate||0)-1)}S.squalo=(S.squalo||0)+1;lines=[`DINO si avvicina e sussurra: «${sg.sussurro}»`,'La faccia dell\'avversario diventa grigia. È superefficace!']}
   else if(mn==='BLUFF'&&Math.random()<0.4){dmg=0;me-=14;lines.push('Il bluff è scoperto! DINO diventa rosso.')}
   else{if(eff>1)lines.push('È superefficace!');if(eff<1)lines.push('Non è molto efficace…');if(mn==='SCONTO'){price*=0.88;lines.push('Il prezzo scende un po\'.')}if(mn==='PUGNO SUL TAVOLO'){me-=8;lines.push('Il tavolo trema. Anche la mano di DINO.')}if(S.corretti>=3&&Math.random()<0.3){dmg*=0.5;lines.push('DINO è un po\' brillo e si impappina.')}}
   foe-=dmg;upd();await say(lines);
@@ -879,8 +890,8 @@ function setteMezzo(){return new Promise(async res=>{const el=$('#scopa');el.cla
  el.hidden=true;el.classList.remove('sm');$('#sBtns').innerHTML='';res(net)})}
 
 /* ================= MONDO ================= */
-const walkable=(x,z)=>{const t=T(x,z);if(TREES.has(z*W+x))return false;if(t==='X')return!crossClosed(z);return'RPWBGQF'.includes(t)};
-const drivable=(x,z)=>{if(closedRoad(x,z))return false;const t=T(x,z);if(t==='X')return!crossClosed(z);return'RPW'.includes(t)};
+const walkable=(x,z)=>{if(window.__blocca&&window.__blocca(x,z))return false;const t=T(x,z);if(TREES.has(z*W+x))return false;if(t==='X')return!crossClosed(z);return'RPWBGQF'.includes(t)};
+const drivable=(x,z)=>{if(closedRoad(x,z))return false;if(window.__blocca&&window.__blocca(x,z))return false;const t=T(x,z);if(t==='X')return!crossClosed(z);return'RPW'.includes(t)};
 const DV={U:[0,-1],D:[0,1],L:[-1,0],R:[1,0]},DA={U:0,R:-Math.PI/2,D:Math.PI,L:Math.PI/2};
 function facing(){const[dx,dz]=DV[S.p.dir];return[S.p.x+dx,S.p.z+dz]}
 const fascia=m=>{const h=Math.floor(m/60)%24;return h>=6&&h<12?'Mattina':h>=12&&h<18?'Pomeriggio':h>=18&&h<22?'Sera':'Notte'};
@@ -992,7 +1003,7 @@ async function enter_P1(k){if(dateGirl()&&(k==='bar'||k==='astoria'||k==='superi
    await say(['Salgono sulla '+carName().toUpperCase()+' e si fermano dietro i vagoni merci.','Mezz\'ora dopo i vetri sono appannati come in una sauna.','Passa il vigile in bicicletta, illumina il finestrino con la pila, scuote la testa e tira dritto.'],'NOTTE ALLA STAZIONE');
    $('#fade').classList.remove('on');S.min+=40;S.en=Math.max(5,S.en-15);S.ft=ftMax();if(!S.auto||S.auto==='seicentina')S.seiProfumo=S.day+1;
    await say('Torna a trovarmi, bel moretto. E lavati quel colletto, che c\'è il rossetto.','LULÙ');return addFama(1,'Leggenda tra i vitelloni')}
-  if(i===0&&S.luluAmica&&(S.soffiate||0)<3&&Math.random()<0.6){S.soffiate=(S.soffiate||0)+1;await say(pick([['Te lo dico perché sei un signore: il notaio di via Firenze ha le cambiali in protesto.'],['Il cavaliere del circolo nautico perde a carte con i ferrovieri. Debiti grossi.'],['La moglie del farmacista ha un amico che non è il farmacista. Capito?']]),'LULÙ');return say('Hai una SOFFIATA: nelle trattative puoi usare la mossa RICATTO VELATO (tasto B). Fortissima, ma ti fa diventare un po\' più squalo.')}
+  if(i===0&&S.luluAmica&&Math.random()<0.6){const k=nuovoSegreto();if(k){S.soffiate=(S.soffiate||0)+1;await say(SEGRETI[1][k][0],'LULÙ');return say(avvisoSegreto(k))}}
   if(i===0)return say(pick([['Il capostazione gioca a carte coi ferrovieri tutte le notti. Perde sempre.'],['Mister OK lascia gli ombrelloni aperti di notte. Ci dormono i marinai.'],['Le uaglione del Corso ti guardano, sai? Mettiti un vestito buono, da LINA.'],['Il Commendatore non si fa più vedere. Peccato, pagava bene il caffè.'],['A Sanremo c\'è un casinò dove la gente perde pure le scarpe. Tu stanne lontano.']]),'LULÙ');
   if(i===1){if(S.lire<100)return say('Offro io, va\'. Ma la prossima volta paghi tu.','LULÙ');S.lire-=100;S.corretti++;S.ft=Math.min(ftMax(),S.ft+12);return say('Anice con la goccia d\'acqua che lo fa diventare bianco. Faccia tosta +12.','LULÙ')}return}
  if(k==='orum'){if(S.orum===S.day)return say('Un assaggio al giorno, ragazzo. Questo è liquore, non acqua di fonte.','DISTILLATORE');S.orum=S.day;S.corretti++;S.ft=Math.min(ftMax(),S.ft+10);
@@ -1256,7 +1267,7 @@ async function storyEnter_P1(k){
  if(SM.id==='ferragosto'&&k==='albatro'){await say(['DINO arriva ai BAGNI ALBATRO con la cassa sulla spalla, sudato come un cammello.','In tribuna i tifosi si strappano i cappellini rossi. Passano le Ferrari, la spiaggia urla.'],'FERRAGOSTO');storyWin('ferragosto');return true}
  if(SM.id==='ordine'&&SM.phase===0&&k==='shop'){await say(['Sono tutti i maglioni che ho, DINO. Se li rovini, chiudiamo bottega.','Tre scatoloni nella SEICENTINA. Va\' piano sulle buche.'],'DI CENSO');SM.phase=1;SM.left=130;SM.hits=0;SM.fragile=true;SM.tg=POI.ciampoli;SM.txt='Porta il grande ordine alla CIAMPOLI. È fragile: al '+(S.espositore?'quarto':'terzo')+' urto si rovina tutto. Lì c\'è Ruggeri: meglio arrivare con la faccia tosta piena';return true}
  if(SM.id==='ordine'&&SM.phase===1&&k==='ciampoli'){SM.left=null;await say(['Nel negozio c\'è pure il COMMENDATOR RUGGERI, col suo campionario aperto sul bancone.','«Signora, i miei costano la metà! Questo ragazzo le vende fumo!»'],'MERCERIA CIAMPOLI');
-  const ok=await trattativa('ciampoli',{name:'CIAMPOLI E RUGGERI',hp:125,base:6000,att:[['RUGGERI ABBASSA IL PREZZO',15],['LA CIAMPOLI ESITA',9],['RUGGERI RIDE FORTE',12],['SGUARDO SCETTICO',13]]});
+  const ok=await trattativa('ciampoli',{segreto:S.lulu&&!S.ruggFinito?{sussurro:'Commendatore... la locanda della stazione, di notte. La signorina Lulù la saluta tanto.'}:null,name:'CIAMPOLI E RUGGERI',hp:125,base:6000,att:[['RUGGERI ABBASSA IL PREZZO',15],['LA CIAMPOLI ESITA',9],['RUGGERI RIDE FORTE',12],['SGUARDO SCETTICO',13]]});
   if(ok){await say(['La CIAMPOLI firma l\'ordine davanti a RUGGERI, che diventa viola.','«Giovanotto, lei ha un futuro. Il Commendatore, invece, ha un passato.»'],'MERCERIA CIAMPOLI');storyWin('ordine')}
   else storyFail(['La CIAMPOLI firma con RUGGERI. «Mi dispiace, giovanotto. Gli affari sono affari.»','Riprova un altro giorno: il telefono del bar ti richiamerà.']);return true}
  return false}
@@ -1788,9 +1799,35 @@ Object.assign(L,{
 function radioList(){return['RADIO PESCARA INTERNATIONAL: e adesso un pezzo che fa ballare tutta la riviera... ITALO DISCO!','RADIO PESCARA: la pallanuoto biancazzurra vola in Coppa. Al presidente brillano gli occhi.','RADIO PESCARA: traffico sul lungomare, tutti a guardare le decappottabili.','RADIO PESCARA: stasera al casinò di Sanremo la roulette gira anche per gli abruzzesi.','RADIO PESCARA: il Pescara di Galeano segna ancora. Lo stadio Adriatico è una bolgia.','RADIO PESCARA: telefonini in macchina, la nuova moda dei ricchi. Pesano come un mattone.']}
 function dataStr(){const d=new Date(1985,5,10+S.day);return `${GSETT[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()]} ${d.getFullYear()}`}
 
-/* --- neon: si accendono la sera --- */
-const NEON=[];{const cols=[0xff2d95,0x1fe0d0,0xffd166,0x9b5cff];let k=0;for(const b of BUILD){if(!b.label)continue;const w=b.x1-b.x0+1,d=b.z1-b.z0+1,h=b.fl*FL;const m=new THREE.MeshBasicMaterial({color:cols[k++%4]});
- for(const[ww,dd,x,z]of[[w,0.06,b.x0+w/2,b.z0],[w,0.06,b.x0+w/2,b.z1+1],[0.06,d,b.x0,b.z0+d/2],[0.06,d,b.x1+1,b.z0+d/2]]){const n=new THREE.Mesh(new THREE.BoxGeometry(ww,0.08,dd),m);n.position.set(x,h+0.05,z);n.visible=false;scene.add(n);NEON.push(n)}}}
+/* --- le luci della sera: solo dove ha senso (i locali, le vetrine del centro, le lucine del Baretto); niente cornici al neon sui palazzi --- */
+const NEON=[];
+{const accendi=o=>{o.visible=false;o.userData.seraLuci=1;scene.add(o);NEON.push(o)};
+ const ALONE=(()=>{const c=mkCanvas(64,64),g=c.getContext('2d'),r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.45,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return tex(c)})();
+ const pozza=(x,z,c,r,op)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry((r||.5)*2.4,(r||.5)*2.4),new THREE.MeshBasicMaterial({color:c,map:ALONE,transparent:true,opacity:(op||.42)*1.6,depthWrite:false,blending:THREE.AdditiveBlending}));m.rotation.x=-Math.PI/2;m.position.set(x,.013,z);accendi(m)};
+ const insegna=(testo,col,x,y,z,w,h)=>{const c=mkCanvas(256,64),g=c.getContext('2d');g.font='bold 40px Bungee,sans-serif';g.textAlign='center';g.textBaseline='middle';g.shadowColor=col;g.shadowBlur=14;g.fillStyle=col;g.fillText(testo,128,34);g.shadowBlur=4;g.fillStyle='#ffffff';g.globalAlpha=.55;g.fillText(testo,128,34);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex(c),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);accendi(m);return m};
+ const B=id=>BUILD.find(b=>b.id===id);
+ // i locali della sera: insegna al neon sul tetto e luce davanti alla porta
+ for(const[id,testo,col,poi]of[['bar','BAR CORSO','#ff4f8b','bar'],['superior','CINEMA','#5ff2ff','superior'],['baretto','IL BARETTO','#ff6bd6','baretto']]){const b=B(id);if(!b)continue;const w=b.x1-b.x0+1,d=b.z1-b.z0+1,h=b.fl*FL;
+  insegna(testo,col,b.x0+w/2,h+.08,b.z0+d*.78,Math.min(w-.2,3.2),Math.min(d*.3,.9));const q=POI[poi];if(q)pozza(q.x+.5,q.z+.5,0xffd9a0,.75,.38)}
+ {const b=B('superior');if(b){const g=new THREE.SphereGeometry(.055,6,4),m=new THREE.MeshBasicMaterial({color:0xfff1b0}),h=b.fl*FL;for(let x=b.x0+.1;x<=b.x1+.9;x+=.3){const o=new THREE.Mesh(g,m);o.position.set(x,h*.55,b.z1+1.04);accendi(o)}}}   // le lampadine della pensilina del cinema
+ // il Baretto in Pineta: lucine colorate tra i pini
+ {const b=B('baretto');if(b){const cols=[0xff4f8b,0xffd166,0x5ff2ff,0x8dff6a,0xff9a3c],g=new THREE.SphereGeometry(.06,6,4),h=b.fl*FL+.25;let k=0;
+  const filo=(xa,za,xb,zb,ya,yb,n)=>{for(let i=0;i<=n;i++){const t=i/n,o=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:cols[k++%cols.length]}));o.position.set(xa+(xb-xa)*t,ya+(yb-ya)*t-Math.sin(t*Math.PI)*.25,za+(zb-za)*t);accendi(o)}};
+  const x0=b.x0-.1,x1=b.x1+1.1,z0=b.z0-.1,z1=b.z1+1.1;filo(x0,z0,x1,z0,h,h,10);filo(x0,z1,x1,z1,h,h,10);filo(x0,z0,x0,z1,h,h,10);filo(x1,z0,x1,z1,h,h,10);
+  for(const[xa,za,xb,zb]of[[x0,z1,x0-1.6,z1+2.2],[x1,z1,x1+1.4,z1+2.4],[(x0+x1)/2,z1,(x0+x1)/2,z1+2.6]])filo(xa,za,xb,zb,h,1.6,8);
+  for(const[x,z]of[[b.x0+.5,b.z1+1.8],[b.x1+.5,b.z1+1.8],[(b.x0+b.x1+1)/2,b.z1+2.6]])pozza(x,z,0xffe0a0,.8,.3)}}
+ // il centro: vetrine accese lungo il Corso Umberto, il Corso Vittorio Emanuele e Piazza Salotto, e qualche insegna di negozio
+ {const ok=(x,z)=>x>=0&&z>=0&&x<W&&z<H,C=[0xffe3a8,0xffe3a8,0xffd08a,0xff9ad5,0x9af0ff],SCR=[['PIZZERIA','#ff6b4a'],['BOUTIQUE','#ff4f8b'],['GELATERIA','#5ff2ff'],['JEANS','#ffd166'],['PROFUMERIA','#c08cff'],['VIDEO','#8dff6a'],['SALA GIOCHI','#ff9a3c'],['DISCHI','#5ff2ff']];
+  const zc=Math.round(MZ(36.5)),xc=Math.round(MX(15.5)),zona=[];
+  for(let x=Math.round(MX(19));x<=Math.round(MX(45));x++)for(const z of[zc-2,zc-1,zc,zc+1,zc+2])zona.push([x,z]);
+  for(let z=Math.round(MZ(8));z<=Math.round(MZ(64));z++)for(const x of[xc-2,xc-1,xc,xc+1,xc+2])zona.push([x,z]);
+  {const px=MX(20.5),pz=MZ(43);for(let z=Math.round(pz-4);z<=Math.round(pz+4);z++)for(let x=Math.round(px-4);x<=Math.round(px+4);x++)zona.push([x,z])}
+  const visti=new Set(),usati=new Set();let n=0,ns=0;
+  for(const[x,z]of zona){const k=z*W+x;if(visti.has(k)||!ok(x,z))continue;visti.add(k);if(G[z][x]!=='W')continue;let muro=null;for(const[dx,dz]of[[0,-1],[0,1],[-1,0],[1,0]])if(ok(x+dx,z+dz)&&G[z+dz][x+dx]==='K'){muro=[dx,dz];break}if(!muro)continue;
+   if((n++)%2)continue;pozza(x+.5+muro[0]*.22,z+.5+muro[1]*.22,C[(x*7+z*3)%C.length],.5,.36);
+   if(ns<SCR.length&&(n%7===1)){const b=BUILD.find(b=>!b.label&&!b.gone&&x+muro[0]>=b.x0&&x+muro[0]<=b.x1&&z+muro[1]>=b.z0&&z+muro[1]<=b.z1);if(b&&!usati.has(b)){usati.add(b);const[t,c]=SCR[ns++],w=b.x1-b.x0+1,d=b.z1-b.z0+1;
+     insegna(t,c,muro[0]?(muro[0]>0?b.x0+.5:b.x1+.5):b.x0+w/2,b.fl*FL+.08,muro[1]?(muro[1]>0?b.z0+.45:b.z1+.55):b.z0+d/2,Math.min(w-.1,2.6),.6)}}}}}
 /* ===== 1988: la ferrovia sale sul viadotto a ovest, apre la stazione nuova, i binari a raso diventano l'Area di Risulta =====
    VIADOTTO_FS e NUOVA_STAZIONE (userData.fs=1) si accendono con aggiorna1988(); la versione HD li può sostituire coi suoi
    ascoltando l'evento 'dv-1988' (detail.cambiate = caselle [x,z,tipo nuovo]; detail.demoliti = lotti di BUILD tolti per lo slargo
@@ -2305,7 +2342,7 @@ async function barettoNatasha(hr){
  if(!S.natasha){S.natasha=true;await say(['Lucine tra i pini, un juke-box che suona italo disco, le decappottabili parcheggiate sul vialetto.','Dietro il bancone c\'è una ragazza coi capelli cotonati e gli orecchini a cerchio: NATASHA.'],'IL BARETTO');
   await say(['Tu sei DINO VOLANTE. Quello della Ferrari. Qui si sa tutto, sai?','Una volta alla stazione c\'era una certa Lulù che conosceva i segreti di mezza Pescara. Adesso li conosco io.'],'NATASHA')}
  const i=await choose('NATASHA asciuga un bicchiere sotto le lucine. «Ciao, presidente. Chiacchiere o un Negroni?»',['Due chiacchiere','Un Negroni (15.000 L.)','Buonanotte'],'IL BARETTO');
- if(i===0&&(S.soffiate||0)<3&&Math.random()<0.6){S.soffiate=(S.soffiate||0)+1;await say(pick([['Te lo dico perché sei uno a posto: il costruttore della riviera nord ha le cambiali in protesto. Lo sanno solo le banche. E io.'],['L\'assessore gioca a punto e banco al magazzino, coi soldi del Comune. Capito?'],['Il gioielliere del Corso ha due famiglie: una a Pescara e una a Chieti. Nessuna delle due lo sa.']]),'NATASHA');return say('Hai una SOFFIATA: nelle trattative puoi usare la mossa RICATTO VELATO (tasto B). Fortissima, ma ti fa diventare un po\' più squalo.')}
+ if(i===0&&(S.soffiate||0)<3&&Math.random()<0.6){S.soffiate=(S.soffiate||0)+1;await say(pick([['Te lo dico perché sei uno a posto: il costruttore della riviera nord ha le cambiali in protesto. Lo sanno solo le banche. E io.'],['L\'assessore gioca a punto e banco al magazzino, coi soldi del Comune. Capito?'],['Il gioielliere del Corso ha due famiglie: una a Pescara e una a Chieti. Nessuna delle due lo sa.']]),'NATASHA');return say('Te lo tieni per te. A Pescara un segreto in tasca vale più di una cambiale... ma chi ne colleziona troppi diventa uno squalo.')}
  if(i===0)return say(pick([['Al MEXICO stanotte c\'è il dj di Riccione. Vanno tutti là, dopo.'],['Ruggeri passa di qua ogni tanto. Ordina un amaro e guarda le ragazze come uno che si ricorda.'],['A Sanremo la roulette ti chiama per nome, dicono. Tu stanne lontano, presidente.'],['I ragazzi della pallanuoto vengono qui dopo gli allenamenti. Bevono latte, pensa te.']]),'NATASHA');
  if(i===1){if(S.lire<15000)return say('Offro io, va\'. Ma la prossima volta paghi tu.','NATASHA');S.lire-=15000;S.corretti++;S.ft=Math.min(ftMax(),S.ft+12);return say('Negroni con la scorza d\'arancia, e il juke-box parte da solo. Faccia tosta +12.','NATASHA')}
  if(S.natashaOggi===S.day)return;S.natashaOggi=S.day;
